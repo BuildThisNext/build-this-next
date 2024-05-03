@@ -1,0 +1,11 @@
+{
+  "name": "build-this-next-api",
+  "version": "0.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest test"
+  },
+  "author": "sayuni-r",
+  "license": "ISC"
+}

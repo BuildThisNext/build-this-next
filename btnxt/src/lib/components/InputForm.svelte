@@ -41,5 +41,5 @@
 
   <Input bind:value={customTweak} placeholder="Custom tweak (optional)" />
 
-  <Button type="submit">Generate Project Ideas</Button>
+  <Button type="primary">Generate Project Ideas</Button>
 </form>

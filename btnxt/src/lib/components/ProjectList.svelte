@@ -1,4 +1,6 @@
 <script>
+// @ts-nocheck
+
   import { onMount } from 'svelte';
   import { slide } from 'svelte/transition';
   import { Card } from "$lib/components/ui/card";

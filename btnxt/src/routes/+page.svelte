@@ -1,59 +1,27 @@
 <script>
-	import Counter from './Counter.svelte';
-	import welcome from '$lib/images/svelte-welcome.webp';
-	import welcome_fallback from '$lib/images/svelte-welcome.png';
+  import { fly } from 'svelte/transition';
+  import InputForm from '$lib/components/InputForm.svelte';
+  import ProjectList from '$lib/components/ProjectList.svelte';
+
+  let showResults = false;
+
+  function handleSubmit() {
+    showResults = true;
+  }
 </script>
 
-<svelte:head>
-	<title>Home</title>
-	<meta name="description" content="Svelte demo app" />
-</svelte:head>
 
-<section>
-	<h1>
-		<span class="welcome">
-			<picture>
-				<source srcset={welcome} type="image/webp" />
-				<img src={welcome_fallback} alt="Welcome" />
-			</picture>
-		</span>
-
-		to your new<br />SvelteKit app
-	</h1>
-
-	<h2>
-		try editing <strong>src/routes/+page.svelte</strong>
-	</h2>
-
-	<Counter />
-</section>
-
-<style>
-	section {
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		align-items: center;
-		flex: 0.6;
-	}
-
-	h1 {
-		width: 100%;
-	}
-
-	.welcome {
-		display: block;
-		position: relative;
-		width: 100%;
-		height: 0;
-		padding: 0 0 calc(100% * 495 / 2048) 0;
-	}
-
-	.welcome img {
-		position: absolute;
-		width: 100%;
-		height: 100%;
-		top: 0;
-		display: block;
-	}
-</style>
+<div class="flex justify-center items-center min-h-screen">
+  <div class="bg-white bg-opacity-80 p-6 rounded-lg shadow-lg max-w-md w-full">
+    <h2 class="text-2xl font-bold mb-4">Input your preferences</h2>
+ {#if !showResults}
+    <InputForm on:submit={handleSubmit} />
+  {:else}
+    <div in:fly="{{ y: 50, duration: 500 }}">
+      <ProjectList />
+    </div>
+  {/if}    <button class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded">
+      Submit
+    </button>
+  </div>
+</div>

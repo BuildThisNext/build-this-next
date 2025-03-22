@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import { errorHandler } from "./middleware/errorHandler";
 import { routes } from "./routes";
 import { initCronJobs } from "./utils/cron";
+import { projectsRouter } from "./routes/project";
 
 dotenv.config();
 
@@ -18,6 +19,7 @@ app.use(express.json());
 
 // Routes
 app.use("/api", routes);
+app.use("/api/projects", projectsRouter);
 
 // Health check endpoint
 app.get("/health", (req: Request, res: Response) => {

@@ -69,9 +69,6 @@ async function fetchArticles(): Promise<NewsArticle[]> {
 
   const articles = response.data.recentActivityArticles.activity || [];
   console.log(`[PULL-NEWS] Retrieved ${articles.length} articles`);
-  console.log(
-    `[PULL-NEWS] Sources breakdown: ${getSourcesBreakdown(articles)}`
-  );
 
   return articles;
 }

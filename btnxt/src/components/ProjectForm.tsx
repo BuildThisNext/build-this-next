@@ -31,9 +31,33 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit }) => {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit();
+
+    try {
+      const response = await fetch("http://localhost:3000/api/projects/ideas", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          projectPurpose,
+          projectDuration,
+          hoursPerWeek,
+          projectTypes,
+          notes,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to submit project request");
+      }
+
+      onSubmit();
+    } catch (error) {
+      console.error("Error submitting project form:", error);
+      // TODO: Add error handling UI
+    }
   };
 
   const formatWeeks = (weeks: number): string => {

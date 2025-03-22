@@ -2,3 +2,4 @@
 *downloads*
 *.log
 *node_modules*
+*.env

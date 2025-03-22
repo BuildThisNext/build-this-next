@@ -1,56 +1,47 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-import axios from "axios";
-import { Firestore } from "@google-cloud/firestore";
-import fs from "fs";
-import path from "path";
+import axios, { AxiosError } from "axios";
+import { firestore } from "../config/firebase.config";
+import { NewsArticle, NewsApiResponse } from "../types/news.types";
 
-// Initialize Firestore with credentials
-const firestore = new Firestore({
-  projectId: process.env.FIREBASE_PROJECT_ID,
-  credentials: {
-    client_email: process.env.FIREBASE_CLIENT_EMAIL,
-    private_key: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
-  },
-});
-
-interface NewsArticle {
-  uri: string;
-  url: string;
-  title: string;
-  body: string;
-  source: {
-    uri: string;
-    dataType: string;
-    title: string;
-  };
-  date: string;
-  time: string;
-  sentiment: number;
+class NewsAPIError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "NewsAPIError";
+  }
 }
 
-/**
- * Fetches recent news articles from the Event Registry API.
- *
- * This function sends a POST request to the Event Registry API to retrieve
- * recent news articles in English with a sentiment score between 0.5 and 1.
- * The articles are filtered to include news, press releases, and blog posts
- * from sources ranked in the 0 to 50 percentile.
- *
- * @returns {Promise<void>} A promise that resolves when the news articles are successfully fetched and processed.
- *
- * @throws {Error} Throws an error if the request fails or if there is an issue processing the response.
- */
-export default async function pullNews() {
+export default async function pullNews(): Promise<NewsArticle[]> {
+  const startTime = Date.now();
   console.log("[PULL-NEWS] Starting news pull operation");
 
-  const options = {
+  try {
+    const articles = await fetchArticles();
+    await storeArticles(articles);
+
+    const duration = Date.now() - startTime;
+    console.log(`[PULL-NEWS] Operation completed in ${duration}ms`);
+    console.log(`[PULL-NEWS] Total articles fetched: ${articles.length}`);
+
+    return articles;
+  } catch (error) {
+    handleError(error);
+    throw error;
+  }
+}
+
+async function fetchArticles(): Promise<NewsArticle[]> {
+  if (!process.env.EVENT_REGISTRY_API_KEY) {
+    throw new NewsAPIError("API key is not configured");
+  }
+
+  console.log("[PULL-NEWS] Sending request to Event Registry API");
+  const response = await axios.request<NewsApiResponse>({
     method: "POST",
     url: "https://eventregistry.org/api/v1/minuteStreamArticles",
     headers: {
       "Content-Type": "application/json",
-      "User-Agent": "insomnia/10.3.0",
     },
     data: {
       query: {
@@ -64,48 +55,67 @@ export default async function pullNews() {
         },
       },
       recentActivityArticlesUpdatesAfterMinsAgo: 30,
-      apiKey: "08ac21f3-958a-4aa3-9a79-9ed3e72fb9d3",
+      apiKey: process.env.EVENT_REGISTRY_API_KEY,
     },
-  };
+  });
 
-  try {
-    console.log("[PULL-NEWS] Fetching articles from API");
-    const response = await axios.request(options);
+  if (!response.data?.recentActivityArticles) {
+    console.log(
+      "[PULL-NEWS] API Response:",
+      JSON.stringify(response.data, null, 2)
+    );
+    throw new NewsAPIError("Invalid API response structure");
+  }
 
-    // Validate response structure
-    if (!response.data || !response.data.recentActivityArticles) {
-      console.log("[PULL-NEWS] Unexpected API response:", response.data);
-      throw new Error("Unexpected API response structure");
-    }
+  const articles = response.data.recentActivityArticles.activity || [];
+  console.log(`[PULL-NEWS] Retrieved ${articles.length} articles`);
+  console.log(
+    `[PULL-NEWS] Sources breakdown: ${getSourcesBreakdown(articles)}`
+  );
 
-    const articles: NewsArticle[] =
-      response.data.recentActivityArticles?.activity || [];
-    console.log(`[PULL-NEWS] Fetched ${articles.length} articles`);
+  return articles;
+}
 
-    // Store in Firestore
-    const currentDateTime = new Date().toISOString().replace(/[:.]/g, "-");
-    const document = firestore.doc(`raw-news/${currentDateTime}`);
+async function storeArticles(articles: NewsArticle[]): Promise<void> {
+  const currentDateTime = new Date().toISOString().replace(/[:.]/g, "-");
+  console.log(`[PULL-NEWS] Storing ${articles.length} articles in Firestore`);
 
-    console.log("[PULL-NEWS] Storing articles in Firestore");
-    await document.set({
-      data: articles,
-      timestamp: new Date(),
-      fetchedAt: currentDateTime,
+  const document = firestore.doc(`raw-news/${currentDateTime}`);
+  const startTime = Date.now();
+
+  await document.set({
+    data: articles,
+    timestamp: new Date(),
+    fetchedAt: currentDateTime,
+    metadata: {
+      articleCount: articles.length,
+      sourcesBreakdown: getSourcesBreakdown(articles),
+    },
+  });
+
+  const duration = Date.now() - startTime;
+  console.log(`[PULL-NEWS] Storage completed in ${duration}ms`);
+}
+
+function getSourcesBreakdown(articles: NewsArticle[]): Record<string, number> {
+  return articles.reduce((acc, article) => {
+    const type = article.source.dataType;
+    acc[type] = (acc[type] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+}
+
+function handleError(error: unknown): void {
+  if (error instanceof NewsAPIError) {
+    console.error("[PULL-NEWS] API Error:", error.message);
+  } else if (error instanceof AxiosError) {
+    console.error("[PULL-NEWS] Network Error Details:", {
+      status: error.response?.status,
+      statusText: error.response?.statusText,
+      data: error.response?.data,
+      headers: error.response?.headers,
     });
-    console.log("[PULL-NEWS] Successfully stored in Firestore");
-
-    // Write to local file for debugging
-    const filePath = path.join(__dirname, "../../../logs/newsData.json");
-    fs.mkdirSync(path.dirname(filePath), { recursive: true });
-    fs.writeFileSync(filePath, JSON.stringify(articles, null, 2));
-    console.log("[PULL-NEWS] Debug data written to logs/newsData.json");
-
-    return articles;
-  } catch (error) {
-    console.error("[PULL-NEWS] Error:", error);
-    if (axios.isAxiosError(error)) {
-      console.error("[PULL-NEWS] API Error Details:", error.response?.data);
-    }
-    throw error;
+  } else {
+    console.error("[PULL-NEWS] Unexpected Error:", error);
   }
 }

@@ -1,8 +1,9 @@
 import { Router } from "express";
+import { newsRouter } from "./news";
 
 const routes = Router();
 
-// routes.use("/temp",tempRouter);
+routes.use("/news", newsRouter);
 
 // Add a root route
 routes.get("/", (req, res) => {

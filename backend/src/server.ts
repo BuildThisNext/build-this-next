@@ -4,6 +4,7 @@ import helmet from "helmet";
 import dotenv from "dotenv";
 import { errorHandler } from "./middleware/errorHandler";
 import { routes } from "./routes";
+import { initCronJobs } from "./utils/cron";
 
 dotenv.config();
 
@@ -28,7 +29,7 @@ app.use(errorHandler);
 
 app.listen(port, () => {
   console.log(`Server running on port ${port}`);
-  console.log(`Try accessing: http://localhost:${port}/api/example`);
+  initCronJobs();
 });
 
 export default app;

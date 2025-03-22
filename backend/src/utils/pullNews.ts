@@ -1,9 +1,19 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 import axios from "axios";
 import { Firestore } from "@google-cloud/firestore";
 import fs from "fs";
 import path from "path";
 
-const firestore = new Firestore();
+// Initialize Firestore with credentials
+const firestore = new Firestore({
+  projectId: process.env.FIREBASE_PROJECT_ID,
+  credentials: {
+    client_email: process.env.FIREBASE_CLIENT_EMAIL,
+    private_key: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
+  },
+});
 
 interface NewsArticle {
   uri: string;
@@ -33,6 +43,8 @@ interface NewsArticle {
  * @throws {Error} Throws an error if the request fails or if there is an issue processing the response.
  */
 export default async function pullNews() {
+  console.log("[PULL-NEWS] Starting news pull operation");
+
   const options = {
     method: "POST",
     url: "https://eventregistry.org/api/v1/minuteStreamArticles",
@@ -57,39 +69,43 @@ export default async function pullNews() {
   };
 
   try {
+    console.log("[PULL-NEWS] Fetching articles from API");
     const response = await axios.request(options);
 
     // Validate response structure
     if (!response.data || !response.data.recentActivityArticles) {
-      console.log("Raw API response:", response.data);
+      console.log("[PULL-NEWS] Unexpected API response:", response.data);
       throw new Error("Unexpected API response structure");
     }
 
     const articles: NewsArticle[] =
       response.data.recentActivityArticles?.activity || [];
-    console.log("Fetched articles:", articles);
-    await quickstart(articles);
+    console.log(`[PULL-NEWS] Fetched ${articles.length} articles`);
 
-    // Write the response data to a JSON file
-    const filePath = path.join(__dirname, "newsData.json");
+    // Store in Firestore
+    const currentDateTime = new Date().toISOString().replace(/[:.]/g, "-");
+    const document = firestore.doc(`raw-news/${currentDateTime}`);
+
+    console.log("[PULL-NEWS] Storing articles in Firestore");
+    await document.set({
+      data: articles,
+      timestamp: new Date(),
+      fetchedAt: currentDateTime,
+    });
+    console.log("[PULL-NEWS] Successfully stored in Firestore");
+
+    // Write to local file for debugging
+    const filePath = path.join(__dirname, "../../../logs/newsData.json");
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
     fs.writeFileSync(filePath, JSON.stringify(articles, null, 2));
-    console.log("API response data written to newsData.json");
+    console.log("[PULL-NEWS] Debug data written to logs/newsData.json");
+
+    return articles;
   } catch (error) {
-    console.error("Error in pullNews:", error);
+    console.error("[PULL-NEWS] Error:", error);
     if (axios.isAxiosError(error)) {
-      console.error("API Error Details:", error.response?.data);
+      console.error("[PULL-NEWS] API Error Details:", error.response?.data);
     }
+    throw error;
   }
-}
-
-async function quickstart(data: NewsArticle[]) {
-  const currentDateTime = new Date().toISOString().replace(/[:.]/g, "-");
-  const document = firestore.doc(`raw-news/${currentDateTime}`);
-
-  await document.set({ data });
-  console.log("Entered new data into the document");
-
-  // Only read the document if you need to verify the write
-  // await document.get();
-  // console.log("Read the document");
 }

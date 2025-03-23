@@ -4,7 +4,6 @@ dotenv.config();
 import axios, { AxiosError } from "axios";
 import { firestore } from "../config/firebase.config";
 import { NewsArticle, NewsApiResponse } from "../types/news.types";
-import { processNewsArticlesWithFunctionCalling } from "./vertexAI";
 
 class NewsAPIError extends Error {
   constructor(message: string) {
@@ -20,18 +19,6 @@ export default async function pullNews(): Promise<NewsArticle[]> {
   try {
     const articles = await fetchArticles();
     await storeArticles(articles);
-
-    // Process articles to extract problem spaces and store them via function calling
-    console.log(
-      "[PULL-NEWS] Processing articles to extract problem spaces via function calling"
-    );
-    const processingStartTime = Date.now();
-    const success = await processNewsArticlesWithFunctionCalling(articles);
-    const processingDuration = Date.now() - processingStartTime;
-    console.log(`[PULL-NEWS] Processing completed in ${processingDuration}ms`);
-    console.log(
-      `[PULL-NEWS] Function call ${success ? "succeeded" : "failed"}`
-    );
 
     const duration = Date.now() - startTime;
     console.log(`[PULL-NEWS] Total operation completed in ${duration}ms`);

@@ -53,16 +53,18 @@ The endpoint responsible for generating problem spaces expects a JSON payload co
 
 ## Setup and Running
 
-1.  Ensure you have Python 3.10+ installed.
-2.  Create a virtual environment: `python -m venv venv`
-3.  Activate the environment:
-    - macOS/Linux: `source venv/bin/activate`
-    - Windows: `venv\Scripts\activate`
-4.  Install dependencies: `pip install -r requirements.txt`
-5.  Create a `.env` file in this directory and add your `OPENAI_API_KEY`.
-    ```dotenv
-    OPENAI_API_KEY="your-api-key-here"
-    ```
-6.  Run the FastAPI server: `uvicorn main:app --reload --port 8001` (Adjust port if needed)
+1. Ensure you have Python 3.10+ installed.
+2. Create a virtual environment: `python -m venv venv`
+3. Activate the environment:
+   - macOS/Linux: `source venv/bin/activate`
+   - Windows: `venv\Scripts\activate`
+4. Install dependencies: `pip install -r requirements.txt`
+5. Create a `.env` file in this directory and add your `OPENAI_API_KEY`.
 
-Now you can send POST requests to `http://localhost:8001/generate-problem-space`.
+   ```dotenv
+   OPENAI_API_KEY="your-api-key-here"
+   ```
+
+6. Run the FastAPI server: `uvicorn main:app --reload --port 8000` (Adjust port if needed)
+
+Now you can send POST requests to `http://localhost:8000/generate-problem-space`.

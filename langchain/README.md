@@ -20,7 +20,7 @@ langchain/
 
 ## Core Functionality
 
-The primary function currently implemented is `generate_problem_space_from_news`. This function takes data representing a news article and uses an LLM agent to generate a potential "Problem Space" - a software project idea inspired by the article's content.
+The primary function currently implemented is `generate_problem_space_from_news`. This function takes data representing a news article and uses an LLM agent to generate a potential "Problem Space" - a software project idea inspired by the article's content. Each problem is identified using specific problem-finding techniques (Challenging Assumptions, Empathy Shifting, or Problem Reframing) and the problem space includes relevant tags.
 
 ## API Endpoints
 
@@ -64,6 +64,22 @@ The endpoint responsible for generating problem spaces expects a JSON payload co
   "date": "2023-10-27",
   "time": "09:00:00",
   "sentiment": 0.8
+}
+```
+
+## Response Format
+
+The generated problem space follows this structure:
+
+```json
+{
+  "id": "unique-identifier",
+  "source_url": "https://example.com/article",
+  "problems": [
+    "Problem statement 1 identified from the article",
+    "Problem statement 2 identified from the article",
+    "..."
+  ]
 }
 ```
 

@@ -45,7 +45,7 @@ except Exception as e:
     # Depending on the application, you might want to exit or handle this differently
     db = None # Ensure db is None if initialization fails
 
-llm = ChatOpenAI(model="gpt-4o") # Using a more capable model might be beneficial for structured output
+llm = ChatOpenAI(model="gpt-4o", temperature=0.9) # Using a more capable model might be beneficial for structured output
 
 # --- Existing Chain (Optional: Keep or remove based on usage) ---
 prompt = ChatPromptTemplate.from_template("{input_text}")
@@ -74,9 +74,8 @@ Format your output as a JSON object that strictly adheres to the following Pydan
 {format_instructions}
 
 Focus on extracting the core problem or opportunity discussed in the article and framing it as a potential project.
-The 'title' should be catchy and reflect the project idea.
-The 'requirements' should be actionable points or key aspects highlighted in the article relevant to the potential project.
-Use the provided news article's URI ('news_uri') for the 'id' field in the output JSON.
+The 'problems' should be a list of compelling issues or challenges identified from the article using techniques of Challenging Assumptions, Empathy Shifting, and Problem Reframing. Follow the format "There is a need for [something] by [someone] in [context] because [reasons]."
+Use the provided news article's URI ('news_uri') for the 'id' field and URL ('news_url') for the 'source_url' field in the output JSON.
 """
 
 human_template = """
@@ -134,10 +133,15 @@ def generate_problem_space_from_news(article_data: NewsArticleInput) -> ProblemS
         if not result.get("id") and article_data.uri:
              print(f"Warning: LLM did not provide 'id', falling back to article URI: {article_data.uri}")
              result["id"] = article_data.uri # Keep fallback just in case
-        # Ensure requirements is always a list, even if LLM fails
-        if "requirements" not in result or not isinstance(result.get("requirements"), list):
-             print(f"Warning: LLM did not provide 'requirements' as a list for {article_data.uri}. Setting to empty list.")
-             result["requirements"] = []
+             
+        if not result.get("source_url") and article_data.url:
+             print(f"Warning: LLM did not provide 'source_url', falling back to article URL: {article_data.url}")
+             result["source_url"] = article_data.url
+             
+        # Ensure problems is always a list, even if LLM fails
+        if "problems" not in result or not isinstance(result.get("problems"), list):
+             print(f"Warning: LLM did not provide 'problems' as a list for {article_data.uri}. Setting to empty list.")
+             result["problems"] = []
         return result
     except Exception as e:
         print(f"Error generating problem space for article URI {article_data.uri}: {e}")
@@ -145,7 +149,7 @@ def generate_problem_space_from_news(article_data: NewsArticleInput) -> ProblemS
         # Consider logging the full traceback here for better debugging
         print(traceback.format_exc())
         # Return a dict matching ProblemSpace structure for consistency
-        return {"id": article_data.uri or "error", "title": f"Error Processing Article {article_data.uri}", "requirements": [f"Processing error: {str(e)}"]}
+        return {"id": article_data.uri or "error", "source_url": article_data.url or "unknown", "problems": [f"Processing error: {str(e)}"]}
 
 
 # --- Firestore Fetching and Processing ---

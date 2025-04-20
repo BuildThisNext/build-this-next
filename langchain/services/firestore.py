@@ -105,6 +105,18 @@ def save_problem_space(problem_space: Dict[str, Any]) -> bool:
         return False
         
     try:
+        # Convert problems to serializable format if they are Pydantic models
+        if "problems" in problem_space and isinstance(problem_space["problems"], list):
+            serialized_problems = []
+            for problem in problem_space["problems"]:
+                if hasattr(problem, "model_dump"):  # Pydantic v2
+                    serialized_problems.append(problem.model_dump())
+                elif hasattr(problem, "dict"):  # Pydantic v1
+                    serialized_problems.append(problem.dict())
+                else:
+                    serialized_problems.append(problem)  # Already dict
+            problem_space["problems"] = serialized_problems
+        
         doc_ref = client.collection('probsp-stage-1').document(problem_space_id)
         doc_ref.set(problem_space)
         print(f"Successfully saved problem space with ID: {problem_space_id}")

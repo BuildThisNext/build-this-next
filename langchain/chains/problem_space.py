@@ -33,16 +33,23 @@ parser = JsonOutputParser(pydantic_object=ProblemSpace)
 
 # Create the Prompt Template
 system_template = """
-You are an AI assistant tasked with identifying potential software project ideas ("problem spaces") from news articles.
+You are an AI assistant tasked with identifying unaddressed "problem spaces" from news articles.
 Analyze the provided news article details (title, body, source, url, uri) and generate a single problem space object.
-The problem space should represent a potential area for software development inspired by the article's content.
 Format your output as a JSON object that strictly adheres to the following Pydantic schema:
 {format_instructions}
 
-Focus on extracting the core problem or opportunity discussed in the article and framing it as a potential project.
-The 'title' should be catchy and reflect the project idea.
-The 'requirements' should be actionable points or key aspects highlighted in the article relevant to the potential project.
-Use the provided news article's URI ('news_uri') for the 'id' field in the output JSON.
+For each problem you identify, specify which of these three problem-finding techniques you used:
+1. Challenging Assumptions: Questioning established beliefs or common practices in the domain.
+2. Empathy Shifting: Taking the perspective of different stakeholders affected by the issue.
+3. Problem Reframing: Viewing the situation from a different angle to uncover hidden opportunities.
+
+Also generate a list of 3-5 relevant tags for the problem space. These should be concise keywords that categorize the domain, technology, or sector involved.
+
+The 'problems' should be a list of compelling issues or challenges identified from the article. Each problem should include:
+- A detailed description in the format "There is a need for [something] by [someone] in [context] because [reasons]"
+- The specific problem-finding technique used to identify it
+
+Use the provided news article's URI ('news_uri') for the 'id' field and URL ('news_url') for the 'source_url' field in the output JSON.
 """
 
 human_template = """
@@ -95,9 +102,17 @@ def generate_problem_space_from_news(article_data: NewsArticleInput) -> ProblemS
             print(f"Warning: LLM did not provide 'id', falling back to article URI: {article_data.uri}")
             result["id"] = article_data.uri
             
-        if "requirements" not in result or not isinstance(result.get("requirements"), list):
-            print(f"Warning: LLM did not provide 'requirements' as a list for {article_data.uri}. Setting to empty list.")
-            result["requirements"] = []
+        if not result.get("source_url") and article_data.url:
+            print(f"Warning: LLM did not provide 'source_url', falling back to article URL: {article_data.url}")
+            result["source_url"] = article_data.url
+        
+        if "problems" not in result or not isinstance(result.get("problems"), list):
+            print(f"Warning: LLM did not provide 'problems' as a list for {article_data.uri}. Setting to empty list.")
+            result["problems"] = []
+            
+        if "tags" not in result or not isinstance(result.get("tags"), list):
+            print(f"Warning: LLM did not provide 'tags' as a list for {article_data.uri}. Setting to empty list.")
+            result["tags"] = []
             
         return result
     except Exception as e:
@@ -105,6 +120,7 @@ def generate_problem_space_from_news(article_data: NewsArticleInput) -> ProblemS
         print(traceback.format_exc())
         return {
             "id": article_data.uri or "error", 
-            "title": f"Error Processing Article {article_data.uri}", 
-            "requirements": [f"Processing error: {str(e)}"]
+            "source_url": article_data.url or "unknown",
+            "tags": [],
+            "problems": []
         }

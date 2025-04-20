@@ -1,7 +1,11 @@
-from fastapi import FastAPI, Body # Import Body
+from fastapi import FastAPI, Body
+from pydantic import BaseModel
 from schemas import NewsArticleInput, ProblemSpace
-from langchain_logic import generate_problem_space_from_news, run_chain # Import necessary functions and models
-from pydantic import BaseModel # Import BaseModel for the simple text input
+from chains.problem_space import generate_problem_space_from_news, run_chain
+from services.firestore import init_firestore
+
+# Initialize services
+init_firestore()
 
 # Define a simple model for the basic text endpoint
 class TextInput(BaseModel):
@@ -13,14 +17,13 @@ app = FastAPI(
 )
 
 @app.post("/generate-problem-space", response_model=ProblemSpace)
-async def generate_problem_space_endpoint(article: NewsArticleInput = Body(...)): # Explicitly define article as coming from the Body
+async def generate_problem_space_endpoint(article: NewsArticleInput = Body(...)):
     """
     Receives news article data (from request body) and returns a generated problem space idea.
     """
     result = generate_problem_space_from_news(article)
     return result
 
-# Optional: Keep the old endpoint if still needed, but ensure it uses the TextInput model
 @app.post("/process-text", response_model=str)
 async def process_text_endpoint(input_data: TextInput):
     """
@@ -33,6 +36,4 @@ async def process_text_endpoint(input_data: TextInput):
 @app.get("/")
 async def read_root():
     return {"message": "Welcome to the Build-This-Next LangChain Service"}
-
-# Add other endpoints as needed
 

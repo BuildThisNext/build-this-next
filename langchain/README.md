@@ -2,6 +2,22 @@
 
 This directory contains the Python code for the LangChain service used by the Build-This-Next application. It uses FastAPI to expose endpoints and LangChain with OpenAI models to process data.
 
+## Project Structure
+
+```plaintext
+langchain/
+├── main.py                  # FastAPI application and endpoints
+├── schemas.py               # Pydantic models for request/response schemas
+├── chains/                  # LangChain chains and prompts
+│   ├── __init__.py
+│   └── problem_space.py     # Problem space generation chain
+├── services/                # External service integrations
+│   ├── __init__.py
+│   └── firestore.py         # Firestore database operations
+├── scheduler.py             # Periodic job execution logic
+└── requirements.txt         # Project dependencies
+```
+
 ## Core Functionality
 
 The primary function currently implemented is `generate_problem_space_from_news`. This function takes data representing a news article and uses an LLM agent to generate a potential "Problem Space" - a software project idea inspired by the article's content.

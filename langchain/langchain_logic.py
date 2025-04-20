@@ -29,7 +29,7 @@ try:
         "auth_uri": "https://accounts.google.com/o/oauth2/auth",
         "token_uri": "https://oauth2.googleapis.com/token",
         "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
-        "client_x509_cert_url": os.getenv("FIREBASE_CLIENT_X509_CERT_URL") # Often included, not strictly needed
+        "client_x509_cert_url": os.getenv("FIREBASE_CLIENT_X509_CERT_URL") # Not strictly needed
     }
     # Basic validation
     if not credentials_dict["project_id"] or not credentials_dict["private_key"] or not credentials_dict["client_email"]:
@@ -97,7 +97,7 @@ problem_space_prompt = ChatPromptTemplate(
         SystemMessagePromptTemplate.from_template(system_template),
         HumanMessagePromptTemplate.from_template(human_template)
     ],
-    input_variables=["news_title", "news_source", "news_date", "news_url", "news_body", "news_uri"], # Add news_uri
+    input_variables=["news_title", "news_source", "news_date", "news_url", "news_body", "news_uri"],
     partial_variables={"format_instructions": parser.get_format_instructions()}
 )
 

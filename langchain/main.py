@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
+# Import the LangChain logic function
+from langchain_logic import run_chain
 
 app = FastAPI()
 
@@ -15,13 +17,11 @@ class ProcessResponse(BaseModel):
 @app.post("/api/process", response_model=ProcessResponse)
 async def process_endpoint(request: ProcessRequest):
     """
-    Processes the incoming request.
-    Replace this with your actual processing logic.
+    Processes the incoming request using LangChain logic.
     """
-    # Example processing: just echoing the input for now
     print(f"Received text: {request.text}")
-    # In a real application, you would call your LangChain logic here
-    processed_result = f"Processed: {request.text}"
+    # Call the LangChain logic function
+    processed_result = run_chain(request.text)
     return {"status": "success", "result": processed_result}
 
 # Add a root endpoint for basic checks

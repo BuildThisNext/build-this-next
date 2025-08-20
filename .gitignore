@@ -5,3 +5,6 @@
 *.env
 *keys*
 */logs/*
+venv
+__pycache__
+*.pyc

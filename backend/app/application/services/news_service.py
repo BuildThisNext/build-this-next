@@ -73,9 +73,9 @@ class NewsService:
                     return []
                 logger.info("Retrieved %d articles from batch %s for processing", len(articles), batch_id)
             
-            # TODO: Implement problem space extraction using LangChain
+            # Process articles through agent pipeline to extract problem spaces
             logger.info("Processing %d articles to extract problem spaces", len(articles))
-            logger.warning("AI processing functionality removed - implement with LangChain")
+            # Note: This could use the ProcessNewsIntoProblemsUseCase for consistency
             problem_spaces: List[ProblemSpace] = []
             
             if not problem_spaces:

@@ -1,0 +1,145 @@
+"""Agent domain entities."""
+from dataclasses import dataclass
+from typing import List, Optional, Dict, Union
+from enum import Enum
+from pydantic import BaseModel, Field
+
+from .news import NewsArticle, SolutionType
+
+
+class AgentType(Enum):
+    """Types of agents in the processing pipeline."""
+    PROBLEM_IDENTIFICATION = "problem_identification"
+    PROBLEM_FIELD = "problem_field"
+    CONTENT_SAFETY = "content_safety"
+    VALUE_IDENTIFICATION = "value_identification"
+    SOLUTION_TYPE = "solution_type"
+
+
+class ProcessingStatus(Enum):
+    """Status of agent processing."""
+    PENDING = "pending"
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    SKIPPED = "skipped"
+
+
+
+@dataclass
+class AgentConfig:
+    """Configuration for an agent."""
+    agent_type: AgentType
+    model_name: str = "gpt-4"
+    provider: str = "openai"
+    temperature: float = 0.7
+    max_tokens: int = 2000
+    system_prompt: str = ""
+    user_prompt_template: str = ""
+    enabled: bool = True
+    retry_attempts: int = 3
+    timeout_seconds: int = 60
+
+
+class ProblemIdentificationResult(BaseModel):
+    """Result from problem identification agent."""
+    title: str = Field(..., min_length=10, max_length=200)
+    description: str = Field(..., min_length=50, max_length=2000)
+    functional_requirements: List[str] = Field(..., min_items=1, max_items=20)
+    target_users: List[str] = Field(default_factory=list, max_items=10)
+    pain_points: List[str] = Field(default_factory=list, max_items=15)
+    confidence_score: float = Field(..., ge=0.0, le=1.0)
+
+
+class ProblemFieldResult(BaseModel):
+    """Result from problem field identification agent."""
+    primary_field: str = Field(..., min_length=3, max_length=100)
+    secondary_fields: List[str] = Field(default_factory=list, max_items=5)
+    industry_tags: List[str] = Field(default_factory=list, max_items=10)
+    technology_stack: List[str] = Field(default_factory=list, max_items=15)
+    confidence_score: float = Field(..., ge=0.0, le=1.0)
+
+
+class ContentSafetyResult(BaseModel):
+    """Result from content safety evaluation agent."""
+    is_safe: bool
+    safety_score: float = Field(..., ge=0.0, le=1.0)
+    safety_concerns: List[str] = Field(default_factory=list)
+    content_flags: List[str] = Field(default_factory=list)
+    recommendation: str = Field(..., min_length=10, max_length=500)
+
+
+class ValueIdentificationResult(BaseModel):
+    """Result from value identification agent."""
+    value_score: int = Field(..., ge=1, le=10)
+    market_potential: str = Field(..., min_length=10, max_length=300)
+    implementation_complexity: str = Field(..., min_length=10, max_length=300)
+    social_impact: str = Field(..., min_length=10, max_length=300)
+    business_viability: str = Field(..., min_length=10, max_length=300)
+    reasoning: str = Field(..., min_length=50, max_length=1000)
+
+
+class SolutionTypeResult(BaseModel):
+    """Result from solution type identification agent."""
+    primary_solution_type: SolutionType
+    alternative_solutions: List[SolutionType] = Field(default_factory=list, max_items=3)
+    technical_requirements: List[str] = Field(default_factory=list, max_items=15)
+    estimated_complexity: str = Field(..., min_length=10, max_length=200)
+    confidence_score: float = Field(..., ge=0.0, le=1.0)
+
+
+class AgentResult(BaseModel):
+    """Generic agent processing result."""
+    agent_type: AgentType
+    status: ProcessingStatus
+    result: Optional[Union[
+        ProblemIdentificationResult,
+        ProblemFieldResult, 
+        ContentSafetyResult,
+        ValueIdentificationResult,
+        SolutionTypeResult
+    ]] = None
+    error_message: Optional[str] = None
+    processing_time_ms: Optional[float] = None
+    tokens_used: Optional[int] = None
+
+
+class AgentInput(BaseModel):
+    """Input data for agent processing."""
+    article: NewsArticle
+    previous_results: Dict[AgentType, AgentResult] = Field(default_factory=dict)
+    batch_id: str
+    article_index: int
+
+
+class PipelineResult(BaseModel):
+    """Result of entire agent pipeline processing."""
+    batch_id: str
+    article_index: int
+    article_uri: str
+    agent_results: Dict[AgentType, AgentResult] = Field(default_factory=dict)
+    final_status: ProcessingStatus
+    total_processing_time_ms: float
+    created_at: str
+    
+    def is_successful(self) -> bool:
+        """Check if pipeline completed successfully."""
+        return (
+            self.final_status == ProcessingStatus.COMPLETED and
+            all(result.status == ProcessingStatus.COMPLETED 
+                for result in self.agent_results.values())
+        )
+    
+    def get_safety_approved(self) -> bool:
+        """Check if content passed safety evaluation."""
+        safety_result = self.agent_results.get(AgentType.CONTENT_SAFETY)
+        if not safety_result or not safety_result.result:
+            return False
+        return safety_result.result.is_safe
+    
+    def get_value_score(self) -> Optional[int]:
+        """Get the value score from value identification agent."""
+        value_result = self.agent_results.get(AgentType.VALUE_IDENTIFICATION)
+        if not value_result or not value_result.result:
+            return None
+        return value_result.result.value_score

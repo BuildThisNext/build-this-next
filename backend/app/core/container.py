@@ -2,6 +2,7 @@ from app.application.services.news_service import NewsService
 from app.application.services.project_service import ProjectService
 from app.application.use_cases.news.pull_news_articles_use_case import PullNewsArticlesUseCase
 from app.application.use_cases.news.process_news_into_problems_use_case import ProcessNewsIntoProblemsUseCase
+# Note: LLM use cases removed - functionality moved to specialized agents
 from app.infrastructure.database.repositories.firestore_news_repository import (
     FirestoreNewsRepository,
 )
@@ -9,6 +10,10 @@ from app.infrastructure.database.repositories.firestore_project_repository impor
     FirestoreProjectRepository,
 )
 from app.infrastructure.gateways.event_registry_api import EventRegistryGateway
+from app.infrastructure.llm.llm_factory import ConcreteLLMProviderFactory
+from app.infrastructure.agents.agent_pipeline import AgentPipeline
+from app.core.agent_config import AgentConfigManager
+from app.domain.entities.llm import ModelProvider
 from app.core.config import settings
 from app.infrastructure.database.firestore_client import get_firestore_client
 
@@ -17,6 +22,9 @@ class Container:
     def __init__(self):
         self._db = None
         self._event_registry_gateway = None
+        self._llm_factory = None
+        self._agent_config_manager = None
+        self._agent_pipeline = None
 
     @property
     def db(self):
@@ -33,6 +41,34 @@ class Container:
                 api_key=settings.EVENT_REGISTRY_API_KEY
             )
         return self._event_registry_gateway
+
+    @property
+    def llm_factory(self):
+        if self._llm_factory is None:
+            self._llm_factory = ConcreteLLMProviderFactory(
+                config=settings.get_llm_provider_config()
+            )
+        return self._llm_factory
+
+    @property
+    def agent_config_manager(self):
+        if self._agent_config_manager is None:
+            self._agent_config_manager = AgentConfigManager()
+        return self._agent_config_manager
+
+    @property
+    def agent_pipeline(self):
+        if self._agent_pipeline is None:
+            # Create LLM repository for agents (using default provider)
+            llm_repository = self.llm_factory.create_llm(
+                model_name=settings.OPENAI_DEFAULT_MODEL,
+                provider=ModelProvider.OPENAI
+            )
+            self._agent_pipeline = AgentPipeline(
+                llm_repository=llm_repository,
+                config_manager=self.agent_config_manager
+            )
+        return self._agent_pipeline
 
     def get_news_service(self) -> NewsService:
         news_repository = FirestoreNewsRepository(self.db)
@@ -59,7 +95,12 @@ class Container:
         news_repository = FirestoreNewsRepository(self.db)
         return ProcessNewsIntoProblemsUseCase(
             news_repository=news_repository,
+            agent_pipeline=self.agent_pipeline
         )
+
+    # Agent Pipeline Use Cases
+    # Note: LLM functionality is now handled through the agent pipeline
+    # Individual agents handle specialized text generation, chat, and embedding needs
 
 
 

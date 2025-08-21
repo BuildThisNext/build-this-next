@@ -19,7 +19,7 @@ async def pull_news_articles(
         message = f"News pull completed successfully. {len(articles)} articles fetched."
         return {"success": True, "message": message}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 @router.post("/process", response_model=NewsPullResponseSchema)
 async def process_news_articles(

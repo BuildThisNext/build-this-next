@@ -6,13 +6,12 @@ from datetime import datetime
 
 from app.domain.entities.agents import (
     AgentInput,
-    AgentResult,
     PipelineResult,
     ProcessingStatus,
     AgentType,
     AgentConfig
 )
-from app.domain.entities.news import NewsArticle, ProblemSpace
+from app.domain.entities.news import ProblemSpace
 from app.domain.repositories import AgentPipelineRepository
 from app.domain.repositories.llm_repository import LLMRepository
 from app.core.agent_config import AgentConfigManager

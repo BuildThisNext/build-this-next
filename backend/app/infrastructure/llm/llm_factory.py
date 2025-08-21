@@ -9,6 +9,7 @@ from app.domain.repositories.llm_repository import (
 )
 from .openai_provider import OpenAILLMProvider, OpenAIEmbeddingProvider
 from .anthropic_provider import AnthropicLLMProvider
+from .ollama_provider import OllamaLLMProvider, OllamaEmbeddingProvider
 
 
 class ConcreteLLMProviderFactory(LLMProviderFactory):
@@ -41,6 +42,8 @@ class ConcreteLLMProviderFactory(LLMProviderFactory):
             return OpenAILLMProvider(model_name=model_name, **merged_config)
         elif provider == ModelProvider.ANTHROPIC:
             return AnthropicLLMProvider(model_name=model_name, **merged_config)
+        elif provider == ModelProvider.OLLAMA:
+            return OllamaLLMProvider(model_name=model_name, **merged_config)
         else:
             raise ValueError(f"Unsupported LLM provider: {provider}")
     
@@ -56,6 +59,8 @@ class ConcreteLLMProviderFactory(LLMProviderFactory):
         
         if provider == ModelProvider.OPENAI:
             return OpenAIEmbeddingProvider(model_name=model_name, **merged_config)
+        elif provider == ModelProvider.OLLAMA:
+            return OllamaEmbeddingProvider(model_name=model_name, **merged_config)
         else:
             raise ValueError(f"Unsupported embedding provider: {provider}")
     
@@ -72,9 +77,9 @@ class ConcreteLLMProviderFactory(LLMProviderFactory):
         if any(prefix in model_name_lower for prefix in ["claude"]):
             return ModelProvider.ANTHROPIC
         
-        # Cohere models
-        if any(prefix in model_name_lower for prefix in ["command", "embed"]):
-            return ModelProvider.COHERE
+        # Ollama models
+        if any(prefix in model_name_lower for prefix in ["llama", "mistral", "phi", "qwen"]):
+            return ModelProvider.OLLAMA
         
         # Google models
         if any(prefix in model_name_lower for prefix in ["gemini", "palm"]):
@@ -107,6 +112,20 @@ class ConcreteLLMProviderFactory(LLMProviderFactory):
                     "claude-3-opus-20240229"
                 ],
                 "embedding": []
+            },
+            ModelProvider.OLLAMA: {
+                "llm": [
+                    "llama2",
+                    "llama2:13b", 
+                    "llama2:70b",
+                    "mistral",
+                    "mistral:7b",
+                    "phi",
+                    "qwen:4b"
+                ],
+                "embedding": [
+                    "nomic-embed-text"
+                ]
             }
         }
         

@@ -4,6 +4,7 @@ from typing import Dict, Any
 from app.domain.entities.agents import (
     AgentInput,
     ProblemFieldResult,
+    ProblemIdentificationResult,
     AgentConfig,
     AgentType
 )
@@ -22,7 +23,7 @@ class ProblemFieldAgent(BaseAgent, ProblemFieldAgentRepository):
         """Identify the field and technology domain for the problem."""
         result = await self.process(agent_input)
         
-        if result.status.value == "completed" and result.result:
+        if result.status.value == "completed" and result.result and isinstance(result.result, ProblemFieldResult):
             return result.result
         else:
             raise Exception(f"Problem field identification failed: {result.error_message}")
@@ -52,7 +53,7 @@ class ProblemFieldAgent(BaseAgent, ProblemFieldAgentRepository):
         # Get data from problem identification agent
         if AgentType.PROBLEM_IDENTIFICATION in agent_input.previous_results:
             prob_result = agent_input.previous_results[AgentType.PROBLEM_IDENTIFICATION]
-            if prob_result.result:
+            if prob_result.result and isinstance(prob_result.result, ProblemIdentificationResult):
                 format_data.update({
                     'title': prob_result.result.title,
                     'description': prob_result.result.description,

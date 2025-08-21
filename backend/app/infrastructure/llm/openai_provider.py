@@ -1,7 +1,8 @@
 """OpenAI LangChain provider implementation."""
 from typing import List, Optional, AsyncGenerator
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
-from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
+from langchain_core.messages import HumanMessage as ClientMessage, SystemMessage, AIMessage
+from pydantic import SecretStr
 
 from app.domain.entities.llm import (
     ChatMessage, 
@@ -35,7 +36,7 @@ class OpenAILLMProvider(BaseLLMProvider, LLMRepository):
         
         self.llm = ChatOpenAI(
             model=model_name,
-            api_key=api_key,
+            api_key=SecretStr(api_key) if api_key else None,
             base_url=base_url,
             **kwargs
         )
@@ -52,10 +53,10 @@ class OpenAILLMProvider(BaseLLMProvider, LLMRepository):
         self.llm = self.llm.bind(**params)
         
         # Generate response
-        response = await self.llm.ainvoke([HumanMessage(content=prompt)])
+        response = await self.llm.ainvoke([ClientMessage(content=prompt)])
         
         return LLMResponse(
-            content=response.content,
+            content=str(response.content),
             provider=self.provider,
             model_name=self.model_name,
             usage_metadata=self._extract_usage_metadata(response),
@@ -80,7 +81,7 @@ class OpenAILLMProvider(BaseLLMProvider, LLMRepository):
         response = await self.llm.ainvoke(lc_messages)
         
         return LLMResponse(
-            content=response.content,
+            content=str(response.content),
             provider=self.provider,
             model_name=self.model_name,
             usage_metadata=self._extract_usage_metadata(response),
@@ -104,7 +105,7 @@ class OpenAILLMProvider(BaseLLMProvider, LLMRepository):
         # Stream response
         async for chunk in self.llm.astream(lc_messages):
             if chunk.content:
-                yield chunk.content
+                yield str(chunk.content)
     
     def _convert_to_langchain_messages(self, messages: List[ChatMessage]):
         """Convert domain messages to LangChain messages."""
@@ -114,7 +115,7 @@ class OpenAILLMProvider(BaseLLMProvider, LLMRepository):
             if message.role == MessageRole.SYSTEM:
                 lc_messages.append(SystemMessage(content=message.content))
             elif message.role == MessageRole.USER:
-                lc_messages.append(HumanMessage(content=message.content))
+                lc_messages.append(ClientMessage(content=message.content))
             elif message.role == MessageRole.ASSISTANT:
                 lc_messages.append(AIMessage(content=message.content))
         
@@ -139,9 +140,15 @@ class OpenAIEmbeddingProvider(BaseLLMProvider, EmbeddingRepository):
         
         self.embeddings = OpenAIEmbeddings(
             model=model_name,
-            api_key=api_key,
+            api_key=SecretStr(api_key) if api_key else None,
             **kwargs
         )
+    
+    
+    async def embed_query(self, text: str) -> List[float]:
+        """Generate embedding for a single query."""
+        
+        return await self.embeddings.aembed_query(text)
     
     async def embed_documents(self, texts: List[str]) -> EmbeddingResponse:
         """Generate embeddings for multiple documents."""
@@ -154,8 +161,3 @@ class OpenAIEmbeddingProvider(BaseLLMProvider, EmbeddingRepository):
             model_name=self.model_name,
             usage_metadata={"num_documents": len(texts)}
         )
-    
-    async def embed_query(self, text: str) -> List[float]:
-        """Generate embedding for a single query."""
-        
-        return await self.embeddings.aembed_query(text)

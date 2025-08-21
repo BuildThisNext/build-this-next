@@ -3,8 +3,9 @@ from typing import Dict, Any
 
 from app.domain.entities.agents import (
     AgentInput,
-    AgentResult,
     SolutionTypeResult,
+    ProblemIdentificationResult,
+    ProblemFieldResult,
     AgentConfig,
     AgentType
 )
@@ -24,7 +25,7 @@ class SolutionTypeAgent(BaseAgent, SolutionTypeAgentRepository):
         """Identify the most appropriate solution type for the problem."""
         result = await self.process(agent_input)
         
-        if result.status.value == "completed" and result.result:
+        if result.status.value == "completed" and result.result and isinstance(result.result, SolutionTypeResult):
             return result.result
         else:
             raise Exception(f"Solution type identification failed: {result.error_message}")
@@ -70,7 +71,7 @@ class SolutionTypeAgent(BaseAgent, SolutionTypeAgentRepository):
         # Get data from previous agents
         if AgentType.PROBLEM_IDENTIFICATION in agent_input.previous_results:
             prob_result = agent_input.previous_results[AgentType.PROBLEM_IDENTIFICATION]
-            if prob_result.result:
+            if prob_result.result and isinstance(prob_result.result, ProblemIdentificationResult):
                 format_data.update({
                     'title': prob_result.result.title,
                     'description': prob_result.result.description,
@@ -80,7 +81,7 @@ class SolutionTypeAgent(BaseAgent, SolutionTypeAgentRepository):
         
         if AgentType.PROBLEM_FIELD in agent_input.previous_results:
             field_result = agent_input.previous_results[AgentType.PROBLEM_FIELD]
-            if field_result.result:
+            if field_result.result and isinstance(field_result.result, ProblemFieldResult):
                 format_data.update({
                     'primary_field': field_result.result.primary_field,
                     'technology_stack': field_result.result.technology_stack

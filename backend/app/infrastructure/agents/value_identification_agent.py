@@ -3,8 +3,9 @@ from typing import Dict, Any
 
 from app.domain.entities.agents import (
     AgentInput,
-    AgentResult,
     ValueIdentificationResult,
+    ProblemIdentificationResult,
+    ProblemFieldResult,
     AgentConfig,
     AgentType
 )
@@ -23,7 +24,7 @@ class ValueIdentificationAgent(BaseAgent, ValueIdentificationAgentRepository):
         """Assess the business and social value of the problem."""
         result = await self.process(agent_input)
         
-        if result.status.value == "completed" and result.result:
+        if result.status.value == "completed" and result.result and isinstance(result.result, ValueIdentificationResult):
             return result.result
         else:
             raise Exception(f"Value identification failed: {result.error_message}")
@@ -55,7 +56,7 @@ class ValueIdentificationAgent(BaseAgent, ValueIdentificationAgentRepository):
         # Get data from previous agents
         if AgentType.PROBLEM_IDENTIFICATION in agent_input.previous_results:
             prob_result = agent_input.previous_results[AgentType.PROBLEM_IDENTIFICATION]
-            if prob_result.result:
+            if prob_result.result and isinstance(prob_result.result, ProblemIdentificationResult):
                 format_data.update({
                     'title': prob_result.result.title,
                     'description': prob_result.result.description,
@@ -64,7 +65,7 @@ class ValueIdentificationAgent(BaseAgent, ValueIdentificationAgentRepository):
         
         if AgentType.PROBLEM_FIELD in agent_input.previous_results:
             field_result = agent_input.previous_results[AgentType.PROBLEM_FIELD]
-            if field_result.result:
+            if field_result.result and isinstance(field_result.result, ProblemFieldResult):
                 format_data.update({
                     'primary_field': field_result.result.primary_field,
                     'technology_stack': field_result.result.technology_stack

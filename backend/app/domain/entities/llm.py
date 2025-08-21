@@ -8,7 +8,6 @@ class ModelProvider(Enum):
     """Supported LLM providers."""
     OPENAI = "openai"
     ANTHROPIC = "anthropic"
-    COHERE = "cohere"
     GOOGLE = "google"
     OLLAMA = "ollama"
 

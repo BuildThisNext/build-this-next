@@ -21,7 +21,7 @@ class ProblemIdentificationAgent(BaseAgent, ProblemIdentificationAgentRepository
         """Identify problems and requirements from the news article."""
         result = await self.process(agent_input)
         
-        if result.status.value == "completed" and result.result:
+        if result.status.value == "completed" and result.result and isinstance(result.result, ProblemIdentificationResult):
             return result.result
         else:
             raise Exception(f"Problem identification failed: {result.error_message}")

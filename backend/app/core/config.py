@@ -16,8 +16,8 @@ class Settings(BaseSettings):
     ANTHROPIC_API_KEY: str = ""
     ANTHROPIC_DEFAULT_MODEL: str = "claude-3-sonnet-20240229"
     
-    COHERE_API_KEY: str = ""
-    COHERE_DEFAULT_MODEL: str = "command-r-plus"
+    OLLAMA_BASE_URL: str = "http://localhost:11434"
+    OLLAMA_DEFAULT_MODEL: str = "llama2"
     
     GOOGLE_API_KEY: str = ""
     GOOGLE_DEFAULT_MODEL: str = "gemini-pro"
@@ -44,9 +44,9 @@ class Settings(BaseSettings):
                 "api_key": self.ANTHROPIC_API_KEY,
                 "default_model": self.ANTHROPIC_DEFAULT_MODEL
             },
-            "cohere": {
-                "api_key": self.COHERE_API_KEY,
-                "default_model": self.COHERE_DEFAULT_MODEL
+            "ollama": {
+                "base_url": self.OLLAMA_BASE_URL,
+                "default_model": self.OLLAMA_DEFAULT_MODEL
             },
             "google": {
                 "api_key": self.GOOGLE_API_KEY,

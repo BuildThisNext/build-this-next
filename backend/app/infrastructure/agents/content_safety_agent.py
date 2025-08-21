@@ -3,8 +3,8 @@ from typing import Dict, Any
 
 from app.domain.entities.agents import (
     AgentInput,
-    AgentResult,
     ContentSafetyResult,
+    ProblemIdentificationResult,
     AgentConfig,
     AgentType
 )
@@ -23,7 +23,7 @@ class ContentSafetyAgent(BaseAgent, ContentSafetyAgentRepository):
         """Evaluate the safety and appropriateness of the content."""
         result = await self.process(agent_input)
         
-        if result.status.value == "completed" and result.result:
+        if result.status.value == "completed" and result.result and isinstance(result.result, ContentSafetyResult):
             return result.result
         else:
             raise Exception(f"Content safety evaluation failed: {result.error_message}")
@@ -53,7 +53,7 @@ class ContentSafetyAgent(BaseAgent, ContentSafetyAgentRepository):
         # Get data from previous agents
         if AgentType.PROBLEM_IDENTIFICATION in agent_input.previous_results:
             prob_result = agent_input.previous_results[AgentType.PROBLEM_IDENTIFICATION]
-            if prob_result.result:
+            if prob_result.result and isinstance(prob_result.result, ProblemIdentificationResult):
                 format_data.update({
                     'title': prob_result.result.title,
                     'description': prob_result.result.description,

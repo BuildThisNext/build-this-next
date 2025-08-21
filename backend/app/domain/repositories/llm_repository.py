@@ -1,6 +1,6 @@
 """LLM repository interfaces."""
 from abc import ABC, abstractmethod
-from typing import List, Optional
+from typing import List, Optional, AsyncGenerator
 
 from ..entities.llm import (
     ChatMessage, 
@@ -33,11 +33,11 @@ class LLMRepository(ABC):
         ...
     
     @abstractmethod
-    async def stream_chat(
+    def stream_chat(
         self, 
         messages: List[ChatMessage], 
         config: Optional[GenerationConfig] = None
-    ):
+    ) -> AsyncGenerator[str, None]:
         """Stream chat response."""
         ...
 
@@ -49,7 +49,7 @@ class EmbeddingRepository(ABC):
     async def embed_documents(self, texts: List[str]) -> EmbeddingResponse:
         """Generate embeddings for multiple documents."""
         ...
-    
+
     @abstractmethod
     async def embed_query(self, text: str) -> List[float]:
         """Generate embedding for a single query."""

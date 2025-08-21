@@ -1,5 +1,7 @@
 from app.application.services.news_service import NewsService
 from app.application.services.project_service import ProjectService
+from app.application.use_cases.news.pull_news_articles_use_case import PullNewsArticlesUseCase
+from app.application.use_cases.news.process_news_into_problems_use_case import ProcessNewsIntoProblemsUseCase
 from app.infrastructure.database.repositories.firestore_news_repository import (
     FirestoreNewsRepository,
 )
@@ -7,7 +9,6 @@ from app.infrastructure.database.repositories.firestore_project_repository impor
     FirestoreProjectRepository,
 )
 from app.infrastructure.gateways.event_registry_api import EventRegistryGateway
-from app.infrastructure.gateways.vertex_ai_gateway import VertexAIGateway
 from app.core.config import settings
 from app.infrastructure.database.firestore_client import get_firestore_client
 
@@ -15,7 +16,6 @@ from app.infrastructure.database.firestore_client import get_firestore_client
 class Container:
     def __init__(self):
         self._db = None
-        self._vertex_ai_gateway = None
         self._event_registry_gateway = None
 
     @property
@@ -24,15 +24,7 @@ class Container:
             self._db = get_firestore_client()
         return self._db
 
-    @property
-    def vertex_ai_gateway(self):
-        if self._vertex_ai_gateway is None:
-            self._vertex_ai_gateway = VertexAIGateway(
-                api_key="",
-                project_id=settings.VERTEX_PROJECT_ID,
-                model_id=settings.VERTEX_MODEL_ID,
-            )
-        return self._vertex_ai_gateway
+
 
     @property
     def event_registry_gateway(self):
@@ -47,15 +39,31 @@ class Container:
         return NewsService(
             news_repository=news_repository,
             event_registry_gateway=self.event_registry_gateway,
-            vertex_ai_gateway=self.vertex_ai_gateway,
         )
 
     def get_project_service(self) -> ProjectService:
         project_repository = FirestoreProjectRepository(self.db)
         return ProjectService(
             project_repository=project_repository,
-            vertex_ai_gateway=self.vertex_ai_gateway,
         )
+
+    # Use Cases
+    def get_pull_news_articles_use_case(self) -> PullNewsArticlesUseCase:
+        news_repository = FirestoreNewsRepository(self.db)
+        return PullNewsArticlesUseCase(
+            news_repository=news_repository,
+            event_registry_gateway=self.event_registry_gateway,
+        )
+
+    def get_process_news_into_problems_use_case(self) -> ProcessNewsIntoProblemsUseCase:
+        news_repository = FirestoreNewsRepository(self.db)
+        return ProcessNewsIntoProblemsUseCase(
+            news_repository=news_repository,
+        )
+
+
+
+
 
 
 container = Container()

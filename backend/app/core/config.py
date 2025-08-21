@@ -1,10 +1,7 @@
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
-    EVENT_REGISTRY_API_KEY: str
-    VERTEX_PROJECT_ID: str
-    VERTEX_LOCATION: str
-    VERTEX_MODEL_ID: str
+    EVENT_REGISTRY_API_KEY: str = ""  # Will be loaded from environment
     
     # Firestore settings
     FIRESTORE_ARTICLE_REDUCTION_BATCH_SIZE: int = 5

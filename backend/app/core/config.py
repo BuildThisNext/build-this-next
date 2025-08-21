@@ -2,25 +2,25 @@ from pydantic_settings import BaseSettings
 from typing import Dict, Any, Optional
 
 class Settings(BaseSettings):
-    EVENT_REGISTRY_API_KEY: str = ""  # Will be loaded from environment
+    EVENT_REGISTRY_API_KEY: str  # Will be loaded from environment
     
     # Firestore settings
     FIRESTORE_ARTICLE_REDUCTION_BATCH_SIZE: int = 5
     
-    # LangChain Provider Settings
-    OPENAI_API_KEY: str = ""
+    # LangChain Provider Settings (Will be loaded from environment)
+    OPENAI_API_KEY: str
     OPENAI_BASE_URL: Optional[str] = None
-    OPENAI_DEFAULT_MODEL: str = "gpt-4"
-    OPENAI_DEFAULT_EMBEDDING_MODEL: str = "text-embedding-3-small"
+    OPENAI_DEFAULT_MODEL: str
+    OPENAI_DEFAULT_EMBEDDING_MODEL: str
     
-    ANTHROPIC_API_KEY: str = ""
-    ANTHROPIC_DEFAULT_MODEL: str = "claude-3-sonnet-20240229"
+    ANTHROPIC_API_KEY: str
+    ANTHROPIC_DEFAULT_MODEL: str
     
-    OLLAMA_BASE_URL: str = "http://localhost:11434"
-    OLLAMA_DEFAULT_MODEL: str = "llama2"
+    OLLAMA_BASE_URL: str
+    OLLAMA_DEFAULT_MODEL: str
     
-    GOOGLE_API_KEY: str = ""
-    GOOGLE_DEFAULT_MODEL: str = "gemini-pro"
+    GOOGLE_API_KEY: str
+    GOOGLE_DEFAULT_MODEL: str
     
     # LangChain General Settings
     LANGCHAIN_DEFAULT_PROVIDER: str = "openai"
@@ -54,4 +54,5 @@ class Settings(BaseSettings):
             }
         }
 
-settings = Settings()
+settings = Settings() #type: ignore
+# added "type: ignore" because variables are set in the .env file and therefore the type error does not apply

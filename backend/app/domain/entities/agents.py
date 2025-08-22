@@ -3,7 +3,6 @@ from dataclasses import dataclass
 from typing import List, Optional, Dict, Union
 from enum import Enum
 from pydantic import BaseModel, Field
-
 from .news import NewsArticle, SolutionType
 
 
@@ -32,7 +31,7 @@ class AgentConfig:
     agent_type: AgentType
     model_name: str = "gpt-4"
     provider: str = "openai"
-    temperature: float = 0.7
+    temperature: float = 1
     max_tokens: int = 2000
     system_prompt: str = ""
     user_prompt_template: str = ""
@@ -45,18 +44,18 @@ class ProblemIdentificationResult(BaseModel):
     """Result from problem identification agent."""
     title: str = Field(..., min_length=10, max_length=200)
     description: str = Field(..., min_length=50, max_length=2000)
-    functional_requirements: List[str] = Field(..., min_items=1, max_items=20)
-    target_users: List[str] = Field(default_factory=list, max_items=10)
-    pain_points: List[str] = Field(default_factory=list, max_items=15)
+    functional_requirements: List[str] = Field(..., min_length=1, max_length=20)
+    target_users: List[str] = Field(default_factory=list, max_length=10)
+    pain_points: List[str] = Field(default_factory=list, max_length=15)
     confidence_score: float = Field(..., ge=0.0, le=1.0)
 
 
 class ProblemFieldResult(BaseModel):
     """Result from problem field identification agent."""
     primary_field: str = Field(..., min_length=3, max_length=100)
-    secondary_fields: List[str] = Field(default_factory=list, max_items=5)
-    industry_tags: List[str] = Field(default_factory=list, max_items=10)
-    technology_stack: List[str] = Field(default_factory=list, max_items=15)
+    secondary_fields: List[str] = Field(default_factory=list, max_length=5)
+    industry_tags: List[str] = Field(default_factory=list, max_length=10)
+    technology_stack: List[str] = Field(default_factory=list, max_length=15)
     confidence_score: float = Field(..., ge=0.0, le=1.0)
 
 
@@ -82,8 +81,8 @@ class ValueIdentificationResult(BaseModel):
 class SolutionTypeResult(BaseModel):
     """Result from solution type identification agent."""
     primary_solution_type: SolutionType
-    alternative_solutions: List[SolutionType] = Field(default_factory=list, max_items=3)
-    technical_requirements: List[str] = Field(default_factory=list, max_items=15)
+    alternative_solutions: List[SolutionType] = Field(default_factory=list, max_length=3)
+    technical_requirements: List[str] = Field(default_factory=list, max_length=15)
     estimated_complexity: str = Field(..., min_length=10, max_length=200)
     confidence_score: float = Field(..., ge=0.0, le=1.0)
 
@@ -132,14 +131,18 @@ class PipelineResult(BaseModel):
     
     def get_safety_approved(self) -> bool:
         """Check if content passed safety evaluation."""
-        safety_result = self.agent_results.get(AgentType.CONTENT_SAFETY)
+        safety_result: AgentResult | None = self.agent_results.get(AgentType.CONTENT_SAFETY)
         if not safety_result or not safety_result.result:
             return False
-        return safety_result.result.is_safe
-    
+        if isinstance(safety_result.result, ContentSafetyResult):
+            return safety_result.result.is_safe
+        return False
+
     def get_value_score(self) -> Optional[int]:
         """Get the value score from value identification agent."""
-        value_result = self.agent_results.get(AgentType.VALUE_IDENTIFICATION)
+        value_result: AgentResult | None = self.agent_results.get(AgentType.VALUE_IDENTIFICATION)
         if not value_result or not value_result.result:
             return None
-        return value_result.result.value_score
+        if isinstance(value_result.result, ValueIdentificationResult):
+            return value_result.result.value_score
+        return None

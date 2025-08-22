@@ -36,7 +36,10 @@ class ConcreteLLMProviderFactory(LLMProviderFactory):
             provider = self._detect_provider_from_model(model_name)
         
         provider_config = self.config.get(provider.value, {})
-        merged_config = {**provider_config, **kwargs}
+        
+        # Filter out config-specific keys that shouldn't be passed to LangChain
+        filtered_config = self._filter_provider_config(provider_config)
+        merged_config = {**filtered_config, **kwargs}
         
         if provider == ModelProvider.OPENAI:
             return OpenAILLMProvider(model_name=model_name, **merged_config)
@@ -55,7 +58,10 @@ class ConcreteLLMProviderFactory(LLMProviderFactory):
             provider = self._detect_provider_from_model(model_name)
         
         provider_config = self.config.get(provider.value, {})
-        merged_config = {**provider_config, **kwargs}
+        
+        # Filter out config-specific keys that shouldn't be passed to LangChain
+        filtered_config = self._filter_provider_config(provider_config)
+        merged_config = {**filtered_config, **kwargs}
         
         if provider == ModelProvider.OPENAI:
             return OpenAIEmbeddingProvider(model_name=model_name, **merged_config)
@@ -63,6 +69,19 @@ class ConcreteLLMProviderFactory(LLMProviderFactory):
             return OllamaEmbeddingProvider(model_name=model_name, **merged_config)
         else:
             raise ValueError(f"Unsupported embedding provider: {provider}")
+    
+    def _filter_provider_config(self, provider_config: Dict[str, Any]) -> Dict[str, Any]:
+        """Filter out config-specific keys that shouldn't be passed to LangChain."""
+        # Keys that are for our config system, not for LangChain
+        config_only_keys = {
+            'default_model',
+            'default_embedding_model'
+        }
+        
+        return {
+            key: value for key, value in provider_config.items()
+            if key not in config_only_keys
+        }
     
     def _detect_provider_from_model(self, model_name: str) -> ModelProvider:
         """Auto-detect provider from model name."""
@@ -94,10 +113,7 @@ class ConcreteLLMProviderFactory(LLMProviderFactory):
         models_map = {
             ModelProvider.OPENAI: {
                 "llm": [
-                    "gpt-4",
-                    "gpt-4-turbo",
-                    "gpt-4o",
-                    "gpt-3.5-turbo"
+                    "gpt-5-mini-2025-08-07"
                 ],
                 "embedding": [
                     "text-embedding-3-small",

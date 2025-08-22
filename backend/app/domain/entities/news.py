@@ -42,20 +42,20 @@ class ProblemSpace(BaseModel):
     # Core problem definition (from Problem Identification Agent)
     title: str = Field(..., min_length=10, max_length=200)
     description: str = Field(..., min_length=50, max_length=2000)
-    functional_requirements: List[str] = Field(..., min_items=1, max_items=20)
-    target_users: List[str] = Field(default_factory=list, max_items=10)
-    pain_points: List[str] = Field(default_factory=list, max_items=15)
-    
+    functional_requirements: List[str] = Field(..., min_length=1, max_length=20)
+    target_users: List[str] = Field(default_factory=list, max_length=10)
+    pain_points: List[str] = Field(default_factory=list, max_length=15)
+
     # Field classification (from Problem Field Agent)
     primary_field: str = Field(..., min_length=3, max_length=100)
-    secondary_fields: List[str] = Field(default_factory=list, max_items=5)
-    industry_tags: List[str] = Field(default_factory=list, max_items=10)
-    technology_stack: List[str] = Field(default_factory=list, max_items=15)
+    secondary_fields: List[str] = Field(default_factory=list, max_length=5)
+    industry_tags: List[str] = Field(default_factory=list, max_length=10)
+    technology_stack: List[str] = Field(default_factory=list, max_length=15)
     
     # Solution type (from Solution Type Agent)
     primary_solution_type: SolutionType
-    alternative_solutions: List[SolutionType] = Field(default_factory=list, max_items=3)
-    technical_requirements: List[str] = Field(default_factory=list, max_items=15)
+    alternative_solutions: List[SolutionType] = Field(default_factory=list, max_length=3)
+    technical_requirements: List[str] = Field(default_factory=list, max_length=15)
     estimated_complexity: str = Field(..., min_length=10, max_length=200)
     
     # Value assessment (from Value Identification Agent)
@@ -71,9 +71,9 @@ class ProblemSpace(BaseModel):
     safety_score: float = Field(..., ge=0.0, le=1.0)
     
     # Source tracking
-    source_article_uris: List[str] = Field(..., min_items=1)
+    source_article_uris: List[str] = Field(..., min_length=1)
     batch_id: str
-    created_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
+    created_at: str = Field(default_factory=lambda: datetime.now().isoformat())
     
     # Legacy field for backward compatibility
     source_article_indices: List[int] = Field(default_factory=list)

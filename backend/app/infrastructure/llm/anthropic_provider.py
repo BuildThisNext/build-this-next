@@ -32,7 +32,7 @@ class AnthropicLLMProvider(BaseLLMProvider, LLMRepository):
         )
         
         self.llm = ChatAnthropic(
-            model_name=model_name,
+            model=model_name,
             api_key=SecretStr(api_key),
             **kwargs
         )

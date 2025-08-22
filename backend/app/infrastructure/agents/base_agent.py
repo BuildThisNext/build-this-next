@@ -9,10 +9,13 @@ from app.domain.entities.agents import (
     AgentResult, 
     ProcessingStatus, 
     AgentConfig,
-    AgentType
+    AgentType,
+    ProblemFieldResult,
+    ProblemIdentificationResult
 )
 from app.domain.repositories.llm_repository import LLMRepository
 from app.domain.entities.llm import ChatMessage, MessageRole, GenerationConfig
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +55,10 @@ class BaseAgent:
                 temperature=self.config.temperature,
                 max_tokens=self.config.max_tokens
             )
+            
+            # Log model-specific parameter adjustments if enabled
+            if settings.LANGCHAIN_LOG_MODEL_OVERRIDES:
+                self._log_model_parameter_adjustments(generation_config)
             
             # Process with LLM
             llm_response = await self.llm_repository.chat(messages, generation_config)
@@ -121,23 +128,52 @@ class BaseAgent:
         })
         
         # Add data from previous results
-        if AgentType.PROBLEM_IDENTIFICATION in previous_results:
-            prob_result = previous_results[AgentType.PROBLEM_IDENTIFICATION]
-            if prob_result.result:
-                format_data.update({
-                    'title': prob_result.result.title,
-                    'description': prob_result.result.description,
-                    'functional_requirements': prob_result.result.functional_requirements,
-                    'target_users': prob_result.result.target_users
-                })
+        self._add_problem_identification_data(format_data, previous_results)
+        self._add_problem_field_data(format_data, previous_results)
+
+    def _add_problem_identification_data(
+        self,
+        format_data: Dict[str, Any], 
+        previous_results: Dict[AgentType, AgentResult]
+    ) -> None:
+        """Add problem identification data to format data."""
+        if AgentType.PROBLEM_IDENTIFICATION not in previous_results:
+            return
         
-        if AgentType.PROBLEM_FIELD in previous_results:
-            field_result = previous_results[AgentType.PROBLEM_FIELD]
-            if field_result.result:
-                format_data.update({
-                    'primary_field': field_result.result.primary_field,
-                    'technology_stack': field_result.result.technology_stack
-                })
+        prob_result = previous_results[AgentType.PROBLEM_IDENTIFICATION]
+        if not prob_result.result:
+            return
+            
+        if not isinstance(prob_result.result, ProblemIdentificationResult):
+            return
+        
+        format_data.update({
+            'title': prob_result.result.title,
+            'description': prob_result.result.description,
+            'functional_requirements': prob_result.result.functional_requirements,
+            'target_users': prob_result.result.target_users
+        })
+
+    def _add_problem_field_data(
+        self,
+        format_data: Dict[str, Any], 
+        previous_results: Dict[AgentType, AgentResult]
+    ) -> None:
+        """Add problem field data to format data."""
+        if AgentType.PROBLEM_FIELD not in previous_results:
+            return
+        
+        field_result = previous_results[AgentType.PROBLEM_FIELD]
+        if not field_result.result:
+            return
+            
+        if not isinstance(field_result.result, ProblemFieldResult):
+            return
+        
+        format_data.update({
+            'primary_field': field_result.result.primary_field,
+            'technology_stack': field_result.result.technology_stack
+        })
     
     def _parse_response(self, response: str) -> Dict[str, Any]:
         """Parse the LLM response as JSON."""
@@ -176,3 +212,41 @@ class BaseAgent:
             raise ValueError(f"Cannot change agent type from {self.config.agent_type} to {config.agent_type}")
         self.config = config
         self.logger.info(f"Updated configuration for {self.config.agent_type.value} agent")
+    
+    def _log_model_parameter_adjustments(self, generation_config: GenerationConfig) -> None:
+        """Log any model-specific parameter adjustments that will be applied."""
+         # Check if the repository has a model_name attribute
+        model_name = getattr(self.llm_repository, 'model_name', None)
+        
+        if model_name:
+            try:
+                from app.infrastructure.llm.model_config import ModelSpecificConfig
+                
+                model_config = ModelSpecificConfig()
+                overrides = model_config.get_model_overrides(model_name)
+                
+                if overrides:
+                    # Check temperature adjustment
+                    original_temp = generation_config.temperature
+                    adjusted_temp = model_config.apply_temperature_override(model_name, original_temp)
+                    
+                    if original_temp != adjusted_temp:
+                        self.logger.info(
+                            f"Model {model_name} temperature adjusted: {original_temp} -> {adjusted_temp} "
+                            f"(reason: model constraint)"
+                        )
+                    
+                    # Check max_tokens adjustment
+                    if generation_config.max_tokens:
+                        original_tokens = generation_config.max_tokens
+                        adjusted_tokens = model_config.apply_max_tokens_override(model_name, original_tokens)
+                        
+                        if adjusted_tokens != original_tokens:
+                            self.logger.info(
+                                f"Model {model_name} max_tokens adjusted: {original_tokens} -> {adjusted_tokens} "
+                                f"(reason: model limit)"
+                            )
+            except ImportError:
+                self.logger.warning("ModelSpecificConfig not available, skipping parameter adjustments")
+        else:
+            self.logger.debug("Repository does not have model_name attribute, skipping parameter adjustments")

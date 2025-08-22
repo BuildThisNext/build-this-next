@@ -30,7 +30,7 @@ class ChatMessage:
 @dataclass
 class GenerationConfig:
     """Configuration for text generation."""
-    temperature: float = 0.7
+    temperature: float = 1
     max_tokens: Optional[int] = None
     top_p: float = 1.0
     top_k: Optional[int] = None

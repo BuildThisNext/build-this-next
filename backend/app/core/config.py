@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings
-from typing import Dict, Any, Optional
+from typing import Dict, Any, List, Optional
 
 class Settings(BaseSettings):
     EVENT_REGISTRY_API_KEY: str  # Will be loaded from environment
@@ -22,35 +22,31 @@ class Settings(BaseSettings):
     GOOGLE_API_KEY: str
     GOOGLE_DEFAULT_MODEL: str
     
-    # LangChain General Settings
+    # LangChain General Settings - only these can have defaults
     LANGCHAIN_DEFAULT_PROVIDER: str = "openai"
-    LANGCHAIN_DEFAULT_TEMPERATURE: float = 0.7
+    LANGCHAIN_DEFAULT_TEMPERATURE: float = 1
     LANGCHAIN_DEFAULT_MAX_TOKENS: int = 2000
     LANGCHAIN_ENABLE_STREAMING: bool = True
+    LANGCHAIN_LOG_MODEL_OVERRIDES: List[str] = ["gpt-5-mini-2025-08-07"]
     
     class Config:
         env_file = ".env"
     
     def get_llm_provider_config(self) -> Dict[str, Dict[str, Any]]:
-        """Get configuration for LLM providers."""
+        """Get configuration for LLM providers - only basic params."""
         return {
             "openai": {
                 "api_key": self.OPENAI_API_KEY,
                 "base_url": self.OPENAI_BASE_URL,
-                "default_model": self.OPENAI_DEFAULT_MODEL,
-                "default_embedding_model": self.OPENAI_DEFAULT_EMBEDDING_MODEL
             },
             "anthropic": {
                 "api_key": self.ANTHROPIC_API_KEY,
-                "default_model": self.ANTHROPIC_DEFAULT_MODEL
             },
             "ollama": {
                 "base_url": self.OLLAMA_BASE_URL,
-                "default_model": self.OLLAMA_DEFAULT_MODEL
             },
             "google": {
                 "api_key": self.GOOGLE_API_KEY,
-                "default_model": self.GOOGLE_DEFAULT_MODEL
             }
         }
 

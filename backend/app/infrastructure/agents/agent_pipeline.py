@@ -1,5 +1,4 @@
 """Agent pipeline orchestrator for sequential processing."""
-import time
 import logging
 from typing import List, Dict, Optional
 from datetime import datetime
@@ -15,7 +14,8 @@ from app.domain.entities.agents import (
     SolutionTypeResult,
     ProcessingStatus,
     AgentType,
-    AgentConfig
+    AgentConfig,
+    AgentResult
 )
 from app.domain.entities.news import ProblemSpace
 from app.domain.repositories import AgentPipelineRepository, INewsRepository
@@ -146,7 +146,13 @@ class AgentPipeline(AgentPipelineRepository):
                     pipeline_results[i].final_status = ProcessingStatus.FAILED
                     continue
 
-                pipeline_results[i].agent_results[agent_type] = result
+                # Only assign if result is an AgentResult
+                if isinstance(result, AgentResult):
+                    pipeline_results[i].agent_results[agent_type] = result
+                else:
+                    self.logger.error(f"Unexpected result type for agent {agent_type.value}: {type(result)}")
+                    pipeline_results[i].final_status = ProcessingStatus.FAILED
+                    continue
                 
                 if result.status == ProcessingStatus.FAILED:
                     error_msg = f"Agent {agent_type.value} failed: {result.error_message}"
@@ -155,7 +161,7 @@ class AgentPipeline(AgentPipelineRepository):
                 
                 # Halt processing for this article if content safety check fails
                 if (agent_type == AgentType.CONTENT_SAFETY and 
-                    result.result and not result.result.is_safe):
+                    result.result and isinstance(result.result, ContentSafetyResult) and not result.result.is_safe):
                     self.logger.warning(
                         f"Content safety check failed for article {batch_inputs[i].article.uri}. Halting pipeline for this article."
                     )
@@ -285,26 +291,6 @@ class AgentPipeline(AgentPipelineRepository):
             created_at=pipeline_result.created_at
         )
     
-    def get_pipeline_config(self) -> Dict[str, AgentConfig]:
-        """Get configuration for all agents in the pipeline."""
-        return {
-            agent_type.value: agent.get_config() 
-            for agent_type, agent in self.agents.items()
-        }
-    
-    def update_agent_config(self, agent_type: str, config: AgentConfig) -> None:
-        """Update configuration for a specific agent."""
-        try:
-            agent_type_enum = AgentType(agent_type)
-            self.agents[agent_type_enum].update_config(config)
-            self.config_manager.update_config(agent_type_enum, config)
-            
-            self.logger.info(f"Updated configuration for agent: {agent_type}")
-            
-        except ValueError:
-            raise ValueError(f"Invalid agent type: {agent_type}")
-        except KeyError:
-            raise ValueError(f"Agent not found: {agent_type}")
     def get_pipeline_config(self) -> Dict[str, AgentConfig]:
         """Get configuration for all agents in the pipeline."""
         return {

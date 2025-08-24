@@ -3,6 +3,7 @@ import json
 import time
 import logging
 from typing import Dict, Any
+from langchain_core.output_parsers import PydanticOutputParser
 from app.domain.entities.agents import (
     AgentInput, 
     AgentResult, 
@@ -36,8 +37,15 @@ class BaseAgent:
         start_time = time.time()
         
         try:
+            # Create parser and get format instructions
+            if not self.config.pydantic_model:
+                raise ValueError("Agent config must have a pydantic_model defined.")
+            
+            parser = PydanticOutputParser(pydantic_object=self.config.pydantic_model)
+            format_instructions = parser.get_format_instructions()
+
             # Format prompts
-            system_prompt = self.config.system_prompt
+            system_prompt = self.config.system_prompt + "\n\n" + format_instructions
             user_prompt = self._format_user_prompt(agent_input)
             
             messages = [
@@ -51,22 +59,10 @@ class BaseAgent:
                 max_tokens=self.config.max_tokens
             )
             
-            # Call LLM
-            llm_response = await self.llm_repository.chat(messages, gen_config)
-            
-            # Debug logging before parsing
-            self.logger.info(f"LLM Response before parsing for {self.config.agent_type.value}:")
-            self.logger.info(f"  Finish Reason: {llm_response.finish_reason}")
-            self.logger.info(f"  Usage: {llm_response.usage_metadata}")
-            if llm_response.raw_response is not None and hasattr(llm_response.raw_response, 'dict'):
-                self.logger.info(f"  Full Message: {llm_response.raw_response.dict()}")
-            else:
-                self.logger.info(f"  Full Message: {llm_response.raw_response}")
-
-
-            # Parse and create result object
-            parsed_output = self._parse_llm_output(llm_response.content)
-            result_object = self._create_result_object(parsed_output)
+            # Call LLM with parser
+            result_object = await self.llm_repository.chat_with_parser(
+                messages, gen_config, parser
+            )
             
             processing_time = (time.time() - start_time) * 1000
             
@@ -79,7 +75,8 @@ class BaseAgent:
                 status=ProcessingStatus.COMPLETED,
                 result=result_object,
                 processing_time_ms=processing_time,
-                tokens_used=llm_response.usage_metadata.get('total_tokens') if llm_response.usage_metadata else None
+                # Note: token usage might not be available from parser-based calls
+                tokens_used=None 
             )
             
         except Exception as e:
@@ -252,3 +249,4 @@ class BaseAgent:
                 )
             except ImportError:
                 self.logger.warning("ModelSpecificConfig not available, skipping parameter adjustments")
+              

@@ -1,6 +1,4 @@
 """Value Identification Agent implementation."""
-from typing import Dict, Any
-
 from app.domain.entities.agents import (
     AgentInput,
     ValueIdentificationResult,
@@ -28,20 +26,6 @@ class ValueIdentificationAgent(BaseAgent, ValueIdentificationAgentRepository):
             return result.result
         else:
             raise Exception(f"Value identification failed: {result.error_message}")
-    
-    def _create_result_object(self, result_data: Dict[str, Any]) -> ValueIdentificationResult:
-        """Create ValueIdentificationResult from parsed data."""
-        try:
-            return ValueIdentificationResult(
-                value_score=int(result_data.get('value_score', 1)),
-                market_potential=result_data.get('market_potential', ''),
-                implementation_complexity=result_data.get('implementation_complexity', ''),
-                social_impact=result_data.get('social_impact', ''),
-                business_viability=result_data.get('business_viability', ''),
-                reasoning=result_data.get('reasoning', '')
-            )
-        except (ValueError, TypeError, KeyError) as e:
-            raise ValueError(f"Invalid value identification result format: {str(e)}")
     
     def _format_user_prompt(self, agent_input: AgentInput) -> str:
         """Format the user prompt specifically for value identification."""

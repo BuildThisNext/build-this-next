@@ -1,7 +1,8 @@
 """Ollama LangChain provider implementation."""
-from typing import List, Optional, AsyncGenerator
+from typing import List, Optional, AsyncGenerator, Any
 from langchain_ollama import ChatOllama, OllamaEmbeddings
 from langchain_core.messages import HumanMessage as ClientMessage, SystemMessage, AIMessage
+from langchain_core.prompts import ChatPromptTemplate
 
 from app.domain.entities.llm import (
     ChatMessage, 
@@ -84,6 +85,27 @@ class OllamaLLMProvider(BaseLLMProvider, LLMRepository):
             usage_metadata=self._extract_usage_metadata(response),
             finish_reason=getattr(response, 'finish_reason', 'completed')
         )
+
+    async def chat_with_parser(
+        self, 
+        messages: List[ChatMessage], 
+        config: Optional[GenerationConfig],
+        parser: Any
+    ) -> Any:
+        """Generate a response and parse it into a structured object."""
+        # Convert to LangChain messages
+        lc_messages = self._convert_to_langchain_messages(messages)
+        prompt = ChatPromptTemplate.from_messages(lc_messages)
+        
+        # Update LLM parameters
+        params = self._build_generation_params(config)
+        bound_llm = self.llm.bind(**params)
+
+        chain = prompt | bound_llm | parser
+        
+        # Generate and parse response
+        parsed_response = await chain.ainvoke({})
+        return parsed_response
     
     async def stream_chat(
         self, 
@@ -158,6 +180,6 @@ class OllamaEmbeddingProvider(BaseLLMProvider, EmbeddingRepository):
         """Generate embedding for a single query."""
         
         return await self.embeddings.aembed_query(text)
-    
-   
+
+
 

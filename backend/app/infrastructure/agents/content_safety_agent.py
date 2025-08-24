@@ -47,19 +47,6 @@ class ContentSafetyAgent(BaseAgent, ContentSafetyAgentRepository):
             # For other parsing errors, re-raise the exception.
             raise e
 
-    def _create_result_object(self, result_data: Dict[str, Any]) -> ContentSafetyResult:
-        """Create ContentSafetyResult from parsed data."""
-        try:
-            return ContentSafetyResult(
-                is_safe=bool(result_data.get('is_safe', False)),
-                safety_score=float(result_data.get('safety_score', 0.0)),
-                safety_concerns=result_data.get('safety_concerns', []),
-                content_flags=result_data.get('content_flags', []),
-                recommendation=result_data.get('recommendation', '')
-            )
-        except (ValueError, TypeError, KeyError) as e:
-            raise ValueError(f"Invalid content safety result format: {str(e)}")
-    
     def _format_user_prompt(self, agent_input: AgentInput) -> str:
         """Format the user prompt specifically for content safety evaluation."""
         format_data = {
@@ -81,3 +68,4 @@ class ContentSafetyAgent(BaseAgent, ContentSafetyAgentRepository):
                 })
         
         return self.config.user_prompt_template.format(**format_data)
+       

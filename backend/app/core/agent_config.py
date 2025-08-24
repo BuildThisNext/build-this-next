@@ -1,6 +1,14 @@
 """Agent configuration with system prompts and parameters."""
 from typing import Dict
-from app.domain.entities.agents import AgentConfig, AgentType
+from app.domain.entities.agents import (
+    AgentConfig, 
+    AgentType,
+    ProblemIdentificationResult,
+    ProblemFieldResult,
+    ContentSafetyResult,
+    ValueIdentificationResult,
+    SolutionTypeResult
+)
 
 
 class AgentConfigManager:
@@ -26,8 +34,7 @@ class AgentConfigManager:
         return {
             AgentType.PROBLEM_IDENTIFICATION: AgentConfig(
                 agent_type=AgentType.PROBLEM_IDENTIFICATION,
-                model_name="gpt-4",
-                provider="openai",
+                pydantic_model=ProblemIdentificationResult,
                 temperature=1,
                 max_tokens=2000,
                 system_prompt=self._get_problem_identification_system_prompt(),
@@ -39,8 +46,7 @@ class AgentConfigManager:
             
             AgentType.PROBLEM_FIELD: AgentConfig(
                 agent_type=AgentType.PROBLEM_FIELD,
-                model_name="gpt-4",
-                provider="openai",
+                pydantic_model=ProblemFieldResult,
                 temperature=1,
                 max_tokens=2000,
                 system_prompt=self._get_problem_field_system_prompt(),
@@ -52,8 +58,7 @@ class AgentConfigManager:
             
             AgentType.CONTENT_SAFETY: AgentConfig(
                 agent_type=AgentType.CONTENT_SAFETY,
-                model_name="gpt-4",
-                provider="openai",
+                pydantic_model=ContentSafetyResult,
                 temperature=1,
                 max_tokens=2000,
                 system_prompt=self._get_content_safety_system_prompt(),
@@ -65,8 +70,7 @@ class AgentConfigManager:
             
             AgentType.VALUE_IDENTIFICATION: AgentConfig(
                 agent_type=AgentType.VALUE_IDENTIFICATION,
-                model_name="gpt-4",
-                provider="openai",
+                pydantic_model=ValueIdentificationResult,
                 temperature=1,
                 max_tokens=2000,
                 system_prompt=self._get_value_identification_system_prompt(),
@@ -78,8 +82,7 @@ class AgentConfigManager:
             
             AgentType.SOLUTION_TYPE: AgentConfig(
                 agent_type=AgentType.SOLUTION_TYPE,
-                model_name="gpt-4",
-                provider="openai",
+                pydantic_model=SolutionTypeResult,
                 temperature=1,
                 max_tokens=2500,
                 system_prompt=self._get_solution_type_system_prompt(),
@@ -107,7 +110,7 @@ Guidelines:
 - Avoid problems that are purely political or ideological
 - Prioritize problems that affect multiple people or organizations
 
-Output Format: JSON with title, description, functional_requirements, target_users, pain_points, and confidence_score fields."""
+Output Format: JSON with title, description, functional_requirements, target_users, pain_points, and confidence_score fields. Your response should be less than 3000 characters in length."""
 
     def _get_problem_identification_user_prompt(self) -> str:
         return """Analyze the following news article and identify actionable problems that could be solved through innovative solutions:
@@ -130,7 +133,7 @@ Focus on problems that are:
 - Affect multiple stakeholders
 - Could benefit from innovation
 
-Respond in valid JSON format matching the ProblemIdentificationResult schema."""
+Respond in valid JSON format matching the ProblemIdentificationResult schema. Your response should be less than 3000 characters in length."""
 
     def _get_problem_field_system_prompt(self) -> str:
         return """You are a Problem Field Identification Agent. Your role is to categorize problems into appropriate fields, industries, and technology domains.
@@ -151,7 +154,7 @@ Guidelines:
 
 Common Fields: Healthcare, Education, Finance, Transportation, Environment, Agriculture, Retail, Manufacturing, Entertainment, Social Services, Security, Energy, etc.
 
-Output Format: JSON with primary_field, secondary_fields, industry_tags, technology_stack, and confidence_score fields."""
+Output Format: JSON with primary_field, secondary_fields, industry_tags, technology_stack, and confidence_score fields. Your response should be less than 3000 characters in length."""
 
     def _get_problem_field_user_prompt(self) -> str:
         return """Based on the identified problem, categorize it into appropriate fields and technology domains:
@@ -175,7 +178,7 @@ Consider:
 - Specific technologies, frameworks, and tools needed
 - Both current and emerging technology options
 
-Respond in valid JSON format matching the ProblemFieldResult schema."""
+Respond in valid JSON format matching the ProblemFieldResult schema. Your response should be less than 3000 characters in length."""
 
     def _get_content_safety_system_prompt(self) -> str:
         return """You are a Content Safety Evaluation Agent. Your role is to assess the safety, appropriateness, and ethical implications of identified problems and potential solutions.
@@ -201,7 +204,7 @@ Guidelines:
 - Focus on preventing harm while enabling innovation
 - Flag concerns but provide constructive recommendations
 
-Output Format: JSON with is_safe, safety_score, safety_concerns, content_flags, and recommendation fields."""
+Output Format: JSON with is_safe, safety_score, safety_concerns, content_flags, and recommendation fields. Your response should be less than 3000 characters in length."""
 
     def _get_content_safety_user_prompt(self) -> str:
         return """Evaluate the safety and appropriateness of this identified problem and potential solutions:
@@ -228,7 +231,7 @@ Consider:
 
 If content has safety issues, explain them clearly and provide constructive recommendations for improvement.
 
-Respond in valid JSON format matching the ContentSafetyResult schema."""
+Respond in valid JSON format matching the ContentSafetyResult schema. Your response should be less than 3000 characters in length."""
 
     def _get_value_identification_system_prompt(self) -> str:
         return """You are a Value Identification Agent. Your role is to assess the business and social value of identified problems and their potential solutions.
@@ -257,7 +260,7 @@ Scoring Guide (1-10):
 - 7-8: High value, strong potential
 - 9-10: Exceptional value, transformative potential
 
-Output Format: JSON with value_score, market_potential, implementation_complexity, social_impact, business_viability, and reasoning fields."""
+Output Format: JSON with value_score, market_potential, implementation_complexity, social_impact, business_viability, and reasoning fields. Your response should be less than 3000 characters in length."""
 
     def _get_value_identification_user_prompt(self) -> str:
         return """Assess the business and social value of this identified problem:
@@ -287,7 +290,7 @@ Consider:
 
 Be objective and provide balanced analysis covering both opportunities and challenges.
 
-Respond in valid JSON format matching the ValueIdentificationResult schema."""
+Respond in valid JSON format matching the ValueIdentificationResult schema. Your response should be less than 3000 characters in length."""
 
     def _get_solution_type_system_prompt(self) -> str:
         return """You are a Solution Type Identification Agent. Your role is to determine the most appropriate solution types and technical approaches for identified problems.
@@ -318,7 +321,7 @@ Guidelines:
 - Prefer solutions that best match user context
 - Consider hybrid approaches when appropriate
 
-Output Format: JSON with primary_solution_type, alternative_solutions, technical_requirements, estimated_complexity, and confidence_score fields."""
+Output Format: JSON with primary_solution_type, alternative_solutions, technical_requirements, estimated_complexity, and confidence_score fields. Your response should be less than 3000 characters in length."""
 
     def _get_solution_type_user_prompt(self) -> str:
         return """Determine the best solution type and technical approach for this problem:
@@ -348,7 +351,7 @@ Consider:
 - Time to market and deployment options
 - Integration needs and platform requirements
 
-Respond in valid JSON format matching the SolutionTypeResult schema."""
+Respond in valid JSON format matching the SolutionTypeResult schema. Your response should be less than 3000 characters in length."""
 
 
 # Global instance

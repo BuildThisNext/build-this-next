@@ -1,7 +1,8 @@
 """Anthropic LangChain provider implementation."""
-from typing import List, Optional, AsyncGenerator
+from typing import List, Optional, AsyncGenerator, Any
 from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import HumanMessage as ClientMessage, SystemMessage, AIMessage
+from langchain_core.prompts import ChatPromptTemplate
 from pydantic import SecretStr
 
 from app.domain.entities.llm import (
@@ -116,3 +117,24 @@ class AnthropicLLMProvider(BaseLLMProvider, LLMRepository):
                 lc_messages.append(AIMessage(content=message.content))
         
         return lc_messages
+    
+    async def chat_with_parser(
+        self, 
+        messages: List[ChatMessage], 
+        config: Optional[GenerationConfig],
+        parser: Any
+    ) -> Any:
+        """Generate a response and parse it into a structured object."""
+        # Convert to LangChain messages
+        lc_messages = self._convert_to_langchain_messages(messages)
+        prompt = ChatPromptTemplate.from_messages(lc_messages)
+        
+        # Update LLM parameters
+        params = self._build_generation_params(config)
+        bound_llm = self.llm.bind(**params)
+
+        chain = prompt | bound_llm | parser
+        
+        # Generate and parse response
+        parsed_response = await chain.ainvoke({})
+        return parsed_response

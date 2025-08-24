@@ -1,6 +1,6 @@
 """Agent domain entities."""
 from dataclasses import dataclass
-from typing import List, Optional, Dict, Union
+from typing import List, Optional, Dict, Type, Union
 from enum import Enum
 from pydantic import BaseModel, Field
 from .news import NewsArticle, SolutionType
@@ -24,17 +24,14 @@ class ProcessingStatus(Enum):
     SKIPPED = "skipped"
 
 
-
-@dataclass
-class AgentConfig:
+class AgentConfig(BaseModel):
     """Configuration for an agent."""
     agent_type: AgentType
-    model_name: str = "gpt-4"
-    provider: str = "openai"
-    temperature: float = 1
+    pydantic_model: Optional[Type[BaseModel]] = None
+    system_prompt: str
+    user_prompt_template: str
+    temperature: float = 0.7
     max_tokens: int = 2000
-    system_prompt: str = ""
-    user_prompt_template: str = ""
     enabled: bool = True
     retry_attempts: int = 3
     timeout_seconds: int = 60

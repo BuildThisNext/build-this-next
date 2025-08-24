@@ -1,8 +1,7 @@
 """LLM repository interfaces."""
 from abc import ABC, abstractmethod
-from typing import List, Optional, AsyncGenerator
-
-from ..entities.llm import (
+from typing import List, Optional, AsyncGenerator, Any
+from app.domain.entities.llm import (
     ChatMessage, 
     GenerationConfig, 
     LLMResponse, 
@@ -30,6 +29,16 @@ class LLMRepository(ABC):
         config: Optional[GenerationConfig] = None
     ) -> LLMResponse:
         """Generate response from chat messages."""
+        ...
+    
+    @abstractmethod
+    async def chat_with_parser(
+        self, 
+        messages: List[ChatMessage], 
+        config: Optional[GenerationConfig],
+        parser: Any  # Using Any to avoid tight coupling with langchain specifics
+    ) -> Any:
+        """Generate a response and parse it into a structured object."""
         ...
     
     @abstractmethod

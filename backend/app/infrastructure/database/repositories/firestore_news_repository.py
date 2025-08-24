@@ -87,11 +87,14 @@ class FirestoreNewsRepository(INewsRepository):
         source_articles_data = [
             article.model_dump() for article in source_articles
         ]
+        
+        # Create a mapping from URI to article data for efficient lookup
+        source_articles_map = {article["uri"]: article for article in source_articles_data}
 
         enhanced_problem_spaces = []
         for ps in problem_spaces:
             full_source_articles = [
-                source_articles_data[i] for i in ps.source_article_indices if i < len(source_articles_data)
+                source_articles_map[uri] for uri in ps.source_article_uris if uri in source_articles_map
             ]
             enhanced_ps = ps.model_dump()
             enhanced_ps.update({

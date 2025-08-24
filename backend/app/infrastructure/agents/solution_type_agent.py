@@ -1,6 +1,4 @@
 """Solution Type Identification Agent implementation."""
-from typing import Dict, Any
-
 from app.domain.entities.agents import (
     AgentInput,
     SolutionTypeResult,
@@ -9,7 +7,6 @@ from app.domain.entities.agents import (
     AgentConfig,
     AgentType
 )
-from app.domain.entities.news import SolutionType
 from app.domain.repositories import SolutionTypeAgentRepository
 from app.domain.repositories.llm_repository import LLMRepository
 from .base_agent import BaseAgent
@@ -28,37 +25,10 @@ class SolutionTypeAgent(BaseAgent, SolutionTypeAgentRepository):
         if result.status.value == "completed" and result.result and isinstance(result.result, SolutionTypeResult):
             return result.result
         else:
-            raise Exception(f"Solution type identification failed: {result.error_message}")
-    
-    def _create_result_object(self, result_data: Dict[str, Any]) -> SolutionTypeResult:
-        """Create SolutionTypeResult from parsed data."""
-        try:
-            # Parse primary solution type
-            primary_type_str = result_data.get('primary_solution_type', 'other')
-            primary_solution_type = SolutionType(primary_type_str)
-            
-            # Parse alternative solutions
-            alternative_solutions = []
-            alt_solutions_data = result_data.get('alternative_solutions', [])
-            for alt_type_str in alt_solutions_data:
-                try:
-                    alternative_solutions.append(SolutionType(alt_type_str))
-                except ValueError:
-                    # Skip invalid solution types
-                    continue
-            
-            return SolutionTypeResult(
-                primary_solution_type=primary_solution_type,
-                alternative_solutions=alternative_solutions,
-                technical_requirements=result_data.get('technical_requirements', []),
-                estimated_complexity=result_data.get('estimated_complexity', ''),
-                confidence_score=float(result_data.get('confidence_score', 0.0))
-            )
-        except (ValueError, TypeError, KeyError) as e:
-            raise ValueError(f"Invalid solution type result format: {str(e)}")
+            raise Exception(f"Solution type determination failed: {result.error_message}")
     
     def _format_user_prompt(self, agent_input: AgentInput) -> str:
-        """Format the user prompt specifically for solution type identification."""
+        """Format the user prompt specifically for solution type determination."""
         format_data = {
             'title': '',
             'description': '',
@@ -88,3 +58,4 @@ class SolutionTypeAgent(BaseAgent, SolutionTypeAgentRepository):
                 })
         
         return self.config.user_prompt_template.format(**format_data)
+       

@@ -21,8 +21,8 @@ class OllamaLLMProvider(BaseLLMProvider, LLMRepository):
     
     def __init__(
         self, 
-        model_name: str = "llama2", 
-        base_url: str = "http://localhost:11434",
+        model_name: str, 
+        base_url: str,
         **kwargs
     ):
         super().__init__(
@@ -73,10 +73,10 @@ class OllamaLLMProvider(BaseLLMProvider, LLMRepository):
         
         # Update LLM parameters
         params = self._build_generation_params(config)
-        self.llm = self.llm.bind(**params)
+        bound_llm = self.llm.bind(options=params)
         
         # Generate response
-        response = await self.llm.ainvoke(lc_messages)
+        response = await bound_llm.ainvoke(lc_messages)
         
         return LLMResponse(
             content=str(response.content),
@@ -99,7 +99,7 @@ class OllamaLLMProvider(BaseLLMProvider, LLMRepository):
         
         # Update LLM parameters
         params = self._build_generation_params(config)
-        bound_llm = self.llm.bind(**params)
+        bound_llm = self.llm.bind(options=params)
 
         chain = prompt | bound_llm | parser
         

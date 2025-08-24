@@ -3,7 +3,6 @@ import json
 import time
 import logging
 from typing import Dict, Any
-
 from app.domain.entities.agents import (
     AgentInput, 
     AgentResult, 
@@ -62,7 +61,8 @@ class BaseAgent:
             
             # Process with LLM
             llm_response = await self.llm_repository.chat(messages, generation_config)
-            
+            self.logger.debug(f"LLM response length: {len(llm_response.content)}")
+            self.logger.debug(f"LLM response: {llm_response.content}")
             # Parse and validate the response
             result_data = self._parse_response(llm_response.content)
             

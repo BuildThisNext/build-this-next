@@ -7,6 +7,11 @@ from datetime import datetime
 from app.domain.entities.agents import (
     AgentInput,
     PipelineResult,
+    ProblemIdentificationResult,
+    ProblemFieldResult,
+    ContentSafetyResult,
+    ValueIdentificationResult,
+    SolutionTypeResult,
     ProcessingStatus,
     AgentType,
     AgentConfig
@@ -92,7 +97,7 @@ class AgentPipeline(AgentPipelineRepository):
             agent_results={},
             final_status=ProcessingStatus.IN_PROGRESS,
             total_processing_time_ms=0.0,
-            created_at=datetime.utcnow().isoformat()
+            created_at=datetime.now().isoformat()
         )
         
         try:
@@ -189,7 +194,7 @@ class AgentPipeline(AgentPipelineRepository):
                     agent_results={},
                     final_status=ProcessingStatus.FAILED,
                     total_processing_time_ms=0.0,
-                    created_at=datetime.utcnow().isoformat()
+                    created_at=datetime.now().isoformat()
                 )
                 results.append(failed_result)
         
@@ -236,13 +241,32 @@ class AgentPipeline(AgentPipelineRepository):
         """Create a ProblemSpace entity from a successful pipeline result."""
         agent_results = pipeline_result.agent_results
         
-        # Extract results from each agent
-        prob_result = agent_results[AgentType.PROBLEM_IDENTIFICATION].result
-        field_result = agent_results[AgentType.PROBLEM_FIELD].result
-        safety_result = agent_results[AgentType.CONTENT_SAFETY].result
-        value_result = agent_results[AgentType.VALUE_IDENTIFICATION].result
-        solution_result = agent_results[AgentType.SOLUTION_TYPE].result
+        # Extract results from each agent with error handling
+        prob_agent_result = agent_results.get(AgentType.PROBLEM_IDENTIFICATION)
+        if not prob_agent_result or not isinstance(prob_agent_result.result, ProblemIdentificationResult):
+            raise ValueError("Missing or invalid ProblemIdentificationResult")
+        prob_result = prob_agent_result.result
         
+        field_agent_result = agent_results.get(AgentType.PROBLEM_FIELD)
+        if not field_agent_result or not isinstance(field_agent_result.result, ProblemFieldResult):
+            raise ValueError("Missing or invalid ProblemFieldResult")
+        field_result = field_agent_result.result
+        
+        safety_agent_result = agent_results.get(AgentType.CONTENT_SAFETY)
+        if not safety_agent_result or not isinstance(safety_agent_result.result, ContentSafetyResult):
+            raise ValueError("Missing or invalid ContentSafetyResult")
+        safety_result = safety_agent_result.result
+        
+        value_agent_result = agent_results.get(AgentType.VALUE_IDENTIFICATION)
+        if not value_agent_result or not isinstance(value_agent_result.result, ValueIdentificationResult):
+            raise ValueError("Missing or invalid ValueIdentificationResult")
+        value_result = value_agent_result.result
+        
+        solution_agent_result = agent_results.get(AgentType.SOLUTION_TYPE)
+        if not solution_agent_result or not isinstance(solution_agent_result.result, SolutionTypeResult):
+            raise ValueError("Missing or invalid SolutionTypeResult")
+        solution_result = solution_agent_result.result
+
         return ProblemSpace(
             # Core problem definition
             title=prob_result.title,

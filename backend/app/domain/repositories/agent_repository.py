@@ -1,9 +1,11 @@
 """Agent repository interfaces."""
 from abc import ABC, abstractmethod
+from typing import List
 
 from ..entities.agents import (
     AgentInput,
     AgentResult,
+    PipelineResult, 
     ProblemIdentificationResult,
     ProblemFieldResult,
     ContentSafetyResult,
@@ -139,7 +141,7 @@ class AgentPipelineRepository(ABC):
     async def process_article(
         self, 
         agent_input: AgentInput
-    ) -> AgentResult:
+    ) -> PipelineResult: 
         """
         Process a single article through the entire agent pipeline.
         
@@ -147,15 +149,15 @@ class AgentPipelineRepository(ABC):
             agent_input: Input data for pipeline processing
             
         Returns:
-            Final AgentResult after all agents have processed
+            PipelineResult after all agents have processed
         """
         ...
     
     @abstractmethod
     async def process_batch(
         self, 
-        batch_inputs: list[AgentInput]
-    ) -> list[AgentResult]:
+        batch_inputs: List[AgentInput]  
+    ) -> List[PipelineResult]:
         """
         Process a batch of articles through the agent pipeline.
         
@@ -163,7 +165,7 @@ class AgentPipelineRepository(ABC):
             batch_inputs: List of input data for batch processing
             
         Returns:
-            List of AgentResults for each article in the batch
+            List of PipelineResults for each article in the batch
         """
         ...
     

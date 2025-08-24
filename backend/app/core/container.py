@@ -63,13 +63,8 @@ class Container:
     @property
     def agent_pipeline(self):
         if self._agent_pipeline is None:
-            # Create LLM repository for agents (using default provider)
-            llm_repository = self.llm_factory.create_llm(
-                model_name=settings.OPENAI_DEFAULT_MODEL,
-                provider=ModelProvider.OPENAI
-            )
             self._agent_pipeline = AgentPipeline(
-                llm_repository=llm_repository,
+                llm_factory=self.llm_factory,
                 config_manager=self.agent_config_manager,
                 news_repository=FirestoreNewsRepository(self.db)
             )

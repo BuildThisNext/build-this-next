@@ -21,6 +21,14 @@ class ModelSpecificConfig:
             "gpt-5-mini-2025-08-07": {
                 "max_temperature": 1.0,
                 "max_tokens": 4096
+            },
+            "gpt-5-nano-2025-08-07": {
+                "max_temperature": 1.0,
+                "max_tokens": 4096
+            },
+            "omni-moderation-2024-09-26": {
+                "max_temperature": 1.0,
+                "max_tokens": 4096
             }
         }
     

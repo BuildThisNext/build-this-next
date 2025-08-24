@@ -1,9 +1,9 @@
 """Agent domain entities."""
-from dataclasses import dataclass
 from typing import List, Optional, Dict, Type, Union
 from enum import Enum
 from pydantic import BaseModel, Field
 from .news import NewsArticle, SolutionType
+from .llm import ModelProvider
 
 
 class AgentType(Enum):
@@ -30,11 +30,13 @@ class AgentConfig(BaseModel):
     pydantic_model: Optional[Type[BaseModel]] = None
     system_prompt: str
     user_prompt_template: str
-    temperature: float = 0.7
+    temperature: float = 1
     max_tokens: int = 2000
     enabled: bool = True
     retry_attempts: int = 3
     timeout_seconds: int = 60
+    llm_provider: Optional[ModelProvider] = None
+    llm_model: Optional[str] = None
 
 
 class ProblemIdentificationResult(BaseModel):

@@ -9,15 +9,15 @@ from app.domain.entities.agents import (
     AgentType
 )
 from app.domain.repositories import ProblemFieldAgentRepository
-from app.domain.repositories.llm_repository import LLMRepository
+from app.domain.repositories.llm_repository import LLMProviderFactory
 from .base_agent import BaseAgent
 
 
 class ProblemFieldAgent(BaseAgent, ProblemFieldAgentRepository):
     """Agent for identifying problem fields and technology domains."""
     
-    def __init__(self, llm_repository: LLMRepository, config: AgentConfig):
-        super().__init__(llm_repository, config)
+    def __init__(self, llm_factory: LLMProviderFactory, config: AgentConfig):
+        super().__init__(llm_factory, config)
     
     async def identify_field(self, agent_input: AgentInput) -> ProblemFieldResult:
         """Identify the field and technology domain for the problem."""

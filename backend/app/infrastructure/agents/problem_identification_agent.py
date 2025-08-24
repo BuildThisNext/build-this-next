@@ -7,15 +7,15 @@ from app.domain.entities.agents import (
     AgentConfig
 )
 from app.domain.repositories import ProblemIdentificationAgentRepository
-from app.domain.repositories.llm_repository import LLMRepository
+from app.domain.repositories.llm_repository import LLMProviderFactory
 from .base_agent import BaseAgent
 
 
 class ProblemIdentificationAgent(BaseAgent, ProblemIdentificationAgentRepository):
     """Agent for identifying problems and requirements from news articles."""
     
-    def __init__(self, llm_repository: LLMRepository, config: AgentConfig):
-        super().__init__(llm_repository, config)
+    def __init__(self, llm_factory: LLMProviderFactory, config: AgentConfig):
+        super().__init__(llm_factory, config)
     
     async def identify_problem(self, agent_input: AgentInput) -> ProblemIdentificationResult:
         """Identify problems and requirements from the news article."""

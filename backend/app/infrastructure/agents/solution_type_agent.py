@@ -8,15 +8,15 @@ from app.domain.entities.agents import (
     AgentType
 )
 from app.domain.repositories import SolutionTypeAgentRepository
-from app.domain.repositories.llm_repository import LLMRepository
+from app.domain.repositories.llm_repository import LLMProviderFactory
 from .base_agent import BaseAgent
 
 
 class SolutionTypeAgent(BaseAgent, SolutionTypeAgentRepository):
     """Agent for identifying appropriate solution types for problems."""
     
-    def __init__(self, llm_repository: LLMRepository, config: AgentConfig):
-        super().__init__(llm_repository, config)
+    def __init__(self, llm_factory: LLMProviderFactory, config: AgentConfig):
+        super().__init__(llm_factory, config)
     
     async def identify_solution_type(self, agent_input: AgentInput) -> SolutionTypeResult:
         """Identify the most appropriate solution type for the problem."""

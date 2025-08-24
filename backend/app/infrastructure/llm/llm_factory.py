@@ -113,7 +113,9 @@ class ConcreteLLMProviderFactory(LLMProviderFactory):
         models_map = {
             ModelProvider.OPENAI: {
                 "llm": [
-                    "gpt-5-mini-2025-08-07"
+                    "gpt-5-mini-2025-08-07",
+                    "gpt-5-nano-2025-08-07",
+                    "omni-moderation-2024-09-26"
                 ],
                 "embedding": [
                     "text-embedding-3-small",

@@ -3,6 +3,7 @@ import sys
 
 def configure_logging():
     """Configure logging for the application."""
+    log_level = "INFO"
     log_config = {
         "version": 1,
         "disable_existing_loggers": False,
@@ -17,18 +18,24 @@ def configure_logging():
                 "class": "logging.StreamHandler",
                 "stream": sys.stdout,
                 "formatter": "default",
-                "level": "INFO",
+                "level": log_level,
             },
+            "logfile": {
+                "class": "logging.FileHandler",
+                "filename": "app.log",
+                "formatter": "default",
+                "level": log_level,
+            }
         },
         "loggers": {
-            "app": {"handlers": ["console"], "level": "INFO", "propagate": False},
-            "app.infrastructure": {"level": "INFO", "propagate": True},
-            "app.application": {"level": "INFO", "propagate": True},
-            "app.domain": {"level": "INFO", "propagate": True},
-            "app.api": {"level": "INFO", "propagate": True},
-            "uvicorn": {"handlers": ["console"], "level": "INFO", "propagate": False},
-            "uvicorn.access": {"handlers": ["console"], "level": "INFO", "propagate": False},
+            "app": {"handlers": ["console", "logfile"], "level": log_level, "propagate": False},
+            "app.infrastructure": {"handlers": ["console", "logfile"], "level": log_level, "propagate": True},
+            "app.application": {"handlers": ["console", "logfile"], "level": log_level, "propagate": True},
+            "app.domain": {"handlers": ["console", "logfile"], "level": log_level, "propagate": True},
+            "app.api": {"handlers": ["console", "logfile"], "level": log_level, "propagate": True},
+            "uvicorn": {"handlers": ["console", "logfile"], "level": log_level, "propagate": False},
+            "uvicorn.access": {"handlers": ["console", "logfile"], "level": log_level, "propagate": False},
         },
-        "root": {"handlers": ["console"], "level": "INFO"},
+        "root": {"handlers": ["console", "logfile"], "level": log_level},
     }
     dictConfig(log_config)

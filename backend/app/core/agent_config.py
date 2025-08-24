@@ -9,6 +9,7 @@ from app.domain.entities.agents import (
     ValueIdentificationResult,
     SolutionTypeResult
 )
+from app.domain.entities.llm import ModelProvider
 
 
 class AgentConfigManager:
@@ -41,7 +42,9 @@ class AgentConfigManager:
                 user_prompt_template=self._get_problem_identification_user_prompt(),
                 enabled=True,
                 retry_attempts=3,
-                timeout_seconds=60
+                timeout_seconds=60,
+                llm_provider=ModelProvider.OLLAMA,
+                llm_model="phi4-mini-reasoning"
             ),
             
             AgentType.PROBLEM_FIELD: AgentConfig(
@@ -53,7 +56,9 @@ class AgentConfigManager:
                 user_prompt_template=self._get_problem_field_user_prompt(),
                 enabled=True,
                 retry_attempts=3,
-                timeout_seconds=45
+                timeout_seconds=45,
+                llm_provider=ModelProvider.OLLAMA,
+                llm_model="phi4-mini-reasoning"
             ),
             
             AgentType.CONTENT_SAFETY: AgentConfig(
@@ -65,7 +70,9 @@ class AgentConfigManager:
                 user_prompt_template=self._get_content_safety_user_prompt(),
                 enabled=True,
                 retry_attempts=3,
-                timeout_seconds=30
+                timeout_seconds=30,
+                llm_provider=ModelProvider.OPENAI,
+                llm_model="omni-moderation-2024-09-26"
             ),
             
             AgentType.VALUE_IDENTIFICATION: AgentConfig(
@@ -77,7 +84,9 @@ class AgentConfigManager:
                 user_prompt_template=self._get_value_identification_user_prompt(),
                 enabled=True,
                 retry_attempts=3,
-                timeout_seconds=60
+                timeout_seconds=60,
+                llm_provider=ModelProvider.OLLAMA,
+                llm_model="phi4-mini-reasoning"
             ),
             
             AgentType.SOLUTION_TYPE: AgentConfig(
@@ -89,7 +98,9 @@ class AgentConfigManager:
                 user_prompt_template=self._get_solution_type_user_prompt(),
                 enabled=True,
                 retry_attempts=3,
-                timeout_seconds=45
+                timeout_seconds=45,
+                llm_provider=ModelProvider.OLLAMA,
+                llm_model="phi4-mini-reasoning"
             )
         }
     

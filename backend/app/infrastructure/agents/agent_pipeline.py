@@ -19,8 +19,9 @@ from app.domain.entities.agents import (
 )
 from app.domain.entities.news import ProblemSpace
 from app.domain.repositories import AgentPipelineRepository, INewsRepository
-from app.domain.repositories.llm_repository import LLMRepository
+from app.domain.repositories.llm_repository import LLMRepository, LLMProviderFactory
 from app.core.agent_config import AgentConfigManager
+from app.domain.entities.llm import ModelProvider
 
 from .problem_identification_agent import ProblemIdentificationAgent
 from .problem_field_agent import ProblemFieldAgent
@@ -36,11 +37,11 @@ class AgentPipeline(AgentPipelineRepository):
     
     def __init__(
         self, 
-        llm_repository: LLMRepository,
+        llm_factory: LLMProviderFactory,
         news_repository: INewsRepository,
         config_manager: Optional[AgentConfigManager] = None
     ):
-        self.llm_repository = llm_repository
+        self.llm_factory = llm_factory
         self.news_repository = news_repository
         self.config_manager = config_manager or AgentConfigManager()
         self.logger = logging.getLogger(__name__)
@@ -54,23 +55,23 @@ class AgentPipeline(AgentPipelineRepository):
         
         self.agents = {
             AgentType.PROBLEM_IDENTIFICATION: ProblemIdentificationAgent(
-                self.llm_repository, 
+                self.llm_factory, 
                 configs[AgentType.PROBLEM_IDENTIFICATION]
             ),
             AgentType.PROBLEM_FIELD: ProblemFieldAgent(
-                self.llm_repository, 
+                self.llm_factory, 
                 configs[AgentType.PROBLEM_FIELD]
             ),
             AgentType.CONTENT_SAFETY: ContentSafetyAgent(
-                self.llm_repository, 
+                self.llm_factory, 
                 configs[AgentType.CONTENT_SAFETY]
             ),
             AgentType.VALUE_IDENTIFICATION: ValueIdentificationAgent(
-                self.llm_repository, 
+                self.llm_factory, 
                 configs[AgentType.VALUE_IDENTIFICATION]
             ),
             AgentType.SOLUTION_TYPE: SolutionTypeAgent(
-                self.llm_repository, 
+                self.llm_factory, 
                 configs[AgentType.SOLUTION_TYPE]
             )
         }
@@ -377,3 +378,53 @@ class AgentPipeline(AgentPipelineRepository):
             raise ValueError(f"Invalid agent type: {agent_type}")
         except KeyError:
             raise ValueError(f"Agent not found: {agent_type}")
+    
+    def update_agent_llm_provider(self, agent_type: str, provider: str, model: str) -> None:
+        """Update LLM provider and model for a specific agent."""
+        try:
+            agent_type_enum = AgentType(agent_type)
+            agent = self.agents[agent_type_enum]
+            current_config = agent.get_config()
+            
+            # Convert provider string to enum
+            provider_enum = self._get_provider_enum(provider)
+            
+            # Create new config with updated LLM settings
+            updated_config = AgentConfig(
+                agent_type=current_config.agent_type,
+                pydantic_model=current_config.pydantic_model,
+                system_prompt=current_config.system_prompt,
+                user_prompt_template=current_config.user_prompt_template,
+                temperature=current_config.temperature,
+                max_tokens=current_config.max_tokens,
+                enabled=current_config.enabled,
+                retry_attempts=current_config.retry_attempts,
+                timeout_seconds=current_config.timeout_seconds,
+                llm_provider=provider_enum,
+                llm_model=model
+            )
+            
+            # Update the agent configuration
+            self.update_agent_config(agent_type, updated_config)
+            
+            # Force recreation of LLM repository on next use
+            agent._llm_repository = None
+            
+            self.logger.info(f"Updated LLM provider for agent {agent_type}: {provider}/{model}")
+            
+        except ValueError:
+            raise ValueError(f"Invalid agent type: {agent_type}")
+        except KeyError:
+            raise ValueError(f"Agent not found: {agent_type}")
+    
+    def _get_provider_enum(self, provider_name: str) -> ModelProvider:
+        """Convert provider name string to ModelProvider enum."""
+        provider_map = {
+            "openai": ModelProvider.OPENAI,
+            "anthropic": ModelProvider.ANTHROPIC,
+            "ollama": ModelProvider.OLLAMA,
+            "google": ModelProvider.GOOGLE
+        }
+        if provider_name not in provider_map:
+            raise ValueError(f"Invalid provider: {provider_name}. Supported providers: {list(provider_map.keys())}")
+        return provider_map[provider_name]

@@ -2,7 +2,7 @@
 import json
 import time
 import logging
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from langchain_core.output_parsers import PydanticOutputParser
 from app.domain.entities.agents import (
     AgentInput, 
@@ -13,8 +13,8 @@ from app.domain.entities.agents import (
     ProblemFieldResult,
     ProblemIdentificationResult
 )
-from app.domain.repositories.llm_repository import LLMRepository
-from app.domain.entities.llm import ChatMessage, MessageRole, GenerationConfig
+from app.domain.repositories.llm_repository import LLMRepository, LLMProviderFactory
+from app.domain.entities.llm import ChatMessage, MessageRole, GenerationConfig, ModelProvider
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
@@ -25,12 +25,13 @@ class BaseAgent:
     
     def __init__(
         self, 
-        llm_repository: LLMRepository,
+        llm_factory: LLMProviderFactory,
         config: AgentConfig
     ):
-        self.llm_repository = llm_repository
+        self.llm_factory = llm_factory
         self.config = config
         self.logger = logging.getLogger(f"{__name__}.{self.__class__.__name__}")
+        self._llm_repository: Optional[LLMRepository] = None
     
     async def process(self, agent_input: AgentInput) -> AgentResult:
         """Process input through the agent and return result."""
@@ -59,8 +60,11 @@ class BaseAgent:
                 max_tokens=self.config.max_tokens
             )
             
+            # Get LLM repository for this agent
+            llm_repository = self._get_llm_repository()
+            
             # Call LLM with parser
-            result_object = await self.llm_repository.chat_with_parser(
+            result_object = await llm_repository.chat_with_parser(
                 messages, gen_config, parser
             )
             
@@ -205,10 +209,52 @@ class BaseAgent:
         self.config = config
         self.logger.info(f"Updated configuration for {self.config.agent_type.value} agent")
     
+    def _get_llm_repository(self) -> LLMRepository:
+        """Get or create LLM repository based on agent configuration."""
+        if self._llm_repository is None:
+            # Determine provider and model from config or use defaults
+            provider = self.config.llm_provider or self._get_default_provider()
+            model_name = self.config.llm_model or self._get_default_model_for_provider(provider)
+            
+            # Create LLM repository
+            self._llm_repository = self.llm_factory.create_llm(
+                model_name=model_name,
+                provider=provider
+            )
+            
+            self.logger.info(
+                f"Created LLM repository for {self.config.agent_type.value} agent: "
+                f"provider={provider.value}, model={model_name}"
+            )
+        
+        return self._llm_repository
+    
+    def _get_default_provider(self) -> ModelProvider:
+        """Get default provider from settings."""
+        provider_name = settings.LANGCHAIN_DEFAULT_PROVIDER
+        provider_map = {
+            "openai": ModelProvider.OPENAI,
+            "anthropic": ModelProvider.ANTHROPIC,
+            "ollama": ModelProvider.OLLAMA,
+            "google": ModelProvider.GOOGLE
+        }
+        return provider_map.get(provider_name, ModelProvider.OPENAI)
+    
+    def _get_default_model_for_provider(self, provider: ModelProvider) -> str:
+        """Get default model for a given provider."""
+        defaults = {
+            ModelProvider.OPENAI: settings.OPENAI_DEFAULT_MODEL,
+            ModelProvider.ANTHROPIC: settings.ANTHROPIC_DEFAULT_MODEL,
+            ModelProvider.OLLAMA: settings.OLLAMA_DEFAULT_MODEL,
+            ModelProvider.GOOGLE: settings.GOOGLE_DEFAULT_MODEL
+        }
+        return defaults.get(provider, settings.OPENAI_DEFAULT_MODEL)
+    
     def _log_model_parameter_adjustments(self, generation_config: GenerationConfig) -> None:
         """Log any model-specific parameter adjustments that will be applied."""
-         # Check if the repository has a model_name attribute
-        model_name = getattr(self.llm_repository, 'model_name', None)
+        # Get LLM repository to check model name
+        llm_repository = self._get_llm_repository()
+        model_name = getattr(llm_repository, 'model_name', None)
         
         if model_name:
             try:
@@ -241,12 +287,5 @@ class BaseAgent:
             except ImportError:
                 self.logger.warning("ModelSpecificConfig not available, skipping parameter adjustments")
         else:
-            try:
-                self.logger.debug("Repository does not have model_name attribute, skipping parameter adjustments")
-                self.logger.info(
-                    f"Model {model_name}"
-                    f"(reason: model limit)"
-                )
-            except ImportError:
-                self.logger.warning("ModelSpecificConfig not available, skipping parameter adjustments")
+            self.logger.debug("Repository does not have model_name attribute, skipping parameter adjustments")
               

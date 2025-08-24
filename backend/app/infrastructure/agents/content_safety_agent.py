@@ -8,15 +8,15 @@ from app.domain.entities.agents import (
     AgentType
 )
 from app.domain.repositories import ContentSafetyAgentRepository
-from app.domain.repositories.llm_repository import LLMRepository
+from app.domain.repositories.llm_repository import LLMProviderFactory
 from .base_agent import BaseAgent
 
 
 class ContentSafetyAgent(BaseAgent, ContentSafetyAgentRepository):
     """Agent for evaluating content safety and appropriateness."""
     
-    def __init__(self, llm_repository: LLMRepository, config: AgentConfig):
-        super().__init__(llm_repository, config)
+    def __init__(self, llm_factory: LLMProviderFactory, config: AgentConfig):
+        super().__init__(llm_factory, config)
     
     async def evaluate_safety(self, agent_input: AgentInput) -> ContentSafetyResult:
         """Evaluate the safety and appropriateness of the content."""

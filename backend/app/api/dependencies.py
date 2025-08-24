@@ -2,6 +2,7 @@ from app.application.services.news_service import NewsService
 from app.application.services.project_service import ProjectService
 from app.application.use_cases.news.pull_news_articles_use_case import PullNewsArticlesUseCase
 from app.application.use_cases.news.process_news_into_problems_use_case import ProcessNewsIntoProblemsUseCase
+from app.application.use_cases.firestore.fetch_firestore_data_use_case import FetchFirestoreDataUseCase
 from app.core.container import container
 
 
@@ -19,4 +20,8 @@ def get_pull_news_articles_use_case() -> PullNewsArticlesUseCase:
 
 
 def get_process_news_into_problems_use_case() -> ProcessNewsIntoProblemsUseCase:
-    return container.get_process_news_into_problems_use_case() 
+    return container.get_process_news_into_problems_use_case()
+
+
+def get_fetch_firestore_data_use_case() -> FetchFirestoreDataUseCase:
+    return container.get_fetch_firestore_data_use_case()

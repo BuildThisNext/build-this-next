@@ -47,6 +47,7 @@ class LLMResponse:
     model_name: str
     usage_metadata: Optional[Dict[str, Any]] = None
     finish_reason: Optional[str] = None
+    raw_response: Optional[Any] = None
 
 
 @dataclass

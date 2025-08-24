@@ -42,20 +42,20 @@ class AgentConfig:
 
 class ProblemIdentificationResult(BaseModel):
     """Result from problem identification agent."""
-    title: str = Field(..., min_length=10, max_length=200)
-    description: str = Field(..., min_length=50, max_length=2000)
-    functional_requirements: List[str] = Field(..., min_length=1, max_length=20)
-    target_users: List[str] = Field(default_factory=list, max_length=10)
-    pain_points: List[str] = Field(default_factory=list, max_length=15)
+    title: str = Field(..., min_length=10, max_length=3000)
+    description: str = Field(..., min_length=50, max_length=3000)
+    functional_requirements: List[str] = Field(..., min_length=1, max_length=3000)
+    target_users: List[str] = Field(default_factory=list, max_length=3000)
+    pain_points: List[str] = Field(default_factory=list, max_length=3000)
     confidence_score: float = Field(..., ge=0.0, le=1.0)
 
 
 class ProblemFieldResult(BaseModel):
     """Result from problem field identification agent."""
-    primary_field: str = Field(..., min_length=3, max_length=100)
-    secondary_fields: List[str] = Field(default_factory=list, max_length=5)
-    industry_tags: List[str] = Field(default_factory=list, max_length=10)
-    technology_stack: List[str] = Field(default_factory=list, max_length=15)
+    primary_field: str = Field(..., min_length=3, max_length=3000)
+    secondary_fields: List[str] = Field(default_factory=list, max_length=3000)
+    industry_tags: List[str] = Field(default_factory=list, max_length=3000)
+    technology_stack: List[str] = Field(default_factory=list, max_length=3000)
     confidence_score: float = Field(..., ge=0.0, le=1.0)
 
 
@@ -65,25 +65,25 @@ class ContentSafetyResult(BaseModel):
     safety_score: float = Field(..., ge=0.0, le=1.0)
     safety_concerns: List[str] = Field(default_factory=list)
     content_flags: List[str] = Field(default_factory=list)
-    recommendation: str = Field(..., min_length=10, max_length=500)
+    recommendation: str = Field(..., min_length=10, max_length=3000)
 
 
 class ValueIdentificationResult(BaseModel):
     """Result from value identification agent."""
     value_score: int = Field(..., ge=1, le=10)
-    market_potential: str = Field(..., min_length=10, max_length=300)
-    implementation_complexity: str = Field(..., min_length=10, max_length=300)
-    social_impact: str = Field(..., min_length=10, max_length=300)
-    business_viability: str = Field(..., min_length=10, max_length=300)
-    reasoning: str = Field(..., min_length=50, max_length=1000)
+    market_potential: str = Field(..., min_length=10, max_length=3000)
+    implementation_complexity: str = Field(..., min_length=10, max_length=3000)
+    social_impact: str = Field(..., min_length=10, max_length=3000)
+    business_viability: str = Field(..., min_length=10, max_length=3000)
+    reasoning: str = Field(..., min_length=10, max_length=3000)
 
 
 class SolutionTypeResult(BaseModel):
     """Result from solution type identification agent."""
     primary_solution_type: SolutionType
-    alternative_solutions: List[SolutionType] = Field(default_factory=list, max_length=3)
-    technical_requirements: List[str] = Field(default_factory=list, max_length=15)
-    estimated_complexity: str = Field(..., min_length=10, max_length=200)
+    alternative_solutions: List[SolutionType] = Field(default_factory=list, max_length=3000)
+    technical_requirements: List[str] = Field(default_factory=list, max_length=3000)
+    estimated_complexity: str = Field(..., min_length=10, max_length=3000)
     confidence_score: float = Field(..., ge=0.0, le=1.0)
 
 

@@ -5,6 +5,7 @@ from .anthropic_provider import AnthropicLLMProvider
 from .ollama_provider import OllamaLLMProvider, OllamaEmbeddingProvider
 from .llm_factory import ConcreteLLMProviderFactory
 from .base_llm_provider import BaseLLMProvider
+from .model_config import ModelSpecificConfig
 
 __all__ = [
     "OpenAILLMProvider",
@@ -13,5 +14,6 @@ __all__ = [
     "OllamaLLMProvider",
     "OllamaEmbeddingProvider",
     "ConcreteLLMProviderFactory",
-    "BaseLLMProvider"
+    "BaseLLMProvider",
+    "ModelSpecificConfig"
 ]

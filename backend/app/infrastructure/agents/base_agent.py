@@ -36,38 +36,37 @@ class BaseAgent:
         start_time = time.time()
         
         try:
-            self.logger.info(
-                f"Processing article {agent_input.article.uri} with {self.config.agent_type.value} agent"
-            )
-            
-            # Generate the prompt for this agent
+            # Format prompts
+            system_prompt = self.config.system_prompt
             user_prompt = self._format_user_prompt(agent_input)
             
-            # Create chat messages
             messages = [
-                ChatMessage(role=MessageRole.SYSTEM, content=self.config.system_prompt),
+                ChatMessage(role=MessageRole.SYSTEM, content=system_prompt),
                 ChatMessage(role=MessageRole.USER, content=user_prompt)
             ]
             
-            # Configure generation parameters
-            generation_config = GenerationConfig(
+            # Create generation config
+            gen_config = GenerationConfig(
                 temperature=self.config.temperature,
                 max_tokens=self.config.max_tokens
             )
             
-            # Log model-specific parameter adjustments if enabled
-            if settings.LANGCHAIN_LOG_MODEL_OVERRIDES:
-                self._log_model_parameter_adjustments(generation_config)
+            # Call LLM
+            llm_response = await self.llm_repository.chat(messages, gen_config)
             
-            # Process with LLM
-            llm_response = await self.llm_repository.chat(messages, generation_config)
-            self.logger.debug(f"LLM response length: {len(llm_response.content)}")
-            self.logger.debug(f"LLM response: {llm_response.content}")
-            # Parse and validate the response
-            result_data = self._parse_response(llm_response.content)
-            
-            # Create the specific result object
-            specific_result = self._create_result_object(result_data)
+            # Debug logging before parsing
+            self.logger.info(f"LLM Response before parsing for {self.config.agent_type.value}:")
+            self.logger.info(f"  Finish Reason: {llm_response.finish_reason}")
+            self.logger.info(f"  Usage: {llm_response.usage_metadata}")
+            if llm_response.raw_response is not None and hasattr(llm_response.raw_response, 'dict'):
+                self.logger.info(f"  Full Message: {llm_response.raw_response.dict()}")
+            else:
+                self.logger.info(f"  Full Message: {llm_response.raw_response}")
+
+
+            # Parse and create result object
+            parsed_output = self._parse_llm_output(llm_response.content)
+            result_object = self._create_result_object(parsed_output)
             
             processing_time = (time.time() - start_time) * 1000
             
@@ -78,7 +77,7 @@ class BaseAgent:
             return AgentResult(
                 agent_type=self.config.agent_type,
                 status=ProcessingStatus.COMPLETED,
-                result=specific_result,
+                result=result_object,
                 processing_time_ms=processing_time,
                 tokens_used=llm_response.usage_metadata.get('total_tokens') if llm_response.usage_metadata else None
             )
@@ -95,7 +94,25 @@ class BaseAgent:
                 error_message=error_msg,
                 processing_time_ms=processing_time
             )
-    
+
+    def _parse_llm_output(self, response: str) -> Dict[str, Any]:
+        """Parse the LLM's JSON output."""
+        try:
+            # Clean the response string
+            response = response.strip()
+            if response.startswith("```json"):
+                response = response[7:]
+            if response.endswith("```"):
+                response = response[:-3]
+            
+            if not response:
+                raise ValueError("LLM returned an empty or whitespace-only response.")
+
+            return json.loads(response)
+        except json.JSONDecodeError as e:
+            self.logger.error(f"Failed to parse JSON response: {response}", exc_info=True)
+            raise ValueError(f"Invalid JSON format from LLM: {str(e)}")
+
     def _format_user_prompt(self, agent_input: AgentInput) -> str:
         """Format the user prompt with input data."""
         # Base formatting with article data
@@ -175,28 +192,6 @@ class BaseAgent:
             'technology_stack': field_result.result.technology_stack
         })
     
-    def _parse_response(self, response: str) -> Dict[str, Any]:
-        """Parse the LLM response as JSON."""
-        try:
-            # Try to extract JSON from the response
-            response = response.strip()
-            
-            # Handle markdown code blocks
-            if response.startswith('```json'):
-                response = response[7:]
-            if response.startswith('```'):
-                response = response[3:]
-            if response.endswith('```'):
-                response = response[:-3]
-            
-            response = response.strip()
-            
-            return json.loads(response)
-            
-        except json.JSONDecodeError as e:
-            self.logger.error(f"Failed to parse JSON response: {response[:200]}...")
-            raise ValueError(f"Invalid JSON response from {self.config.agent_type.value} agent: {str(e)}")
-    
     def _create_result_object(self, result_data: Dict[str, Any]):
         """Create the specific result object for this agent type."""
         # This method should be overridden by subclasses
@@ -249,4 +244,11 @@ class BaseAgent:
             except ImportError:
                 self.logger.warning("ModelSpecificConfig not available, skipping parameter adjustments")
         else:
-            self.logger.debug("Repository does not have model_name attribute, skipping parameter adjustments")
+            try:
+                self.logger.debug("Repository does not have model_name attribute, skipping parameter adjustments")
+                self.logger.info(
+                    f"Model {model_name}"
+                    f"(reason: model limit)"
+                )
+            except ImportError:
+                self.logger.warning("ModelSpecificConfig not available, skipping parameter adjustments")

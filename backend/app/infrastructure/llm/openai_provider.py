@@ -1,4 +1,5 @@
 """OpenAI LangChain provider implementation."""
+import logging
 from typing import List, Optional, AsyncGenerator
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_core.messages import HumanMessage as ClientMessage, SystemMessage, AIMessage
@@ -14,6 +15,8 @@ from app.domain.entities.llm import (
 )
 from app.domain.repositories.llm_repository import LLMRepository, EmbeddingRepository
 from .base_llm_provider import BaseLLMProvider
+
+logger = logging.getLogger(__name__)
 
 
 class OpenAILLMProvider(BaseLLMProvider, LLMRepository):
@@ -50,17 +53,29 @@ class OpenAILLMProvider(BaseLLMProvider, LLMRepository):
         
         # Update LLM parameters
         params = self._build_generation_params(config)
-        self.llm = self.llm.bind(**params)
+        bound_llm = self.llm.bind(**params)
+        
+        # Debug logging for request params
+        request_log = {
+            "model": self.model_name,
+            "temperature": params.get("temperature"),
+            "max_tokens": params.get("max_tokens"),
+            "response_format": params.get("response_format"),
+            "tool_choice": params.get("tool_choice"),
+            "tools_defined": "tools" in params
+        }
+        logger.info(f"OpenAI API call request params: {request_log}")
         
         # Generate response
-        response = await self.llm.ainvoke([ClientMessage(content=prompt)])
+        response = await bound_llm.ainvoke([ClientMessage(content=prompt)])
         
         return LLMResponse(
             content=str(response.content),
             provider=self.provider,
             model_name=self.model_name,
             usage_metadata=self._extract_usage_metadata(response),
-            finish_reason=getattr(response, 'finish_reason', None)
+            finish_reason=response.response_metadata.get('finish_reason'),
+            raw_response=response
         )
     
     async def chat(
@@ -75,17 +90,29 @@ class OpenAILLMProvider(BaseLLMProvider, LLMRepository):
         
         # Update LLM parameters
         params = self._build_generation_params(config)
-        self.llm = self.llm.bind(**params)
+        bound_llm = self.llm.bind(**params)
+
+        # Debug logging for request params
+        request_log = {
+            "model": self.model_name,
+            "temperature": params.get("temperature"),
+            "max_tokens": params.get("max_tokens"),
+            "response_format": params.get("response_format"),
+            "tool_choice": params.get("tool_choice"),
+            "tools_defined": "tools" in params
+        }
+        logger.info(f"OpenAI API call request params: {request_log}")
         
         # Generate response
-        response = await self.llm.ainvoke(lc_messages)
+        response = await bound_llm.ainvoke(lc_messages)
         
         return LLMResponse(
             content=str(response.content),
             provider=self.provider,
             model_name=self.model_name,
             usage_metadata=self._extract_usage_metadata(response),
-            finish_reason=getattr(response, 'finish_reason', None)
+            finish_reason=response.response_metadata.get('finish_reason'),
+            raw_response=response
         )
     
     async def stream_chat(

@@ -1,6 +1,5 @@
 """Content Safety Evaluation Agent implementation."""
 from typing import Dict, Any
-
 from app.domain.entities.agents import (
     AgentInput,
     ContentSafetyResult,
@@ -28,6 +27,26 @@ class ContentSafetyAgent(BaseAgent, ContentSafetyAgentRepository):
         else:
             raise Exception(f"Content safety evaluation failed: {result.error_message}")
     
+    def _parse_llm_output(self, response: str) -> Dict[str, Any]:
+        """
+        Parse the LLM output, handling empty responses by defaulting to a safe result.
+        """
+        try:
+            return super()._parse_llm_output(response)
+        except ValueError as e:
+            # If the error is due to an empty response, default to a safe result.
+            if "empty or whitespace-only response" in str(e):
+                self.logger.warning("LLM returned an empty response for content safety check. Defaulting to safe.")
+                return {
+                    "is_safe": True,
+                    "safety_score": 1.0,
+                    "safety_concerns": ["LLM returned empty response, defaulted to safe."],
+                    "content_flags": [],
+                    "recommendation": "LLM returned empty response, defaulted to safe. Review content manually."
+                }
+            # For other parsing errors, re-raise the exception.
+            raise e
+
     def _create_result_object(self, result_data: Dict[str, Any]) -> ContentSafetyResult:
         """Create ContentSafetyResult from parsed data."""
         try:

@@ -121,7 +121,7 @@ class FirestoreNewsRepository(INewsRepository):
 
         doc_ref = self._db.collection("pipeline-runs").document(batch_id)
 
-        results_data = [result.model_dump() for result in pipeline_results]
+        results_data = [result.model_dump(by_alias=True, mode='json') for result in pipeline_results]
 
         await doc_ref.set({
             "results": results_data,

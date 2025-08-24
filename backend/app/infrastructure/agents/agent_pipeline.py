@@ -94,7 +94,27 @@ class AgentPipeline(AgentPipelineRepository):
         self.logger.info(f"Starting batch processing for {len(batch_inputs)} articles in batch {batch_id}")
         
         # Initialize pipeline results for each article
-        pipeline_results = [
+        pipeline_results = self._initialize_pipeline_results(batch_inputs)
+
+        # Process through each agent stage for the entire batch
+        for agent_type in self.processing_order:
+            await self._process_agent_stage(agent_type, batch_inputs, pipeline_results, batch_id)
+
+        # Finalize and save results
+        self._finalize_pipeline_results(pipeline_results)
+        await self.news_repository.save_pipeline_results(pipeline_results, batch_id)
+        
+        self.logger.info(
+            f"Batch processing for batch {batch_id} completed. "
+            f"Successful: {sum(1 for r in pipeline_results if r.is_successful())}, "
+            f"Failed or Unsafe: {sum(1 for r in pipeline_results if not r.is_successful())}"
+        )
+        
+        return pipeline_results
+
+    def _initialize_pipeline_results(self, batch_inputs: List[AgentInput]) -> List[PipelineResult]:
+        """Initialize pipeline results for each article in the batch."""
+        return [
             PipelineResult(
                 batch_id=inp.batch_id,
                 article_index=inp.article_index,
@@ -106,72 +126,129 @@ class AgentPipeline(AgentPipelineRepository):
             ) for inp in batch_inputs
         ]
 
-        # Process through each agent stage for the entire batch
-        for agent_type in self.processing_order:
-            agent = self.agents[agent_type]
-            
-            if not agent.get_config().enabled:
-                self.logger.info(f"Skipping disabled agent stage: {agent_type.value}")
+    async def _process_agent_stage(
+        self, 
+        agent_type: AgentType, 
+        batch_inputs: List[AgentInput], 
+        pipeline_results: List[PipelineResult], 
+        batch_id: str
+    ) -> None:
+        """Process a single agent stage for all articles in the batch."""
+        agent = self.agents[agent_type]
+        
+        if not agent.get_config().enabled:
+            self.logger.info(f"Skipping disabled agent stage: {agent_type.value}")
+            return
+
+        self.logger.info(f"Starting agent stage: {agent_type.value} for batch {batch_id}")
+        
+        # Create tasks for processing
+        tasks = self._create_processing_tasks(agent, batch_inputs, pipeline_results)
+        
+        if not tasks:
+            self.logger.info(f"No articles to process for agent stage: {agent_type.value}")
+            return
+
+        # Execute tasks and process results
+        agent_results = await asyncio.gather(*tasks, return_exceptions=True)
+        self._process_agent_results(agent_type, agent_results, batch_inputs, pipeline_results)
+
+        # Save intermediate results
+        await self.news_repository.save_pipeline_results(pipeline_results, batch_id)
+        self.logger.info(f"Completed and saved intermediate results for agent stage: {agent_type.value}")
+
+    def _create_processing_tasks(
+        self, 
+        agent, 
+        batch_inputs: List[AgentInput], 
+        pipeline_results: List[PipelineResult]
+    ) -> List:
+        """Create processing tasks for articles that haven't failed or completed."""
+        tasks = []
+        for i, agent_input in enumerate(batch_inputs):
+            if pipeline_results[i].final_status in [ProcessingStatus.FAILED, ProcessingStatus.COMPLETED]:
                 continue
 
-            self.logger.info(f"Starting agent stage: {agent_type.value} for batch {batch_id}")
+            agent_input.previous_results = pipeline_results[i].agent_results
+            tasks.append(agent.process(agent_input))
+        
+        return tasks
+
+    def _process_agent_results(
+        self, 
+        agent_type: AgentType, 
+        agent_results: List, 
+        batch_inputs: List[AgentInput], 
+        pipeline_results: List[PipelineResult]
+    ) -> None:
+        """Process results from a single agent stage."""
+        task_idx = 0
+        for i in range(len(batch_inputs)):
+            if pipeline_results[i].final_status in [ProcessingStatus.FAILED, ProcessingStatus.COMPLETED]:
+                continue
             
-            tasks = []
-            for i, agent_input in enumerate(batch_inputs):
-                # Skip processing for articles that have already failed or been halted
-                if pipeline_results[i].final_status in [ProcessingStatus.FAILED, ProcessingStatus.COMPLETED]:
-                    continue
+            result = agent_results[task_idx]
+            task_idx += 1
 
-                agent_input.previous_results = pipeline_results[i].agent_results
-                tasks.append(agent.process(agent_input))
-
-            if not tasks:
-                self.logger.info(f"No articles to process for agent stage: {agent_type.value}")
+            if self._handle_agent_result(agent_type, result, i, batch_inputs, pipeline_results):
                 continue
 
-            agent_results = await asyncio.gather(*tasks, return_exceptions=True)
+    def _handle_agent_result(
+        self, 
+        agent_type: AgentType, 
+        result, 
+        article_index: int, 
+        batch_inputs: List[AgentInput], 
+        pipeline_results: List[PipelineResult]
+    ) -> bool:
+        """Handle a single agent result. Returns True if processing should continue to next article."""
+        if isinstance(result, Exception):
+            error_msg = f"Agent {agent_type.value} failed with exception: {result}"
+            self.logger.error(error_msg, exc_info=result)
+            pipeline_results[article_index].final_status = ProcessingStatus.FAILED
+            return True
 
-            # Update pipeline_results with the results from this stage
-            task_idx = 0
-            for i in range(len(batch_inputs)):
-                if pipeline_results[i].final_status in [ProcessingStatus.FAILED, ProcessingStatus.COMPLETED]:
-                    continue
-                
-                result = agent_results[task_idx]
-                task_idx += 1
+        if not isinstance(result, AgentResult):
+            self.logger.error(f"Unexpected result type for agent {agent_type.value}: {type(result)}")
+            pipeline_results[article_index].final_status = ProcessingStatus.FAILED
+            return True
 
-                if isinstance(result, Exception):
-                    error_msg = f"Agent {agent_type.value} failed with exception: {result}"
-                    self.logger.error(error_msg, exc_info=result)
-                    pipeline_results[i].final_status = ProcessingStatus.FAILED
-                    continue
+        agent_result: AgentResult = result
+        pipeline_results[article_index].agent_results[agent_type] = agent_result
+        
+        if agent_result.status == ProcessingStatus.FAILED:
+            error_msg = f"Agent {agent_type.value} failed: {agent_result.error_message}"
+            self.logger.error(error_msg)
+            pipeline_results[article_index].final_status = ProcessingStatus.FAILED
+            return True
+        
+        # Check content safety
+        if self._check_content_safety(agent_type, agent_result, article_index, batch_inputs, pipeline_results):
+            return True
 
-                # Only assign if result is an AgentResult
-                if isinstance(result, AgentResult):
-                    pipeline_results[i].agent_results[agent_type] = result
-                else:
-                    self.logger.error(f"Unexpected result type for agent {agent_type.value}: {type(result)}")
-                    pipeline_results[i].final_status = ProcessingStatus.FAILED
-                    continue
-                
-                if result.status == ProcessingStatus.FAILED:
-                    error_msg = f"Agent {agent_type.value} failed: {result.error_message}"
-                    self.logger.error(error_msg)
-                    pipeline_results[i].final_status = ProcessingStatus.FAILED
-                
-                # Halt processing for this article if content safety check fails
-                if (agent_type == AgentType.CONTENT_SAFETY and 
-                    result.result and isinstance(result.result, ContentSafetyResult) and not result.result.is_safe):
-                    self.logger.warning(
-                        f"Content safety check failed for article {batch_inputs[i].article.uri}. Halting pipeline for this article."
-                    )
-                    pipeline_results[i].final_status = ProcessingStatus.COMPLETED # Completed, but not successful overall
+        return False
 
-            # Save intermediate results to Firestore
-            await self.news_repository.save_pipeline_results(pipeline_results, batch_id)
-            self.logger.info(f"Completed and saved intermediate results for agent stage: {agent_type.value}")
+    def _check_content_safety(
+        self, 
+        agent_type: AgentType, 
+        agent_result: AgentResult, 
+        article_index: int, 
+        batch_inputs: List[AgentInput], 
+        pipeline_results: List[PipelineResult]
+    ) -> bool:
+        """Check if content safety check failed and halt processing if needed."""
+        if (agent_type == AgentType.CONTENT_SAFETY and 
+            agent_result.result and isinstance(agent_result.result, ContentSafetyResult) and not agent_result.result.is_safe):
+            self.logger.warning(
+                f"Content safety check failed for article {batch_inputs[article_index].article.uri}. "
+                f"Halting pipeline for this article."
+            )
+            pipeline_results[article_index].final_status = ProcessingStatus.COMPLETED
+            return True
+        return False
 
-        # Finalize status and processing time
+    def _finalize_pipeline_results(self, pipeline_results: List[PipelineResult]) -> None:
+        """Finalize pipeline results by updating status and calculating processing time."""
         for result in pipeline_results:
             if result.final_status == ProcessingStatus.IN_PROGRESS:
                 result.final_status = ProcessingStatus.COMPLETED
@@ -180,17 +257,6 @@ class AgentPipeline(AgentPipelineRepository):
                 res.processing_time_ms for res in result.agent_results.values() if res.processing_time_ms
             )
             result.total_processing_time_ms = total_time
-
-        # Save final results
-        await self.news_repository.save_pipeline_results(pipeline_results, batch_id)
-        
-        self.logger.info(
-            f"Batch processing for batch {batch_id} completed. "
-            f"Successful: {sum(1 for r in pipeline_results if r.is_successful())}, "
-            f"Failed or Unsafe: {sum(1 for r in pipeline_results if not r.is_successful())}"
-        )
-        
-        return pipeline_results
     
     def pipeline_results_to_problem_spaces(
         self, 

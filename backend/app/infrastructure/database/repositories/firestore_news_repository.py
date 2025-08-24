@@ -3,6 +3,7 @@ from typing import List, Tuple
 import logging
 from google.cloud.firestore_v1.async_client import AsyncClient
 from app.domain.entities.news import NewsArticle, ProblemSpace
+from app.domain.entities.agents import PipelineResult
 from app.domain.repositories.news_repository import INewsRepository
 from app.core.config import settings
 
@@ -113,6 +114,27 @@ class FirestoreNewsRepository(INewsRepository):
         duration = (datetime.now() - start_time).total_seconds() * 1000
         logger.info(f"Problem spaces storage completed in {duration:.2f}ms")
     
+    async def save_pipeline_results(self, pipeline_results: List[PipelineResult], batch_id: str):
+        """Save intermediate or final pipeline results to Firestore."""
+        logger.info(f"Saving {len(pipeline_results)} pipeline results for batch {batch_id}")
+        start_time = datetime.now()
+
+        doc_ref = self._db.collection("pipeline-runs").document(batch_id)
+
+        results_data = [result.model_dump() for result in pipeline_results]
+
+        await doc_ref.set({
+            "results": results_data,
+            "batchId": batch_id,
+            "updatedAt": datetime.now(),
+            "metadata": {
+                "resultsCount": len(results_data),
+            }
+        }, merge=True) # Use merge=True to update or create the document
+
+        duration = (datetime.now() - start_time).total_seconds() * 1000
+        logger.info(f"Pipeline results for batch {batch_id} saved in {duration:.2f}ms")
+
     def _get_sources_breakdown(self, articles_data: List[dict]) -> dict:
         """Get a breakdown of article sources by type."""
         breakdown = {}

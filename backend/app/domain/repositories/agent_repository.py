@@ -138,22 +138,6 @@ class AgentPipelineRepository(ABC):
     """Repository interface for agent pipeline orchestration."""
     
     @abstractmethod
-    async def process_article(
-        self, 
-        agent_input: AgentInput
-    ) -> PipelineResult: 
-        """
-        Process a single article through the entire agent pipeline.
-        
-        Args:
-            agent_input: Input data for pipeline processing
-            
-        Returns:
-            PipelineResult after all agents have processed
-        """
-        ...
-    
-    @abstractmethod
     async def process_batch(
         self, 
         batch_inputs: List[AgentInput]  

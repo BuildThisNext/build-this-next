@@ -66,7 +66,8 @@ class Container:
             )
             self._agent_pipeline = AgentPipeline(
                 llm_repository=llm_repository,
-                config_manager=self.agent_config_manager
+                config_manager=self.agent_config_manager,
+                news_repository=FirestoreNewsRepository(self.db)
             )
         return self._agent_pipeline
 

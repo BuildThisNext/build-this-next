@@ -43,8 +43,8 @@ class AgentConfigManager:
                 enabled=True,
                 retry_attempts=3,
                 timeout_seconds=60,
-                llm_provider=ModelProvider.OLLAMA,
-                llm_model="phi4-mini-reasoning"
+                llm_provider=ModelProvider.OPENAI,
+                llm_model="gpt-5-mini-2025-08-07"
             ),
             
             AgentType.PROBLEM_FIELD: AgentConfig(
@@ -57,8 +57,8 @@ class AgentConfigManager:
                 enabled=True,
                 retry_attempts=3,
                 timeout_seconds=45,
-                llm_provider=ModelProvider.OLLAMA,
-                llm_model="phi4-mini-reasoning"
+                llm_provider=ModelProvider.OPENAI,
+                llm_model="gpt-5-mini-2025-08-07"
             ),
             
             AgentType.CONTENT_SAFETY: AgentConfig(
@@ -72,7 +72,7 @@ class AgentConfigManager:
                 retry_attempts=3,
                 timeout_seconds=30,
                 llm_provider=ModelProvider.OPENAI,
-                llm_model="omni-moderation-2024-09-26"
+                llm_model="gpt-5-mini-2025-08-07"
             ),
             
             AgentType.VALUE_IDENTIFICATION: AgentConfig(
@@ -85,8 +85,8 @@ class AgentConfigManager:
                 enabled=True,
                 retry_attempts=3,
                 timeout_seconds=60,
-                llm_provider=ModelProvider.OLLAMA,
-                llm_model="phi4-mini-reasoning"
+                llm_provider=ModelProvider.OPENAI,
+                llm_model="gpt-5-mini-2025-08-07"
             ),
             
             AgentType.SOLUTION_TYPE: AgentConfig(
@@ -99,8 +99,8 @@ class AgentConfigManager:
                 enabled=True,
                 retry_attempts=3,
                 timeout_seconds=45,
-                llm_provider=ModelProvider.OLLAMA,
-                llm_model="phi4-mini-reasoning"
+                llm_provider=ModelProvider.OPENAI,
+                llm_model="gpt-5-mini-2025-08-07"
             )
         }
     

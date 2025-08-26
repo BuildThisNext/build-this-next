@@ -1,4 +1,5 @@
 """Content Safety Evaluation Agent implementation."""
+import asyncio
 from typing import Dict, Any
 from app.domain.entities.agents import (
     AgentInput,
@@ -20,12 +21,47 @@ class ContentSafetyAgent(BaseAgent, ContentSafetyAgentRepository):
     
     async def evaluate_safety(self, agent_input: AgentInput) -> ContentSafetyResult:
         """Evaluate the safety and appropriateness of the content."""
-        result = await self.process(agent_input)
-        
-        if result.status.value == "completed" and result.result and isinstance(result.result, ContentSafetyResult):
-            return result.result
-        else:
-            raise Exception(f"Content safety evaluation failed: {result.error_message}")
+        try:
+            result = await self.process(agent_input)
+            
+            if result.status.value == "completed" and result.result and isinstance(result.result, ContentSafetyResult):
+                return result.result
+            else:
+                raise Exception(f"Content safety evaluation failed: {result.error_message}")
+        except Exception as e:
+            error_message = str(e)
+            if "not a chat model" in error_message:
+                self.logger.error("Invalid model usage for content safety agent. Check the model and endpoint configuration.")
+                raise ValueError("Invalid model usage. Ensure the correct endpoint is used for the specified model.")
+            elif "rate limit" in error_message:
+                self.logger.warning("Rate limit reached. Retrying with exponential backoff.")
+                return await self._retry_with_backoff(agent_input)
+            else:
+                raise
+
+    async def _retry_with_backoff(self, agent_input: AgentInput, retries: int = 3) -> ContentSafetyResult:
+        """Retry the process with exponential backoff in case of rate limit errors."""
+        last_exception = None
+        for attempt in range(retries):
+            try:
+                await asyncio.sleep(2 ** attempt)  # Exponential backoff
+                result = await self.process(agent_input)
+                if result.status.value == "completed" and isinstance(result.result, ContentSafetyResult):
+                    return result.result
+            except Exception as e:
+                last_exception = e
+                self.logger.warning(f"Retrying content safety evaluation (attempt {attempt + 1}/{retries}).")
+        self.logger.error("Max retries reached for content safety evaluation.")
+        if last_exception:
+            raise last_exception
+        # Fallback: return a default ContentSafetyResult if all retries fail and no exception was raised
+        return ContentSafetyResult(
+            is_safe=False,
+            safety_score=0.0,
+            safety_concerns=["Max retries reached, unable to evaluate content safety."],
+            content_flags=[],
+            recommendation="Manual review required due to repeated failures."
+        )
     
     def _parse_llm_output(self, response: str) -> Dict[str, Any]:
         """
@@ -68,4 +104,3 @@ class ContentSafetyAgent(BaseAgent, ContentSafetyAgentRepository):
                 })
         
         return self.config.user_prompt_template.format(**format_data)
-       

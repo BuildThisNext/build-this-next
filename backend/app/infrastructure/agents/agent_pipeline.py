@@ -135,7 +135,7 @@ class AgentPipeline(AgentPipelineRepository):
             return
 
         self.logger.info(
-            f"Starting agent stage: {agent_type.value} for article {agent_input.article.uri}"
+            f"Starting agent stage: {agent_type.value} for article {agent_input.article.article_id}"
         )
 
         agent_input.previous_results = pipeline_result.agent_results

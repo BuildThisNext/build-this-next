@@ -1,6 +1,8 @@
 from typing import List
 import time
 import logging
+import uuid
+from datetime import datetime, timezone
 
 from app.domain.entities.news import NewsArticle
 from app.domain.repositories.event_registry_gateway_repository import IEventRegistryGateway
@@ -32,7 +34,14 @@ class PullNewsArticlesUseCase:
                 logger.warning("No new articles found.")
                 return []
 
-            # 2. Store raw articles in repository
+            # 2. Add pull metadata to each article
+            pull_id = str(uuid.uuid4())
+            pulled_at = datetime.now(timezone.utc)
+            for article in articles:
+                article.pull_id = pull_id
+                article.pulled_at = pulled_at
+
+            # 3. Store raw articles in repository
             await self.news_repository.save_raw_articles(articles)
             
             duration = (time.time() - start_time) * 1000

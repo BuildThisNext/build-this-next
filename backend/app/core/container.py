@@ -2,8 +2,8 @@ from app.application.services.news_service import NewsService
 from app.application.services.project_service import ProjectService
 from app.application.use_cases.news.pull_news_articles_use_case import PullNewsArticlesUseCase
 from app.application.use_cases.news.process_news_into_problems_use_case import ProcessNewsIntoProblemsUseCase
+from app.application.use_cases.news.get_articles_use_case import GetArticlesUseCase
 from app.application.use_cases.firestore.fetch_firestore_data_use_case import FetchFirestoreDataUseCase
-# Note: LLM use cases removed - functionality moved to specialized agents
 from app.infrastructure.database.repositories.firestore_news_repository import (
     FirestoreNewsRepository,
 )
@@ -17,7 +17,6 @@ from app.infrastructure.gateways.event_registry_api import EventRegistryGateway
 from app.infrastructure.llm.llm_factory import ConcreteLLMProviderFactory
 from app.infrastructure.agents.agent_pipeline import AgentPipeline
 from app.core.agent_config import AgentConfigManager
-from app.domain.entities.llm import ModelProvider
 from app.core.config import settings
 from app.infrastructure.database.firestore_client import get_firestore_client
 
@@ -104,11 +103,9 @@ class Container:
             firestore_data_repository=firestore_data_repository
         )
 
-    # Agent Pipeline Use Cases
-    # Note: LLM functionality is now handled through the agent pipeline
-    # Individual agents handle specialized text generation, chat, and embedding needs
-
-
+    def get_articles_use_case(self) -> GetArticlesUseCase:
+        news_repository = FirestoreNewsRepository(self.db)
+        return GetArticlesUseCase(news_repository=news_repository)
 
 
 

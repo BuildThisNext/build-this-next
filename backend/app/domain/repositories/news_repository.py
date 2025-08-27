@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 from app.domain.entities.news import NewsArticle, ProblemSpace
 from app.domain.entities.agents import PipelineResult
 
@@ -10,16 +10,28 @@ class INewsRepository(ABC):
         pass
 
     @abstractmethod
-    async def save_problem_spaces(self, problem_spaces: List[ProblemSpace], source_articles: List[NewsArticle]):
+    async def save_problem_space(self, problem_space: ProblemSpace, source_article: NewsArticle):
         pass
     
-    @abstractmethod
-    async def get_latest_articles(self) -> Tuple[List[NewsArticle], str]:
-        """Retrieve the most recently stored articles and their batch ID."""
-        pass
-
     @abstractmethod
     async def save_pipeline_results(self, pipeline_results: List[PipelineResult], batch_id: str):
         """Save intermediate or final pipeline results."""
         pass
+
+    @abstractmethod
+    async def mark_article_as_processed(self, article_id: str):
+        """Mark a single article as processed in the database."""
+        pass
+
+    @abstractmethod
+    async def get_articles_by_processed_status(self, is_processed: bool, page: int, page_size: int) -> Tuple[List[NewsArticle], int]:
+        """Retrieve articles based on their processed status with pagination."""
+        pass
+
+    @abstractmethod
+    async def get_next_unprocessed_article(self) -> Optional[Tuple[NewsArticle, str]]:
+        """Retrieve the next unprocessed article in LIFO order and its batch ID."""
+        pass
+
+
 

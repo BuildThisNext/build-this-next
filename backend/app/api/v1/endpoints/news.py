@@ -1,10 +1,34 @@
-from fastapi import APIRouter, Depends, HTTPException
-from app.api.dependencies import get_pull_news_articles_use_case, get_process_news_into_problems_use_case
-from app.api.v1.schemas.news import NewsPullResponseSchema
+from fastapi import APIRouter, Depends, HTTPException, Query
+from app.api.dependencies import get_pull_news_articles_use_case, get_process_news_into_problems_use_case, get_articles_use_case
+from app.api.v1.schemas.news import NewsPullResponseSchema, PaginatedArticlesResponse
 from app.application.use_cases.news.pull_news_articles_use_case import PullNewsArticlesUseCase
 from app.application.use_cases.news.process_news_into_problems_use_case import ProcessNewsIntoProblemsUseCase
+from app.application.use_cases.news.get_articles_use_case import GetArticlesUseCase
+from app.domain.entities.news import NewsArticle
+from typing import List
 
 router = APIRouter()
+
+@router.get("/articles", response_model=PaginatedArticlesResponse)
+async def get_articles_by_status(
+    is_processed: bool,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(10, ge=1, le=100),
+    use_case: GetArticlesUseCase = Depends(get_articles_use_case),
+):
+    """
+    Retrieve articles based on their processed status with pagination.
+    """
+    try:
+        articles, total = await use_case.execute(is_processed=is_processed, page=page, page_size=page_size)
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "items": articles
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 @router.get("/pull", response_model=NewsPullResponseSchema)
 async def pull_news_articles(

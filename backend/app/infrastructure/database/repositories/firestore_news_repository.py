@@ -46,10 +46,10 @@ class FirestoreNewsRepository(INewsRepository):
 
         doc_ref = self._db.collection("problem-spaces").document(problem_space.id)
 
-        enhanced_ps = problem_space.model_dump()
+        enhanced_ps = problem_space.model_dump(mode="json")
         enhanced_ps.update(
             {
-                "sourceArticle": source_article.model_dump(),
+                "sourceArticle": source_article.model_dump(mode="json"),
                 "createdAt": datetime.now(),
             }
         )
@@ -62,34 +62,32 @@ class FirestoreNewsRepository(INewsRepository):
         )
 
     async def save_pipeline_results(
-        self, pipeline_results: List[PipelineResult], batch_id: str
+        self, pipeline_result: PipelineResult, article_id: str
     ):
-        """Save intermediate or final pipeline results to Firestore."""
-        logger.info(
-            f"Saving {len(pipeline_results)} pipeline results for batch {batch_id}"
-        )
+        """Save intermediate or final pipeline results to Firestore for a single article."""
+        logger.info(f"Saving pipeline results for article {article_id}")
         start_time = datetime.now()
 
-        doc_ref = self._db.collection("pipeline-runs").document(batch_id)
+        doc_ref = self._db.collection("pipeline-runs").document(article_id)
 
-        results_data = [
-            result.model_dump(by_alias=True, mode="json") for result in pipeline_results
-        ]
+        result_data = pipeline_result.model_dump(by_alias=True, mode="json")
 
         await doc_ref.set(
             {
-                "results": results_data,
-                "batchId": batch_id,
+                "results": [result_data],  # Keep as a list for consistency
+                "batchId": pipeline_result.batch_id,  # This is the pull_id for traceability
                 "updatedAt": datetime.now(),
                 "metadata": {
-                    "resultsCount": len(results_data),
+                    "resultsCount": 1,
                 },
             },
             merge=True,
         )
 
         duration = (datetime.now() - start_time).total_seconds() * 1000
-        logger.info(f"Pipeline results for batch {batch_id} saved in {duration:.2f}ms")
+        logger.info(
+            f"Pipeline results for article {article_id} saved in {duration:.2f}ms"
+        )
 
     async def mark_article_as_processed(self, article_id: str):
         """Mark a single article as processed by updating its document."""
@@ -152,7 +150,7 @@ class FirestoreNewsRepository(INewsRepository):
 
         return articles, total_articles
 
-    async def get_next_unprocessed_article(self) -> Optional[Tuple[NewsArticle, str]]:
+    async def get_next_unprocessed_article(self) -> Optional[NewsArticle]:
         """Retrieve the next unprocessed article in LIFO order."""
         query = (
             self.articles_collection.where(
@@ -166,11 +164,10 @@ class FirestoreNewsRepository(INewsRepository):
         if docs:
             doc = docs[0]
             article = NewsArticle.model_validate(doc.to_dict())
-            pull_id = article.pull_id or doc.id
             logger.info(
-                f"Found next unprocessed article {article.article_id} from pull {pull_id}"
+                f"Found next unprocessed article {article.article_id} from pull {article.pull_id}"
             )
-            return article, pull_id
+            return article
 
         logger.info("No unprocessed articles found.")
         return None

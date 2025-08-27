@@ -1,38 +1,35 @@
-import logging
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from app.api.v1.router import api_router
+from contextlib import asynccontextmanager
+import logging
 
-logger = logging.getLogger("app.api")
+from app.api.v1.router import api_router
+from app.infrastructure.scheduling.news_scheduler import scheduler, setup_scheduler
+
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    logger.info("Setting up and starting scheduler...")
+    setup_scheduler()
+    scheduler.start()
+    yield
+    # Shutdown
+    logger.info("Shutting down scheduler...")
+    scheduler.shutdown()
+
 
 app = FastAPI(
-    title="Build This Next - Backend",
-    description="Backend service for the Build This Next application.",
-    version="0.1.0",
+    title="Build This Next API",
+    description="API for the Build This Next application, processing news into project ideas.",
+    version="1.0.0",
+    lifespan=lifespan,
 )
 
-# Middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # TODO: change this to the frontend URL
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+app.include_router(api_router, prefix="/api")
 
-# API Router
-app.include_router(api_router, prefix="/api/v1")
 
-# Health check
-@app.get("/health")
-def health_check():
-    logger.info("Health check endpoint called")
+@app.get("/")
+async def read_root():
     return {"status": "ok"}
-
-@app.on_event("startup")
-async def startup_event():
-    logger.info("FastAPI application starting up")
-
-@app.on_event("shutdown")
-async def shutdown_event():
-    logger.info("FastAPI application shutting down")

@@ -1,13 +1,20 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
-from app.api.dependencies import get_pull_news_articles_use_case, get_process_news_into_problems_use_case, get_articles_use_case
+from app.api.dependencies import (
+    get_pull_news_articles_use_case,
+    get_process_news_into_problems_use_case,
+    get_articles_use_case,
+)
 from app.api.v1.schemas.news import NewsPullResponseSchema, PaginatedArticlesResponse
-from app.application.use_cases.news.pull_news_articles_use_case import PullNewsArticlesUseCase
-from app.application.use_cases.news.process_news_into_problems_use_case import ProcessNewsIntoProblemsUseCase
+from app.application.use_cases.news.pull_news_articles_use_case import (
+    PullNewsArticlesUseCase,
+)
+from app.application.use_cases.news.process_news_into_problems_use_case import (
+    ProcessNewsIntoProblemsUseCase,
+)
 from app.application.use_cases.news.get_articles_use_case import GetArticlesUseCase
-from app.domain.entities.news import NewsArticle
-from typing import List
 
 router = APIRouter()
+
 
 @router.get("/articles", response_model=PaginatedArticlesResponse)
 async def get_articles_by_status(
@@ -20,15 +27,13 @@ async def get_articles_by_status(
     Retrieve articles based on their processed status with pagination.
     """
     try:
-        articles, total = await use_case.execute(is_processed=is_processed, page=page, page_size=page_size)
-        return {
-            "total": total,
-            "page": page,
-            "page_size": page_size,
-            "items": articles
-        }
+        articles, total = await use_case.execute(
+            is_processed=is_processed, page=page, page_size=page_size
+        )
+        return {"total": total, "page": page, "page_size": page_size, "items": articles}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
+
 
 @router.get("/pull", response_model=NewsPullResponseSchema)
 async def pull_news_articles(
@@ -45,17 +50,23 @@ async def pull_news_articles(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
 
+
 @router.post("/process", response_model=NewsPullResponseSchema)
 async def process_news_articles(
-    process_use_case: ProcessNewsIntoProblemsUseCase = Depends(get_process_news_into_problems_use_case),
+    process_use_case: ProcessNewsIntoProblemsUseCase = Depends(
+        get_process_news_into_problems_use_case
+    ),
 ):
     """
-    Process the latest batch of news articles into problem spaces.
+    Process a single unprocessed news article into a problem space.
     This operates independently of the pull operation for better modularity.
     """
     try:
-        problem_spaces = await process_use_case.execute()
-        message = f"News processing completed successfully. {len(problem_spaces)} problem spaces extracted."
+        problem_space = await process_use_case.execute()
+        if problem_space:
+            message = f"News processing completed successfully. Problem space {problem_space.id} extracted."
+        else:
+            message = "No unprocessed articles found to process."
         return {"success": True, "message": message}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e

@@ -15,6 +15,7 @@ class AgentType(Enum):
     CONTENT_SAFETY = "content_safety"
     VALUE_IDENTIFICATION = "value_identification"
     SOLUTION_TYPE = "solution_type"
+    PROJECT_DURATION_ESTIMATOR = "project_duration_estimator"
 
 
 class ProcessingStatus(Enum):
@@ -97,6 +98,17 @@ class SolutionTypeResult(BaseModel):
     confidence_score: float = Field(..., ge=0.0, le=1.0)
 
 
+class ProjectDurationEstimatorResult(BaseModel):
+    """Result from project duration estimator agent."""
+
+    amateur_developer_hours: int = Field(..., ge=1, description="Estimated work hours for amateur developer")
+    novice_developer_hours: int = Field(..., ge=1, description="Estimated work hours for novice developer")
+    advanced_developer_hours: int = Field(..., ge=1, description="Estimated work hours for advanced developer")
+    complexity_factors: List[str] = Field(default_factory=list, max_length=3000, description="Factors affecting development time")
+    risk_factors: List[str] = Field(default_factory=list, max_length=3000, description="Risk factors that could extend timeline")
+    confidence_score: float = Field(..., ge=0.0, le=1.0, description="Confidence in the duration estimates")
+
+
 class AgentResult(BaseModel):
     """Generic agent processing result."""
 
@@ -109,6 +121,7 @@ class AgentResult(BaseModel):
             ContentSafetyResult,
             ValueIdentificationResult,
             SolutionTypeResult,
+            ProjectDurationEstimatorResult,
         ]
     ] = None
     error_message: Optional[str] = None

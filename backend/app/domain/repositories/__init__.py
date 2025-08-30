@@ -16,6 +16,7 @@ from .agent_repository import (
     ContentSafetyAgentRepository,
     ValueIdentificationAgentRepository,
     SolutionTypeAgentRepository,
+    ProjectDurationEstimatorAgentRepository,
     AgentPipelineRepository
 )
 
@@ -33,5 +34,6 @@ __all__ = [
     "ContentSafetyAgentRepository",
     "ValueIdentificationAgentRepository",
     "SolutionTypeAgentRepository",
+    "ProjectDurationEstimatorAgentRepository",
     "AgentPipelineRepository"
 ]

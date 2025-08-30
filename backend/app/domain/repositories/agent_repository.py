@@ -12,6 +12,7 @@ from ..entities.agents import (
     ContentSafetyResult,
     ValueIdentificationResult,
     SolutionTypeResult,
+    ProjectDurationEstimatorResult,
     AgentConfig,
 )
 
@@ -120,6 +121,25 @@ class SolutionTypeAgentRepository(BaseAgentRepository):
 
         Returns:
             SolutionTypeResult with recommended solution types and requirements
+        """
+        ...
+
+
+class ProjectDurationEstimatorAgentRepository(BaseAgentRepository):
+    """Repository interface for project duration estimator agent."""
+
+    @abstractmethod
+    async def estimate_duration(
+        self, agent_input: AgentInput
+    ) -> ProjectDurationEstimatorResult:
+        """
+        Estimate project duration for different developer skill levels.
+
+        Args:
+            agent_input: Contains news article and previous agent results
+
+        Returns:
+            ProjectDurationEstimatorResult with duration estimates for different skill levels
         """
         ...
 

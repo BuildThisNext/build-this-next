@@ -13,6 +13,7 @@ from app.domain.entities.agents import (
     ContentSafetyResult,
     ValueIdentificationResult,
     SolutionTypeResult,
+    ProjectDurationEstimatorResult,
     ProcessingStatus,
     AgentType,
     AgentConfig,
@@ -29,6 +30,7 @@ from .problem_field_agent import ProblemFieldAgent
 from .content_safety_agent import ContentSafetyAgent
 from .value_identification_agent import ValueIdentificationAgent
 from .solution_type_agent import SolutionTypeAgent
+from .project_duration_estimator_agent import ProjectDurationEstimatorAgent
 
 logger = logging.getLogger(__name__)
 
@@ -70,6 +72,9 @@ class AgentPipeline(AgentPipelineRepository):
             AgentType.SOLUTION_TYPE: SolutionTypeAgent(
                 self.llm_factory, configs[AgentType.SOLUTION_TYPE]
             ),
+            AgentType.PROJECT_DURATION_ESTIMATOR: ProjectDurationEstimatorAgent(
+                self.llm_factory, configs[AgentType.PROJECT_DURATION_ESTIMATOR]
+            ),
         }
 
         # Define the processing order
@@ -79,6 +84,7 @@ class AgentPipeline(AgentPipelineRepository):
             AgentType.CONTENT_SAFETY,
             AgentType.VALUE_IDENTIFICATION,
             AgentType.SOLUTION_TYPE,
+            AgentType.PROJECT_DURATION_ESTIMATOR,
         ]
 
     async def process_article(
@@ -276,6 +282,11 @@ class AgentPipeline(AgentPipelineRepository):
             raise ValueError("Missing or invalid SolutionTypeResult")
         solution_result = solution_agent_result.result
 
+        duration_agent_result = agent_results.get(AgentType.PROJECT_DURATION_ESTIMATOR)
+        duration_result = None
+        if duration_agent_result and isinstance(duration_agent_result.result, ProjectDurationEstimatorResult):
+            duration_result = duration_agent_result.result
+
         return ProblemSpace(
             # Core problem definition
             title=prob_result.title,
@@ -300,6 +311,12 @@ class AgentPipeline(AgentPipelineRepository):
             social_impact=value_result.social_impact,
             business_viability=value_result.business_viability,
             value_reasoning=value_result.reasoning,
+            # Duration estimates (optional, may not be available if agent failed)
+            amateur_developer_hours=duration_result.amateur_developer_hours if duration_result else None,
+            novice_developer_hours=duration_result.novice_developer_hours if duration_result else None,
+            advanced_developer_hours=duration_result.advanced_developer_hours if duration_result else None,
+            complexity_factors=duration_result.complexity_factors if duration_result else [],
+            risk_factors=duration_result.risk_factors if duration_result else [],
             # Safety and metadata
             safety_approved=safety_result.is_safe,
             safety_score=safety_result.safety_score,

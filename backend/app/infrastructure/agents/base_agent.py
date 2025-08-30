@@ -11,7 +11,9 @@ from app.domain.entities.agents import (
     AgentConfig,
     AgentType,
     ProblemFieldResult,
-    ProblemIdentificationResult
+    ProblemIdentificationResult,
+    SolutionTypeResult,
+    ProjectDurationEstimatorResult
 )
 from app.domain.repositories.llm_repository import LLMRepository, LLMProviderFactory
 from app.domain.entities.llm import ChatMessage, MessageRole, GenerationConfig, ModelProvider
@@ -142,12 +144,16 @@ class BaseAgent:
             'functional_requirements': [],
             'target_users': [],
             'primary_field': '',
-            'technology_stack': []
+            'technology_stack': [],
+            'primary_solution_type': '',
+            'technical_requirements': [],
+            'estimated_complexity': ''
         })
         
         # Add data from previous results
         self._add_problem_identification_data(format_data, previous_results)
         self._add_problem_field_data(format_data, previous_results)
+        self._add_solution_type_data(format_data, previous_results)
 
     def _add_problem_identification_data(
         self,
@@ -191,6 +197,28 @@ class BaseAgent:
         format_data.update({
             'primary_field': field_result.result.primary_field,
             'technology_stack': field_result.result.technology_stack
+        })
+
+    def _add_solution_type_data(
+        self,
+        format_data: Dict[str, Any], 
+        previous_results: Dict[AgentType, AgentResult]
+    ) -> None:
+        """Add solution type data to format data."""
+        if AgentType.SOLUTION_TYPE not in previous_results:
+            return
+        
+        solution_result = previous_results[AgentType.SOLUTION_TYPE]
+        if not solution_result.result:
+            return
+            
+        if not isinstance(solution_result.result, SolutionTypeResult):
+            return
+        
+        format_data.update({
+            'primary_solution_type': solution_result.result.primary_solution_type.value,
+            'technical_requirements': solution_result.result.technical_requirements,
+            'estimated_complexity': solution_result.result.estimated_complexity
         })
     
     def _create_result_object(self, result_data: Dict[str, Any]):

@@ -7,7 +7,8 @@ from app.domain.entities.agents import (
     ProblemFieldResult,
     ContentSafetyResult,
     ValueIdentificationResult,
-    SolutionTypeResult
+    SolutionTypeResult,
+    ProjectDurationEstimatorResult
 )
 from app.domain.entities.llm import ModelProvider
 
@@ -99,6 +100,20 @@ class AgentConfigManager:
                 enabled=True,
                 retry_attempts=3,
                 timeout_seconds=45,
+                llm_provider=ModelProvider.OPENAI,
+                llm_model="gpt-5-mini-2025-08-07"
+            ),
+            
+            AgentType.PROJECT_DURATION_ESTIMATOR: AgentConfig(
+                agent_type=AgentType.PROJECT_DURATION_ESTIMATOR,
+                pydantic_model=ProjectDurationEstimatorResult,
+                temperature=1,
+                max_tokens=2000,
+                system_prompt=self._get_project_duration_estimator_system_prompt(),
+                user_prompt_template=self._get_project_duration_estimator_user_prompt(),
+                enabled=True,
+                retry_attempts=3,
+                timeout_seconds=60,
                 llm_provider=ModelProvider.OPENAI,
                 llm_model="gpt-5-mini-2025-08-07"
             )
@@ -363,6 +378,80 @@ Consider:
 - Integration needs and platform requirements
 
 Respond in valid JSON format matching the SolutionTypeResult schema. Your response should be less than 3000 characters in length."""
+
+    def _get_project_duration_estimator_system_prompt(self) -> str:
+        return """You are a Project Duration Estimator Agent. Your role is to estimate the development time required for different skill levels of developers to implement the identified solution.
+
+Your tasks:
+1. Estimate work hours for amateur developers (0-2 years experience)
+2. Estimate work hours for novice developers (2-5 years experience)
+3. Estimate work hours for advanced developers (5+ years experience)
+4. Identify complexity factors affecting development time
+5. Identify risk factors that could extend the timeline
+6. Provide a confidence score for your estimates
+
+Developer Skill Level Guidelines:
+- Amateur Developer (0-2 years): Limited experience, needs guidance, slower implementation
+- Novice Developer (2-5 years): Some experience, can work independently, moderate speed
+- Advanced Developer (5+ years): Experienced, can handle complex tasks, faster implementation
+
+Estimation Factors to Consider:
+- Functional requirements complexity
+- Technology stack familiarity
+- Domain complexity and learning curve
+- Integration requirements
+- Testing and quality assurance needs
+- Documentation requirements
+- Deployment and infrastructure setup
+- Third-party dependencies and APIs
+- Security and compliance requirements
+- Performance optimization needs
+
+Guidelines:
+- Be realistic and conservative in estimates
+- Consider learning time for unfamiliar technologies
+- Account for debugging and iteration cycles
+- Include time for testing and quality assurance
+- Consider team coordination overhead
+- Factor in documentation and deployment time
+
+Output Format: JSON with amateur_developer_hours, novice_developer_hours, advanced_developer_hours, complexity_factors, risk_factors, and confidence_score fields. Your response should be less than 3000 characters in length."""
+
+    def _get_project_duration_estimator_user_prompt(self) -> str:
+        return """Estimate the development time required for different skill levels to implement this solution:
+
+Problem Title: {title}
+Problem Description: {description}
+Functional Requirements: {functional_requirements}
+Primary Field: {primary_field}
+Technology Stack: {technology_stack}
+Primary Solution Type: {primary_solution_type}
+Technical Requirements: {technical_requirements}
+Estimated Complexity: {estimated_complexity}
+
+Provide estimates for:
+1. Amateur developer hours (0-2 years experience)
+2. Novice developer hours (2-5 years experience)
+3. Advanced developer hours (5+ years experience)
+4. Complexity factors affecting development time (up to 10 factors)
+5. Risk factors that could extend timeline (up to 8 risks)
+6. Confidence score (0.0-1.0) for your estimates
+
+Consider:
+- Learning curve for unfamiliar technologies
+- Integration complexity with existing systems
+- Testing and quality assurance requirements
+- Documentation and deployment needs
+- Security and compliance requirements
+- Performance optimization requirements
+- Third-party API integration complexity
+- Team coordination and communication overhead
+- Iteration and refinement cycles
+- Domain-specific knowledge requirements
+
+Be realistic and conservative in your estimates. Account for common development challenges and unexpected issues.
+
+Respond in valid JSON format matching the ProjectDurationEstimatorResult schema. Your response should be less than 3000 characters in length."""
 
 
 # Global instance

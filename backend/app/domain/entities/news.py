@@ -76,6 +76,13 @@ class ProblemSpace(BaseModel):
     business_viability: str = Field(..., min_length=10, max_length=3000)
     value_reasoning: str = Field(..., min_length=50, max_length=3000)
 
+    # Duration estimates (from Project Duration Estimator Agent)
+    amateur_developer_hours: Optional[int] = Field(None, ge=1, description="Estimated work hours for amateur developer")
+    novice_developer_hours: Optional[int] = Field(None, ge=1, description="Estimated work hours for novice developer")
+    advanced_developer_hours: Optional[int] = Field(None, ge=1, description="Estimated work hours for advanced developer")
+    complexity_factors: List[str] = Field(default_factory=list, max_length=3000, description="Factors affecting development time")
+    risk_factors: List[str] = Field(default_factory=list, max_length=3000, description="Risk factors that could extend timeline")
+
     # Safety and metadata
     safety_approved: bool = True
     safety_score: float = Field(..., ge=0.0, le=1.0)

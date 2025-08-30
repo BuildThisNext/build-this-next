@@ -1,4 +1,5 @@
 """Project Duration Estimator Agent implementation."""
+from typing import Dict, Any
 from app.domain.entities.agents import (
     AgentInput,
     ProjectDurationEstimatorResult,
@@ -35,10 +36,7 @@ class ProjectDurationEstimatorAgent(BaseAgent, ProjectDurationEstimatorAgentRepo
             'description': '',
             'functional_requirements': [],
             'primary_field': '',
-            'technology_stack': [],
-            'primary_solution_type': '',
-            'technical_requirements': [],
-            'estimated_complexity': ''
+            'target_users': []
         }
         
         # Get data from previous agents
@@ -46,7 +44,7 @@ class ProjectDurationEstimatorAgent(BaseAgent, ProjectDurationEstimatorAgentRepo
             prob_result = agent_input.previous_results[AgentType.PROBLEM_IDENTIFICATION]
             if prob_result.result and isinstance(prob_result.result, ProblemIdentificationResult):
                 format_data.update({
-                    'title': prob_result.result.title,
+                    'title': prob_result.result.source_article.title,
                     'description': prob_result.result.description,
                     'functional_requirements': prob_result.result.functional_requirements
                 })
@@ -56,16 +54,16 @@ class ProjectDurationEstimatorAgent(BaseAgent, ProjectDurationEstimatorAgentRepo
             if field_result.result and isinstance(field_result.result, ProblemFieldResult):
                 format_data.update({
                     'primary_field': field_result.result.primary_field,
-                    'technology_stack': field_result.result.technology_stack
-                })
-        
-        if AgentType.SOLUTION_TYPE in agent_input.previous_results:
-            solution_result = agent_input.previous_results[AgentType.SOLUTION_TYPE]
-            if solution_result.result and isinstance(solution_result.result, SolutionTypeResult):
-                format_data.update({
-                    'primary_solution_type': solution_result.result.primary_solution_type.value,
-                    'technical_requirements': solution_result.result.technical_requirements,
-                    'estimated_complexity': solution_result.result.estimated_complexity
+                    'target_users': field_result.result.target_users
                 })
         
         return self.config.user_prompt_template.format(**format_data)
+    
+    def _create_result_object(self, result_data: Dict[str, Any]):
+        """Create the ProjectDurationEstimatorResult from parsed data."""
+        return ProjectDurationEstimatorResult(
+            complexity_score=int(result_data.get('complexity_score', 0)),
+            developer_hours=result_data.get('developer_hours', {}),
+            complexity_factors=result_data.get('complexity_factors', []),
+            risk_factors=result_data.get('risk_factors', [])
+        )

@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Optional, Dict
 from datetime import datetime, timezone
 from enum import Enum
 import uuid
@@ -42,52 +42,82 @@ class NewsArticle(BaseModel):
     pull_id: Optional[str] = None
 
 
-class ProblemSpace(BaseModel):
-    """Refined problem space generated from news articles by agent pipeline."""
+class SourceArticle(BaseModel):
+    """Source article information for problem identification."""
+    
+    article_id: str
+    batch_id: str
+    title: str
+    url: str
+    source: str
+    pulled_at: str
 
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
 
-    # Core problem definition (from Problem Identification Agent)
-    title: str = Field(..., min_length=10, max_length=3000)
+class ProblemIdentification(BaseModel):
+    """Problem identification section from the agent pipeline."""
+    
     description: str = Field(..., min_length=50, max_length=3000)
-    functional_requirements: List[str] = Field(..., min_length=1, max_length=3000)
-    target_users: List[str] = Field(default_factory=list, max_length=3000)
     pain_points: List[str] = Field(default_factory=list, max_length=3000)
+    functional_requirements: List[str] = Field(..., min_length=1, max_length=3000)
+    source_article: SourceArticle
 
-    # Field classification (from Problem Field Agent)
+
+class ProblemField(BaseModel):
+    """Problem field classification section from the agent pipeline."""
+    
     primary_field: str = Field(..., min_length=3, max_length=3000)
     secondary_fields: List[str] = Field(default_factory=list, max_length=3000)
     industry_tags: List[str] = Field(default_factory=list, max_length=3000)
-    technology_stack: List[str] = Field(default_factory=list, max_length=3000)
+    target_users: List[str] = Field(default_factory=list, max_length=3000)
 
-    # Solution type (from Solution Type Agent)
-    primary_solution_type: SolutionType
-    alternative_solutions: List[SolutionType] = Field(
-        default_factory=list, max_length=3000
-    )
-    technical_requirements: List[str] = Field(default_factory=list, max_length=3000)
-    estimated_complexity: str = Field(..., min_length=10, max_length=3000)
 
-    # Value assessment (from Value Identification Agent)
+class ContentSafety(BaseModel):
+    """Content safety evaluation section from the agent pipeline."""
+    
+    safety_approved: bool
+    safety_score: float = Field(..., ge=0.0, le=1.0)
+
+
+class ValueIdentification(BaseModel):
+    """Value identification section from the agent pipeline."""
+    
     value_score: int = Field(..., ge=1, le=10)
-    market_potential: str = Field(..., min_length=10, max_length=3000)
-    implementation_complexity: str = Field(..., min_length=10, max_length=3000)
-    social_impact: str = Field(..., min_length=10, max_length=3000)
-    business_viability: str = Field(..., min_length=10, max_length=3000)
-    value_reasoning: str = Field(..., min_length=50, max_length=3000)
+    originality_score: int = Field(..., ge=1, le=10)
+    social_impact_score: int = Field(..., ge=1, le=10)
+    market_potential_score: int = Field(..., ge=1, le=10)
+    business_viability_score: int = Field(..., ge=1, le=10)
+    social_impact_reasoning: str = Field(..., min_length=10, max_length=3000)
+    market_potential_reasoning: str = Field(..., min_length=10, max_length=3000)
+    value_reasoning: str = Field(..., min_length=10, max_length=3000)
 
-    # Duration estimates (from Project Duration Estimator Agent)
-    amateur_developer_hours: Optional[int] = Field(None, ge=1, description="Estimated work hours for amateur developer")
-    novice_developer_hours: Optional[int] = Field(None, ge=1, description="Estimated work hours for novice developer")
-    advanced_developer_hours: Optional[int] = Field(None, ge=1, description="Estimated work hours for advanced developer")
+
+class SolutionTypeSection(BaseModel):
+    """Solution type identification section from the agent pipeline."""
+    
+    potential_solution_types: List[str] = Field(default_factory=list, max_length=3000)
+
+
+class ProjectDurationEstimator(BaseModel):
+    """Project duration estimation section from the agent pipeline."""
+    
+    complexity_score: int = Field(..., ge=0, le=10, description="Complexity score for the problem space")
+    developer_hours: Dict[str, int] = Field(..., description="Estimated work hours by developer skill level")
     complexity_factors: List[str] = Field(default_factory=list, max_length=3000, description="Factors affecting development time")
     risk_factors: List[str] = Field(default_factory=list, max_length=3000, description="Risk factors that could extend timeline")
 
-    # Safety and metadata
-    safety_approved: bool = True
-    safety_score: float = Field(..., ge=0.0, le=1.0)
 
-    # Source tracking
-    source_article_id: str
-    batch_id: str
+class ProblemSpace(BaseModel):
+    """Refined problem space generated from news articles by agent pipeline."""
+
+    problem_space_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str = Field(..., min_length=10, max_length=3000)
     created_at: str = Field(default_factory=lambda: datetime.now().isoformat())
+    updated_at: str = Field(default_factory=lambda: datetime.now().isoformat())
+    
+    # Nested agent results
+    problem_identification: ProblemIdentification
+    problem_field: ProblemField
+    content_safety: ContentSafety
+    value_identification: ValueIdentification
+    solution_type: SolutionTypeSection
+    project_duration_estimator: ProjectDurationEstimator

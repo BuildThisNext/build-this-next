@@ -60,7 +60,7 @@ class ProcessNewsIntoProblemsUseCase:
             if problem_space:
                 await self.news_repository.save_problem_space(problem_space, article)
                 logger.info(
-                    f"Successfully created problem space {problem_space.id} from article {article.article_id}"
+                    f"Successfully created problem space {problem_space.problem_space_id} from article {article.article_id}"
                 )
             else:
                 logger.warning(

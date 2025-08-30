@@ -1,4 +1,5 @@
 """Value Identification Agent implementation."""
+from typing import Dict, Any
 from app.domain.entities.agents import (
     AgentInput,
     ValueIdentificationResult,
@@ -34,7 +35,7 @@ class ValueIdentificationAgent(BaseAgent, ValueIdentificationAgentRepository):
             'description': '',
             'primary_field': '',
             'target_users': [],
-            'technology_stack': []
+            'functional_requirements': []
         }
         
         # Get data from previous agents
@@ -42,9 +43,9 @@ class ValueIdentificationAgent(BaseAgent, ValueIdentificationAgentRepository):
             prob_result = agent_input.previous_results[AgentType.PROBLEM_IDENTIFICATION]
             if prob_result.result and isinstance(prob_result.result, ProblemIdentificationResult):
                 format_data.update({
-                    'title': prob_result.result.title,
+                    'title': prob_result.result.source_article.title,
                     'description': prob_result.result.description,
-                    'target_users': prob_result.result.target_users
+                    'functional_requirements': prob_result.result.functional_requirements
                 })
         
         if AgentType.PROBLEM_FIELD in agent_input.previous_results:
@@ -52,7 +53,20 @@ class ValueIdentificationAgent(BaseAgent, ValueIdentificationAgentRepository):
             if field_result.result and isinstance(field_result.result, ProblemFieldResult):
                 format_data.update({
                     'primary_field': field_result.result.primary_field,
-                    'technology_stack': field_result.result.technology_stack
+                    'target_users': field_result.result.target_users
                 })
         
         return self.config.user_prompt_template.format(**format_data)
+    
+    def _create_result_object(self, result_data: Dict[str, Any]):
+        """Create the ValueIdentificationResult from parsed data."""
+        return ValueIdentificationResult(
+            value_score=int(result_data.get('value_score', 1)),
+            originality_score=int(result_data.get('originality_score', 1)),
+            social_impact_score=int(result_data.get('social_impact_score', 1)),
+            market_potential_score=int(result_data.get('market_potential_score', 1)),
+            business_viability_score=int(result_data.get('business_viability_score', 1)),
+            social_impact_reasoning=result_data.get('social_impact_reasoning', ''),
+            market_potential_reasoning=result_data.get('market_potential_reasoning', ''),
+            value_reasoning=result_data.get('value_reasoning', '')
+        )

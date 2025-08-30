@@ -1,4 +1,5 @@
 """Solution Type Identification Agent implementation."""
+from typing import Dict, Any
 from app.domain.entities.agents import (
     AgentInput,
     SolutionTypeResult,
@@ -34,7 +35,6 @@ class SolutionTypeAgent(BaseAgent, SolutionTypeAgentRepository):
             'description': '',
             'target_users': [],
             'primary_field': '',
-            'technology_stack': [],
             'functional_requirements': []
         }
         
@@ -43,9 +43,8 @@ class SolutionTypeAgent(BaseAgent, SolutionTypeAgentRepository):
             prob_result = agent_input.previous_results[AgentType.PROBLEM_IDENTIFICATION]
             if prob_result.result and isinstance(prob_result.result, ProblemIdentificationResult):
                 format_data.update({
-                    'title': prob_result.result.title,
+                    'title': prob_result.result.source_article.title,
                     'description': prob_result.result.description,
-                    'target_users': prob_result.result.target_users,
                     'functional_requirements': prob_result.result.functional_requirements
                 })
         
@@ -54,8 +53,14 @@ class SolutionTypeAgent(BaseAgent, SolutionTypeAgentRepository):
             if field_result.result and isinstance(field_result.result, ProblemFieldResult):
                 format_data.update({
                     'primary_field': field_result.result.primary_field,
-                    'technology_stack': field_result.result.technology_stack
+                    'target_users': field_result.result.target_users
                 })
         
         return self.config.user_prompt_template.format(**format_data)
+    
+    def _create_result_object(self, result_data: Dict[str, Any]):
+        """Create the SolutionTypeResult from parsed data."""
+        return SolutionTypeResult(
+            potential_solution_types=result_data.get('potential_solution_types', [])
+        )
        

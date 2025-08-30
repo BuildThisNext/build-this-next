@@ -35,8 +35,7 @@ class ProblemFieldAgent(BaseAgent, ProblemFieldAgentRepository):
                 primary_field=result_data.get('primary_field', ''),
                 secondary_fields=result_data.get('secondary_fields', []),
                 industry_tags=result_data.get('industry_tags', []),
-                technology_stack=result_data.get('technology_stack', []),
-                confidence_score=float(result_data.get('confidence_score', 0.0))
+                target_users=result_data.get('target_users', [])
             )
         except (ValueError, TypeError, KeyError) as e:
             raise ValueError(f"Invalid problem field result format: {str(e)}")
@@ -55,10 +54,9 @@ class ProblemFieldAgent(BaseAgent, ProblemFieldAgentRepository):
             prob_result = agent_input.previous_results[AgentType.PROBLEM_IDENTIFICATION]
             if prob_result.result and isinstance(prob_result.result, ProblemIdentificationResult):
                 format_data.update({
-                    'title': prob_result.result.title,
+                    'title': prob_result.result.source_article.title,
                     'description': prob_result.result.description,
-                    'functional_requirements': prob_result.result.functional_requirements,
-                    'target_users': prob_result.result.target_users
+                    'functional_requirements': prob_result.result.functional_requirements
                 })
         
         return self.config.user_prompt_template.format(**format_data)

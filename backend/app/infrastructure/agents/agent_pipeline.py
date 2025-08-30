@@ -19,7 +19,15 @@ from app.domain.entities.agents import (
     AgentConfig,
     AgentResult,
 )
-from app.domain.entities.news import ProblemSpace
+from app.domain.entities.news import (
+    ProblemSpace,
+    ProblemIdentification,
+    ProblemField,
+    ContentSafety,
+    ValueIdentification,
+    SolutionTypeSection,
+    ProjectDurationEstimator,
+)
 from app.domain.repositories import AgentPipelineRepository, INewsRepository
 from app.domain.repositories.llm_repository import LLMRepository, LLMProviderFactory
 from app.core.agent_config import AgentConfigManager
@@ -191,7 +199,7 @@ class AgentPipeline(AgentPipelineRepository):
             agent_type == AgentType.CONTENT_SAFETY
             and agent_result.result
             and isinstance(agent_result.result, ContentSafetyResult)
-            and not agent_result.result.is_safe
+            and not agent_result.result.safety_approved
         ):
             self.logger.warning(
                 f"Content safety check failed for article {pipeline_result.article_uri}. "
@@ -283,47 +291,66 @@ class AgentPipeline(AgentPipelineRepository):
         solution_result = solution_agent_result.result
 
         duration_agent_result = agent_results.get(AgentType.PROJECT_DURATION_ESTIMATOR)
-        duration_result = None
-        if duration_agent_result and isinstance(duration_agent_result.result, ProjectDurationEstimatorResult):
-            duration_result = duration_agent_result.result
+        if not duration_agent_result or not isinstance(
+            duration_agent_result.result, ProjectDurationEstimatorResult
+        ):
+            raise ValueError("Missing or invalid ProjectDurationEstimatorResult")
+        duration_result = duration_agent_result.result
 
-        return ProblemSpace(
-            # Core problem definition
-            title=prob_result.title,
+        # Create nested sections
+
+        problem_identification = ProblemIdentification(
             description=prob_result.description,
-            functional_requirements=prob_result.functional_requirements,
-            target_users=prob_result.target_users,
             pain_points=prob_result.pain_points,
-            # Field classification
+            functional_requirements=prob_result.functional_requirements,
+            source_article=prob_result.source_article,
+        )
+
+        problem_field = ProblemField(
             primary_field=field_result.primary_field,
             secondary_fields=field_result.secondary_fields,
             industry_tags=field_result.industry_tags,
-            technology_stack=field_result.technology_stack,
-            # Solution type
-            primary_solution_type=solution_result.primary_solution_type,
-            alternative_solutions=solution_result.alternative_solutions,
-            technical_requirements=solution_result.technical_requirements,
-            estimated_complexity=solution_result.estimated_complexity,
-            # Value assessment
-            value_score=value_result.value_score,
-            market_potential=value_result.market_potential,
-            implementation_complexity=value_result.implementation_complexity,
-            social_impact=value_result.social_impact,
-            business_viability=value_result.business_viability,
-            value_reasoning=value_result.reasoning,
-            # Duration estimates (optional, may not be available if agent failed)
-            amateur_developer_hours=duration_result.amateur_developer_hours if duration_result else None,
-            novice_developer_hours=duration_result.novice_developer_hours if duration_result else None,
-            advanced_developer_hours=duration_result.advanced_developer_hours if duration_result else None,
-            complexity_factors=duration_result.complexity_factors if duration_result else [],
-            risk_factors=duration_result.risk_factors if duration_result else [],
-            # Safety and metadata
-            safety_approved=safety_result.is_safe,
+            target_users=field_result.target_users,
+        )
+
+        content_safety = ContentSafety(
+            safety_approved=safety_result.safety_approved,
             safety_score=safety_result.safety_score,
-            # Source tracking
-            source_article_id=pipeline_result.article_id,
-            batch_id=pipeline_result.batch_id,
+        )
+
+        value_identification = ValueIdentification(
+            value_score=value_result.value_score,
+            originality_score=value_result.originality_score,
+            social_impact_score=value_result.social_impact_score,
+            market_potential_score=value_result.market_potential_score,
+            business_viability_score=value_result.business_viability_score,
+            social_impact_reasoning=value_result.social_impact_reasoning,
+            market_potential_reasoning=value_result.market_potential_reasoning,
+            value_reasoning=value_result.value_reasoning,
+        )
+
+        solution_type = SolutionTypeSection(
+            potential_solution_types=solution_result.potential_solution_types,
+        )
+
+        project_duration_estimator = ProjectDurationEstimator(
+            complexity_score=duration_result.complexity_score,
+            developer_hours=duration_result.developer_hours,
+            complexity_factors=duration_result.complexity_factors,
+            risk_factors=duration_result.risk_factors,
+        )
+
+        return ProblemSpace(
+            problem_space_id=pipeline_result.article_id,
+            title=prob_result.source_article.title,  # Use title from source article
             created_at=pipeline_result.created_at,
+            updated_at=pipeline_result.created_at,
+            problem_identification=problem_identification,
+            problem_field=problem_field,
+            content_safety=content_safety,
+            value_identification=value_identification,
+            solution_type=solution_type,
+            project_duration_estimator=project_duration_estimator,
         )
 
     def get_pipeline_config(self) -> Dict[str, AgentConfig]:

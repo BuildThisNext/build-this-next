@@ -41,10 +41,10 @@ class FirestoreNewsRepository(INewsRepository):
         source_article: NewsArticle,
     ):
         """Save a single extracted problem space to Firestore."""
-        logger.info(f"Storing problem space {problem_space.id} in Firestore")
+        logger.info(f"Storing problem space {problem_space.problem_space_id} in Firestore")
         start_time = datetime.now()
 
-        doc_ref = self._db.collection("problem-spaces").document(problem_space.id)
+        doc_ref = self._db.collection("problem-spaces").document(problem_space.problem_space_id)
 
         enhanced_ps = problem_space.model_dump(mode="json")
         enhanced_ps.update(
@@ -58,7 +58,7 @@ class FirestoreNewsRepository(INewsRepository):
 
         duration = (datetime.now() - start_time).total_seconds() * 1000
         logger.info(
-            f"Problem space {problem_space.id} storage completed in {duration:.2f}ms"
+            f"Problem space {problem_space.problem_space_id} storage completed in {duration:.2f}ms"
         )
 
     async def save_pipeline_results(

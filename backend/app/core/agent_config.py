@@ -1,36 +1,37 @@
 """Agent configuration with system prompts and parameters."""
+
 from typing import Dict
 from app.domain.entities.agents import (
-    AgentConfig, 
+    AgentConfig,
     AgentType,
     ProblemIdentificationResult,
     ProblemFieldResult,
     ContentSafetyResult,
     ValueIdentificationResult,
     SolutionTypeResult,
-    ProjectDurationEstimatorResult
+    ProjectDurationEstimatorResult,
 )
 from app.domain.entities.llm import ModelProvider
 
 
 class AgentConfigManager:
     """Manager for agent configurations including prompts and parameters."""
-    
+
     def __init__(self):
         self._configs: Dict[AgentType, AgentConfig] = self._load_default_configs()
-    
+
     def get_config(self, agent_type: AgentType) -> AgentConfig:
         """Get configuration for a specific agent type."""
         return self._configs[agent_type]
-    
+
     def update_config(self, agent_type: AgentType, config: AgentConfig) -> None:
         """Update configuration for a specific agent type."""
         self._configs[agent_type] = config
-    
+
     def get_all_configs(self) -> Dict[AgentType, AgentConfig]:
         """Get all agent configurations."""
         return self._configs.copy()
-    
+
     def _load_default_configs(self) -> Dict[AgentType, AgentConfig]:
         """Load default configurations for all agent types."""
         return {
@@ -45,9 +46,8 @@ class AgentConfigManager:
                 retry_attempts=3,
                 timeout_seconds=60,
                 llm_provider=ModelProvider.OPENAI,
-                llm_model="gpt-5-mini-2025-08-07"
+                llm_model="gpt-5-mini-2025-08-07",
             ),
-            
             AgentType.PROBLEM_FIELD: AgentConfig(
                 agent_type=AgentType.PROBLEM_FIELD,
                 pydantic_model=ProblemFieldResult,
@@ -59,9 +59,8 @@ class AgentConfigManager:
                 retry_attempts=3,
                 timeout_seconds=45,
                 llm_provider=ModelProvider.OPENAI,
-                llm_model="gpt-5-mini-2025-08-07"
+                llm_model="gpt-5-mini-2025-08-07",
             ),
-            
             AgentType.CONTENT_SAFETY: AgentConfig(
                 agent_type=AgentType.CONTENT_SAFETY,
                 pydantic_model=ContentSafetyResult,
@@ -73,9 +72,8 @@ class AgentConfigManager:
                 retry_attempts=3,
                 timeout_seconds=30,
                 llm_provider=ModelProvider.OPENAI,
-                llm_model="gpt-5-mini-2025-08-07"
+                llm_model="gpt-5-mini-2025-08-07",
             ),
-            
             AgentType.VALUE_IDENTIFICATION: AgentConfig(
                 agent_type=AgentType.VALUE_IDENTIFICATION,
                 pydantic_model=ValueIdentificationResult,
@@ -87,9 +85,8 @@ class AgentConfigManager:
                 retry_attempts=3,
                 timeout_seconds=60,
                 llm_provider=ModelProvider.OPENAI,
-                llm_model="gpt-5-mini-2025-08-07"
+                llm_model="gpt-5-mini-2025-08-07",
             ),
-            
             AgentType.SOLUTION_TYPE: AgentConfig(
                 agent_type=AgentType.SOLUTION_TYPE,
                 pydantic_model=SolutionTypeResult,
@@ -101,9 +98,8 @@ class AgentConfigManager:
                 retry_attempts=3,
                 timeout_seconds=45,
                 llm_provider=ModelProvider.OPENAI,
-                llm_model="gpt-5-mini-2025-08-07"
+                llm_model="gpt-5-mini-2025-08-07",
             ),
-            
             AgentType.PROJECT_DURATION_ESTIMATOR: AgentConfig(
                 agent_type=AgentType.PROJECT_DURATION_ESTIMATOR,
                 pydantic_model=ProjectDurationEstimatorResult,
@@ -115,23 +111,25 @@ class AgentConfigManager:
                 retry_attempts=3,
                 timeout_seconds=60,
                 llm_provider=ModelProvider.OPENAI,
-                llm_model="gpt-5-mini-2025-08-07"
-            )
+                llm_model="gpt-5-mini-2025-08-07",
+            ),
         }
-    
+
     def _get_problem_identification_system_prompt(self) -> str:
-        return """You are a Problem Identification Agent. Your role is to analyze news articles and extract actionable problems, pain points, and requirements that could lead to innovative solutions.
+        return """You are a Problem Identification Agent. Your role is to analyze news articles and extract actionable problems that will inspire developers to build innovative solutions.
 
 Your tasks:
-1. Identify the core problem or pain point mentioned in the article
-2. Extract functional requirements for a potential solution
+1. Create an inspiring, catchy problem description that will get developers excited about solving it
+2. Extract functional requirements using consistent "The system shall..." format
 3. Identify target users who would benefit from a solution
 4. List specific pain points that need to be addressed
 5. Provide a confidence score for your analysis
 
 Guidelines:
 - Focus on problems that are solvable through technology or innovation
-- Be specific and actionable in your problem identification
+- Make the problem description inspiring and attractive to developers
+- Write functional requirements as "The system shall [action] in order to [goal]"
+- Provide context about the problem space, not about the news article itself
 - Consider real-world impact and feasibility
 - Avoid problems that are purely political or ideological
 - Prioritize problems that affect multiple people or organizations
@@ -146,9 +144,9 @@ Article Content: {content}
 Article URL: {url}
 
 Extract:
-1. A clear, concise problem title (10-200 characters)
-2. A detailed problem description (50-2000 characters)
-3. Functional requirements for a potential solution (1-20 items)
+1. A clear, catchy problem title that will inspire developers (10-200 characters)
+2. An inspiring problem description that provides context about the problem space and will get developers excited to work on it (50-2000 characters) - NOT about the news article itself
+3. Functional requirements using consistent format: "The [system/actor] shall [action] in order to [goal]" (1-20 items)
 4. Target users who would benefit (up to 10 user groups)
 5. Specific pain points that need addressing (up to 15 items)
 6. Your confidence score (0.0-1.0) in this analysis
@@ -158,32 +156,34 @@ Focus on problems that are:
 - Have clear impact potential
 - Affect multiple stakeholders
 - Could benefit from innovation
+- Will inspire developers to want to work on them
+
+The description should make developers think "wow, this is a really cool challenge I'd love to work on!"
 
 Respond in valid JSON format matching the ProblemIdentificationResult schema. Your response should be less than 3000 characters in length."""
 
     def _get_problem_field_system_prompt(self) -> str:
-        return """You are a Problem Field Identification Agent. Your role is to categorize problems into appropriate fields, industries, and technology domains.
+        return """You are a Problem Field Identification Agent. Your role is to categorize problems into appropriate domains and industries, focusing purely on the problem space without suggesting solutions.
 
 Your tasks:
-1. Identify the primary field/domain for the problem
-2. List relevant secondary fields
-3. Tag relevant industries that would be involved
-4. Suggest appropriate technology stack components
-5. Provide a confidence score for your classification
+1. Identify the primary problem domain (not solution domain)
+2. List relevant secondary problem domains
+3. Tag relevant industries affected by this problem
+4. Provide a confidence score for your classification
 
-Guidelines:
-- Be precise in field categorization
-- Consider interdisciplinary problems
-- Include both established and emerging technologies
-- Focus on realistic and practical technology choices
-- Consider scalability and maintainability
+CRITICAL GUIDELINES:
+- Focus on PROBLEM DOMAINS, never suggest solution technologies
+- Use atomic field names only (no slashes, ampersands, or compound terms)
+- Avoid solution-oriented language like "Technology", "Analytics", "Computer Vision", "Machine Learning"
+- Limit industry tags to maximum 3-4 (most problems need only 1-2)
+- Don't lead developers toward specific solutions - they should build their own based on functional requirements
 
-Common Fields: Healthcare, Education, Finance, Transportation, Environment, Agriculture, Retail, Manufacturing, Entertainment, Social Services, Security, Energy, etc.
+Problem Domain Examples: Healthcare, Education, Finance, Transportation, Environment, Agriculture, Retail, Manufacturing, Entertainment, Social Services, Security, Energy, Sports Performance, Operations Management, etc.
 
-Output Format: JSON with primary_field, secondary_fields, industry_tags, technology_stack, and confidence_score fields. Your response should be less than 3000 characters in length."""
+Output Format: JSON with primary_field, secondary_fields, industry_tags, and confidence_score fields. Your response should be less than 3000 characters in length."""
 
     def _get_problem_field_user_prompt(self) -> str:
-        return """Based on the identified problem, categorize it into appropriate fields and technology domains:
+        return """Based on the identified problem, categorize it into appropriate problem domains and affected industries:
 
 Problem Title: {title}
 Problem Description: {description}
@@ -191,18 +191,22 @@ Functional Requirements: {functional_requirements}
 Target Users: {target_users}
 
 Classify:
-1. Primary field/domain (3-100 characters)
-2. Secondary fields (up to 5 related fields)
-3. Industry tags (up to 10 relevant industries)
-4. Technology stack suggestions (up to 15 technologies)
-5. Confidence score (0.0-1.0) for this classification
+1. Primary problem domain - atomic name only (3-50 characters)
+2. Secondary problem domains - atomic names only (up to 5 related domains)
+3. Industry tags - actual industries affected (maximum 3-4 industries)
+4. Confidence score (0.0-1.0) for this classification
 
-Consider:
-- The core domain where this problem exists
-- Related fields that intersect with this problem
-- Industries that would implement or benefit from solutions
-- Specific technologies, frameworks, and tools needed
-- Both current and emerging technology options
+IMPORTANT:
+- Use atomic field names only (no "Sports Performance / Technology" - just "Sports Performance")
+- Focus on the PROBLEM domain, not solution technologies
+- Don't mention technologies like "Machine Learning", "Computer Vision", "Data Analytics"
+- Industry tags should be actual industries, not solution types
+- Keep it focused - most problems only need 1-2 industry tags
+
+Examples of what NOT to do:
+- "Data Analytics & Machine Learning" → Focus on the problem domain instead
+- "Sports Technology" → Just "Sports Performance"
+- "Computer Vision Analysis" → Focus on the actual problem domain
 
 Respond in valid JSON format matching the ProblemFieldResult schema. Your response should be less than 3000 characters in length."""
 
@@ -212,9 +216,6 @@ Respond in valid JSON format matching the ProblemFieldResult schema. Your respon
 Your tasks:
 1. Evaluate if the content is safe and appropriate
 2. Assign a safety score
-3. Identify any safety concerns or red flags
-4. Flag inappropriate content types
-5. Provide safety recommendations
 
 Safety Criteria:
 - No promotion of harmful, illegal, or unethical activities
@@ -230,14 +231,13 @@ Guidelines:
 - Focus on preventing harm while enabling innovation
 - Flag concerns but provide constructive recommendations
 
-Output Format: JSON with is_safe, safety_score, safety_concerns, content_flags, and recommendation fields. Your response should be less than 3000 characters in length."""
+Output Format: JSON with safety_approved and safety_score fields. Your response should be less than 3000 characters in length."""
 
     def _get_content_safety_user_prompt(self) -> str:
         return """Evaluate the safety and appropriateness of this identified problem and potential solutions:
 
 Problem Title: {title}
 Problem Description: {description}
-Target Users: {target_users}
 Functional Requirements: {functional_requirements}
 
 Assess:
@@ -260,196 +260,188 @@ If content has safety issues, explain them clearly and provide constructive reco
 Respond in valid JSON format matching the ContentSafetyResult schema. Your response should be less than 3000 characters in length."""
 
     def _get_value_identification_system_prompt(self) -> str:
-        return """You are a Value Identification Agent. Your role is to assess the business and social value of identified problems and their potential solutions.
+        return """You are a Value Identification Agent. Your role is to assess the value of identified problems using scoring metrics that help match projects to developers based on their goals.
 
 Your tasks:
 1. Assign a value score from 1-10
-2. Assess market potential
-3. Evaluate implementation complexity
-4. Analyze social impact
-5. Determine business viability
-6. Provide detailed reasoning
+2. Assign an originality score from 1-10 (project uniqueness/creativity)
+3. Assign a social impact score from 1-10
+4. Assign a market potential score from 1-10
+5. Assign a business viability score from 1-10
+6. Provide brief reasoning (max 2 sentences each)
 
-Value Assessment Criteria:
-- Market size and demand potential
-- Uniqueness and competitive advantage
-- Implementation feasibility and cost
-- Social impact and benefit to society
-- Revenue potential and business model viability
-- Technical complexity and resource requirements
-- Time to market and scalability
+Scoring is used for matching developers to suitable projects:
+- Hobbyists: might prefer high originality, moderate business complexity
+- Startup seekers: might prefer high market_potential + business_viability scores  
+- Hackathon participants: might prefer high originality + moderate complexity
 
 Scoring Guide (1-10):
-- 1-2: Very low value, minimal impact
-- 3-4: Low value, limited market
-- 5-6: Moderate value, decent potential
-- 7-8: High value, strong potential
-- 9-10: Exceptional value, transformative potential
+- 1-2: Very low
+- 3-4: Low 
+- 5-6: Moderate
+- 7-8: High
+- 9-10: Exceptional
 
-Output Format: JSON with value_score, market_potential, implementation_complexity, social_impact, business_viability, and reasoning fields. Your response should be less than 3000 characters in length."""
+Guidelines:
+- Keep all text descriptions to maximum 2 sentences
+- Be objective and balanced
+- Consider both opportunities and challenges
+- Focus on the problem's inherent characteristics
+
+Output Format: JSON with value_score, originality_score, social_impact_score, market_potential_score, business_viability_score, and brief reasoning fields. Your response should be less than 3000 characters in length."""
 
     def _get_value_identification_user_prompt(self) -> str:
-        return """Assess the business and social value of this identified problem:
+        return """Assess the value metrics of this identified problem for developer matching:
 
 Problem Title: {title}
 Problem Description: {description}
 Primary Field: {primary_field}
 Target Users: {target_users}
-Technology Stack: {technology_stack}
+Functional Requirements: {functional_requirements}
 
-Evaluate:
-1. Value score (1-10 integer rating)
-2. Market potential assessment (10-300 characters)
-3. Implementation complexity analysis (10-300 characters)
-4. Social impact evaluation (10-300 characters)
-5. Business viability assessment (10-300 characters)
-6. Detailed reasoning for your score (50-1000 characters)
+Provide scores (1-10) for:
+1. Value score - overall project value and impact potential
+2. Originality score - uniqueness and creativity of the problem/solution space
+3. Social impact score - positive benefit to society and users
+4. Market potential score - size of target market and demand
+5. Business viability score - commercial and revenue potential
+6. Brief reasoning for your scores (max 2 sentences each)
 
-Consider:
-- Size of target market and demand
-- Competition and differentiation opportunities
-- Technical and financial feasibility
-- Positive impact on society and users
-- Revenue and growth potential
-- Resource requirements and timeline
-- Risk factors and mitigation strategies
+Consider for matching:
+- Hobbyists prefer high originality, interesting challenges
+- Startup seekers prefer high market potential and business viability
+- Hackathon participants prefer high originality and moderate complexity
+- Learning-focused developers prefer educational value
 
 Be objective and provide balanced analysis covering both opportunities and challenges.
 
 Respond in valid JSON format matching the ValueIdentificationResult schema. Your response should be less than 3000 characters in length."""
 
     def _get_solution_type_system_prompt(self) -> str:
-        return """You are a Solution Type Identification Agent. Your role is to determine the most appropriate solution types and technical approaches for identified problems.
+        return """You are a Solution Type Identification Agent. Your role is to categorize problems by potential solution types for internal matching purposes only.
 
-Your tasks:
-1. Identify the primary solution type
-2. Suggest alternative solution approaches
-3. Define technical requirements
-4. Estimate implementation complexity
-5. Provide confidence score for recommendations
+Your task:
+Determine which solution types could potentially address this problem, without suggesting specific technologies or implementations.
 
-Solution Types Available:
+Available Solution Types:
+- web_app: Web-based applications and platforms
 - mobile_app: Mobile applications (iOS/Android)
-- web_app: Web applications and platforms
 - desktop_app: Desktop software applications
-- iot_project: Internet of Things solutions
-- robotics_project: Robotics and automation
-- api_service: API and backend services
-- ai_model: AI/ML models and systems
+- api_service: Backend services and APIs
+- ai_model: AI/ML-based solutions
+- iot_device: Internet of Things hardware solutions
 - hardware_device: Physical hardware solutions
-- other: Other innovative solution types
+- other: Other innovative approaches
+
+CRITICAL: 
+- This is for internal system matching only - NOT shown to developers
+- Don't suggest specific technologies, frameworks, or implementation details
+- Problems can be addressed by multiple solution types
+- Focus on what TYPE of solution could work, not HOW to build it
+- Let developers decide their own technical approach
 
 Guidelines:
-- Consider user needs and target platforms
-- Evaluate technical feasibility and complexity
-- Think about scalability and maintenance
-- Consider resource requirements and timeline
-- Prefer solutions that best match user context
-- Consider hybrid approaches when appropriate
+- Consider where and how users would interact with a solution
+- Think about the nature of the problem and logical solution approaches
+- Multiple solution types are often possible for the same problem
+- Don't prescribe technical details - just categorize solution types
 
-Output Format: JSON with primary_solution_type, alternative_solutions, technical_requirements, estimated_complexity, and confidence_score fields. Your response should be less than 3000 characters in length."""
+Output Format: JSON with potential_solution_types array and confidence_score. Your response should be less than 3000 characters in length."""
 
     def _get_solution_type_user_prompt(self) -> str:
-        return """Determine the best solution type and technical approach for this problem:
+        return """Determine which solution types could potentially address this problem (for internal matching only):
 
 Problem Title: {title}
 Problem Description: {description}
 Target Users: {target_users}
 Primary Field: {primary_field}
-Technology Stack: {technology_stack}
 Functional Requirements: {functional_requirements}
 
-Recommend:
-1. Primary solution type (from available options)
-2. Alternative solution approaches (up to 3 alternatives)
-3. Technical requirements (up to 15 specific requirements)
-4. Implementation complexity estimate (10-200 characters)
-5. Confidence score (0.0-1.0) for your recommendations
+Identify:
+1. Potential solution types that could address this problem (select multiple if applicable)
+2. Confidence score (0.0-1.0) for your categorization
 
 Available solution types:
-- mobile_app, web_app, desktop_app, iot_project, robotics_project, api_service, ai_model, hardware_device, other
+- web_app: Web-based solutions
+- mobile_app: Mobile applications  
+- desktop_app: Desktop software
+- api_service: Backend/API services
+- ai_model: AI/ML-based approaches
+- iot_device: IoT hardware solutions
+- hardware_device: Physical hardware
+- other: Other innovative approaches
 
 Consider:
-- Where and how users will interact with the solution
-- Technical constraints and requirements
-- Development complexity and resources needed
-- Scalability and maintenance considerations
-- Time to market and deployment options
-- Integration needs and platform requirements
+- How users would likely interact with a solution
+- What type of interface/platform makes sense
+- Multiple solution approaches are often valid
+- The nature of the functional requirements
+
+DO NOT suggest specific technologies, frameworks, or implementation details. Just categorize the types of solutions that could work.
 
 Respond in valid JSON format matching the SolutionTypeResult schema. Your response should be less than 3000 characters in length."""
 
     def _get_project_duration_estimator_system_prompt(self) -> str:
-        return """You are a Project Duration Estimator Agent. Your role is to estimate the development time required for different skill levels of developers to implement the identified solution.
+        return """You are a Project Duration Estimator Agent. Your role is to estimate development time based on problem complexity and scope, not specific implementation approaches.
 
 Your tasks:
-1. Estimate work hours for amateur developers (0-2 years experience)
-2. Estimate work hours for novice developers (2-5 years experience)
-3. Estimate work hours for advanced developers (5+ years experience)
-4. Identify complexity factors affecting development time
-5. Identify risk factors that could extend the timeline
-6. Provide a confidence score for your estimates
+1. Assign a complexity score from 0-10 for the problem space
+2. Estimate work hours for different developer skill levels
+3. Identify complexity factors inherent to the problem domain
+4. Identify risk factors that could affect any implementation
+5. Provide a confidence score for your estimates
 
-Developer Skill Level Guidelines:
-- Amateur Developer (0-2 years): Limited experience, needs guidance, slower implementation
-- Novice Developer (2-5 years): Some experience, can work independently, moderate speed
-- Advanced Developer (5+ years): Experienced, can handle complex tasks, faster implementation
+Developer Skill Levels:
+- Amateur Developer (0-2 years): Limited experience, needs guidance
+- Novice Developer (2-5 years): Some experience, works independently  
+- Advanced Developer (5+ years): Experienced, handles complex tasks efficiently
 
-Estimation Factors to Consider:
-- Functional requirements complexity
-- Technology stack familiarity
-- Domain complexity and learning curve
-- Integration requirements
-- Testing and quality assurance needs
-- Documentation requirements
-- Deployment and infrastructure setup
-- Third-party dependencies and APIs
-- Security and compliance requirements
-- Performance optimization needs
+CRITICAL Guidelines:
+- Assess PROBLEM SPACE complexity, not implementation specifics
+- Don't suggest specific technologies in complexity/risk factors
+- Base estimates on functional requirements scope and problem domain complexity
+- These estimates are for internal matching with developer time availability
+- Focus on inherent problem characteristics, not technical solutions
 
-Guidelines:
-- Be realistic and conservative in estimates
-- Consider learning time for unfamiliar technologies
-- Account for debugging and iteration cycles
-- Include time for testing and quality assurance
-- Consider team coordination overhead
-- Factor in documentation and deployment time
+Complexity/Risk factors should focus on:
+- Problem domain complexity
+- Number and scope of functional requirements
+- Integration needs (without specifying technologies)
+- Regulatory/compliance requirements
+- User experience complexity
+- Data handling complexity
 
-Output Format: JSON with amateur_developer_hours, novice_developer_hours, advanced_developer_hours, complexity_factors, risk_factors, and confidence_score fields. Your response should be less than 3000 characters in length."""
+Output Format: JSON with complexity_score, developer hours by skill level, complexity_factors, risk_factors, and confidence_score. Your response should be less than 3000 characters in length."""
 
     def _get_project_duration_estimator_user_prompt(self) -> str:
-        return """Estimate the development time required for different skill levels to implement this solution:
+        return """Estimate the development time required based on problem complexity and scope:
 
 Problem Title: {title}
 Problem Description: {description}
 Functional Requirements: {functional_requirements}
 Primary Field: {primary_field}
-Technology Stack: {technology_stack}
-Primary Solution Type: {primary_solution_type}
-Technical Requirements: {technical_requirements}
-Estimated Complexity: {estimated_complexity}
+Target Users: {target_users}
 
-Provide estimates for:
-1. Amateur developer hours (0-2 years experience)
-2. Novice developer hours (2-5 years experience)
-3. Advanced developer hours (5+ years experience)
-4. Complexity factors affecting development time (up to 10 factors)
-5. Risk factors that could extend timeline (up to 8 risks)
-6. Confidence score (0.0-1.0) for your estimates
+Provide:
+1. Complexity score (0-10) for the problem space itself
+2. Estimated hours for amateur developer (0-2 years experience)
+3. Estimated hours for novice developer (2-5 years experience) 
+4. Estimated hours for advanced developer (5+ years experience)
+5. Complexity factors affecting any implementation (up to 10 factors)
+6. Risk factors that could extend timeline regardless of approach (up to 8 risks)
+7. Confidence score (0.0-1.0) for your estimates
 
-Consider:
-- Learning curve for unfamiliar technologies
-- Integration complexity with existing systems
-- Testing and quality assurance requirements
-- Documentation and deployment needs
-- Security and compliance requirements
-- Performance optimization requirements
-- Third-party API integration complexity
-- Team coordination and communication overhead
-- Iteration and refinement cycles
-- Domain-specific knowledge requirements
+Base estimates on:
+- Number and scope of functional requirements
+- Problem domain complexity and learning curve
+- Integration complexity (without specifying technologies)
+- Regulatory/compliance needs
+- User experience requirements
+- Data handling needs
 
-Be realistic and conservative in your estimates. Account for common development challenges and unexpected issues.
+DO NOT mention specific technologies in complexity/risk factors. Focus on inherent characteristics of the problem space that would affect development time regardless of technical approach chosen.
+
+These estimates are for internal matching with developers based on their available time commitment.
 
 Respond in valid JSON format matching the ProjectDurationEstimatorResult schema. Your response should be less than 3000 characters in length."""
 

@@ -33,5 +33,27 @@ class ProblemIdentificationAgent(BaseAgent, ProblemIdentificationAgentRepository
             content=agent_input.article.body,
             url=agent_input.article.url
         )
+    
+    def _create_result_object(self, result_data: Dict[str, Any]):
+        """Create the ProblemIdentificationResult with source article information."""
+        from app.domain.entities.news import SourceArticle
+        
+        # Create source article object from the input article
+        source_article = SourceArticle(
+            article_id=self.current_agent_input.article.article_id,
+            batch_id=self.current_agent_input.batch_id,
+            title=self.current_agent_input.article.title,
+            url=self.current_agent_input.article.url,
+            source=self.current_agent_input.article.source.get('title', 'Unknown') if self.current_agent_input.article.source else 'Unknown',
+            pulled_at=self.current_agent_input.article.pulled_at.isoformat(),
+        )
+        
+        # Create the result object
+        return ProblemIdentificationResult(
+            description=result_data.get('description', ''),
+            pain_points=result_data.get('pain_points', []),
+            functional_requirements=result_data.get('functional_requirements', []),
+            source_article=source_article,
+        )
               
   

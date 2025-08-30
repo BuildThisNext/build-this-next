@@ -12,7 +12,6 @@ from app.domain.entities.agents import (
     AgentType,
     ProblemFieldResult,
     ProblemIdentificationResult,
-    SolutionTypeResult,
     ProjectDurationEstimatorResult
 )
 from app.domain.repositories.llm_repository import LLMRepository, LLMProviderFactory
@@ -40,6 +39,9 @@ class BaseAgent:
         start_time = time.time()
         
         try:
+            # Store current agent input for subclasses to access
+            self.current_agent_input = agent_input
+            
             # Create parser and get format instructions
             if not self.config.pydantic_model:
                 raise ValueError("Agent config must have a pydantic_model defined.")
@@ -66,9 +68,15 @@ class BaseAgent:
             llm_repository = self._get_llm_repository()
             
             # Call LLM with parser
-            result_object = await llm_repository.chat_with_parser(
+            raw_result = await llm_repository.chat_with_parser(
                 messages, gen_config, parser
             )
+            
+            # Use the _create_result_object method if it's implemented, otherwise use the raw result
+            if hasattr(self, '_create_result_object'):
+                result_object = self._create_result_object(raw_result.dict())
+            else:
+                result_object = raw_result
             
             processing_time = (time.time() - start_time) * 1000
             
@@ -143,17 +151,12 @@ class BaseAgent:
             'description': '',
             'functional_requirements': [],
             'target_users': [],
-            'primary_field': '',
-            'technology_stack': [],
-            'primary_solution_type': '',
-            'technical_requirements': [],
-            'estimated_complexity': ''
+            'primary_field': ''
         })
         
         # Add data from previous results
         self._add_problem_identification_data(format_data, previous_results)
         self._add_problem_field_data(format_data, previous_results)
-        self._add_solution_type_data(format_data, previous_results)
 
     def _add_problem_identification_data(
         self,
@@ -172,10 +175,9 @@ class BaseAgent:
             return
         
         format_data.update({
-            'title': prob_result.result.title,
+            'title': prob_result.result.source_article.title,
             'description': prob_result.result.description,
-            'functional_requirements': prob_result.result.functional_requirements,
-            'target_users': prob_result.result.target_users
+            'functional_requirements': prob_result.result.functional_requirements
         })
 
     def _add_problem_field_data(
@@ -196,30 +198,10 @@ class BaseAgent:
         
         format_data.update({
             'primary_field': field_result.result.primary_field,
-            'technology_stack': field_result.result.technology_stack
+            'target_users': field_result.result.target_users
         })
 
-    def _add_solution_type_data(
-        self,
-        format_data: Dict[str, Any], 
-        previous_results: Dict[AgentType, AgentResult]
-    ) -> None:
-        """Add solution type data to format data."""
-        if AgentType.SOLUTION_TYPE not in previous_results:
-            return
-        
-        solution_result = previous_results[AgentType.SOLUTION_TYPE]
-        if not solution_result.result:
-            return
-            
-        if not isinstance(solution_result.result, SolutionTypeResult):
-            return
-        
-        format_data.update({
-            'primary_solution_type': solution_result.result.primary_solution_type.value,
-            'technical_requirements': solution_result.result.technical_requirements,
-            'estimated_complexity': solution_result.result.estimated_complexity
-        })
+
     
     def _create_result_object(self, result_data: Dict[str, Any]):
         """Create the specific result object for this agent type."""

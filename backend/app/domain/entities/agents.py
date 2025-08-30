@@ -3,7 +3,7 @@
 from typing import List, Optional, Dict, Type, Union
 from enum import Enum
 from pydantic import BaseModel, Field
-from .news import NewsArticle, SolutionType
+from .news import NewsArticle, SolutionType, SourceArticle
 from .llm import ModelProvider
 
 
@@ -44,15 +44,16 @@ class AgentConfig(BaseModel):
     llm_model: Optional[str] = None
 
 
+
+
+
 class ProblemIdentificationResult(BaseModel):
     """Result from problem identification agent."""
 
-    title: str = Field(..., min_length=10, max_length=3000)
     description: str = Field(..., min_length=50, max_length=3000)
-    functional_requirements: List[str] = Field(..., min_length=1, max_length=3000)
-    target_users: List[str] = Field(default_factory=list, max_length=3000)
     pain_points: List[str] = Field(default_factory=list, max_length=3000)
-    confidence_score: float = Field(..., ge=0.0, le=1.0)
+    functional_requirements: List[str] = Field(..., min_length=1, max_length=3000)
+    source_article: SourceArticle
 
 
 class ProblemFieldResult(BaseModel):
@@ -61,52 +62,42 @@ class ProblemFieldResult(BaseModel):
     primary_field: str = Field(..., min_length=3, max_length=3000)
     secondary_fields: List[str] = Field(default_factory=list, max_length=3000)
     industry_tags: List[str] = Field(default_factory=list, max_length=3000)
-    technology_stack: List[str] = Field(default_factory=list, max_length=3000)
-    confidence_score: float = Field(..., ge=0.0, le=1.0)
+    target_users: List[str] = Field(default_factory=list, max_length=3000)
 
 
 class ContentSafetyResult(BaseModel):
     """Result from content safety evaluation agent."""
 
-    is_safe: bool
+    safety_approved: bool
     safety_score: float = Field(..., ge=0.0, le=1.0)
-    safety_concerns: List[str] = Field(default_factory=list)
-    content_flags: List[str] = Field(default_factory=list)
-    recommendation: str = Field(..., min_length=10, max_length=3000)
 
 
 class ValueIdentificationResult(BaseModel):
     """Result from value identification agent."""
 
     value_score: int = Field(..., ge=1, le=10)
-    market_potential: str = Field(..., min_length=10, max_length=3000)
-    implementation_complexity: str = Field(..., min_length=10, max_length=3000)
-    social_impact: str = Field(..., min_length=10, max_length=3000)
-    business_viability: str = Field(..., min_length=10, max_length=3000)
-    reasoning: str = Field(..., min_length=10, max_length=3000)
+    originality_score: int = Field(..., ge=1, le=10)
+    social_impact_score: int = Field(..., ge=1, le=10)
+    market_potential_score: int = Field(..., ge=1, le=10)
+    business_viability_score: int = Field(..., ge=1, le=10)
+    social_impact_reasoning: str = Field(..., min_length=10, max_length=3000)
+    market_potential_reasoning: str = Field(..., min_length=10, max_length=3000)
+    value_reasoning: str = Field(..., min_length=10, max_length=3000)
 
 
 class SolutionTypeResult(BaseModel):
     """Result from solution type identification agent."""
 
-    primary_solution_type: SolutionType
-    alternative_solutions: List[SolutionType] = Field(
-        default_factory=list, max_length=3000
-    )
-    technical_requirements: List[str] = Field(default_factory=list, max_length=3000)
-    estimated_complexity: str = Field(..., min_length=10, max_length=3000)
-    confidence_score: float = Field(..., ge=0.0, le=1.0)
+    potential_solution_types: List[str] = Field(default_factory=list, max_length=3000)
 
 
 class ProjectDurationEstimatorResult(BaseModel):
     """Result from project duration estimator agent."""
 
-    amateur_developer_hours: int = Field(..., ge=1, description="Estimated work hours for amateur developer")
-    novice_developer_hours: int = Field(..., ge=1, description="Estimated work hours for novice developer")
-    advanced_developer_hours: int = Field(..., ge=1, description="Estimated work hours for advanced developer")
+    complexity_score: int = Field(..., ge=0, le=10, description="Complexity score for the problem space")
+    developer_hours: Dict[str, int] = Field(..., description="Estimated work hours by developer skill level")
     complexity_factors: List[str] = Field(default_factory=list, max_length=3000, description="Factors affecting development time")
     risk_factors: List[str] = Field(default_factory=list, max_length=3000, description="Risk factors that could extend timeline")
-    confidence_score: float = Field(..., ge=0.0, le=1.0, description="Confidence in the duration estimates")
 
 
 class AgentResult(BaseModel):
@@ -165,7 +156,7 @@ class PipelineResult(BaseModel):
         if not safety_result or not safety_result.result:
             return False
         if isinstance(safety_result.result, ContentSafetyResult):
-            return safety_result.result.is_safe
+            return safety_result.result.safety_approved
         return False
 
     def get_value_score(self) -> Optional[int]:

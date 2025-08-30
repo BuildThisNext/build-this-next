@@ -4,7 +4,11 @@ from app.api.dependencies import (
     get_process_news_into_problems_use_case,
     get_articles_use_case,
 )
-from app.api.v1.schemas.news import NewsPullResponseSchema, PaginatedArticlesResponse
+from app.api.v1.schemas.news import (
+    NewsPullResponseSchema,
+    PaginatedArticlesResponse,
+    ProblemSpaceGenerationResponse,
+)
 from app.application.use_cases.news.pull_news_articles_use_case import (
     PullNewsArticlesUseCase,
 )
@@ -51,7 +55,7 @@ async def pull_news_articles(
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
-@router.post("/process", response_model=NewsPullResponseSchema)
+@router.post("/process", response_model=ProblemSpaceGenerationResponse)
 async def process_news_articles(
     process_use_case: ProcessNewsIntoProblemsUseCase = Depends(
         get_process_news_into_problems_use_case
@@ -64,9 +68,8 @@ async def process_news_articles(
     try:
         problem_space = await process_use_case.execute()
         if problem_space:
-            message = f"News processing completed successfully. Problem space {problem_space.id} extracted."
+            return {"success": True, "problem_space_id": problem_space.problem_space_id}
         else:
-            message = "No unprocessed articles found to process."
-        return {"success": True, "message": message}
+            raise HTTPException(status_code=500, detail="Failed to process article.")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e

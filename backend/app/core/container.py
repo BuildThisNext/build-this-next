@@ -1,9 +1,15 @@
 from app.application.services.news_service import NewsService
 from app.application.services.project_service import ProjectService
-from app.application.use_cases.news.pull_news_articles_use_case import PullNewsArticlesUseCase
-from app.application.use_cases.news.process_news_into_problems_use_case import ProcessNewsIntoProblemsUseCase
+from app.application.use_cases.news.pull_news_articles_use_case import (
+    PullNewsArticlesUseCase,
+)
+from app.application.use_cases.news.process_news_into_problems_use_case import (
+    ProcessNewsIntoProblemsUseCase,
+)
 from app.application.use_cases.news.get_articles_use_case import GetArticlesUseCase
-from app.application.use_cases.firestore.fetch_firestore_data_use_case import FetchFirestoreDataUseCase
+from app.application.use_cases.firestore.fetch_firestore_data_use_case import (
+    FetchFirestoreDataUseCase,
+)
 from app.infrastructure.database.repositories.firestore_news_repository import (
     FirestoreNewsRepository,
 )
@@ -35,8 +41,6 @@ class Container:
             self._db = get_firestore_client()
         return self._db
 
-
-
     @property
     def event_registry_gateway(self):
         if self._event_registry_gateway is None:
@@ -65,7 +69,7 @@ class Container:
             self._agent_pipeline = AgentPipeline(
                 llm_factory=self.llm_factory,
                 config_manager=self.agent_config_manager,
-                news_repository=FirestoreNewsRepository(self.db)
+                news_repository=FirestoreNewsRepository(self.db),
             )
         return self._agent_pipeline
 
@@ -93,8 +97,7 @@ class Container:
     def get_process_news_into_problems_use_case(self) -> ProcessNewsIntoProblemsUseCase:
         news_repository = FirestoreNewsRepository(self.db)
         return ProcessNewsIntoProblemsUseCase(
-            news_repository=news_repository,
-            agent_pipeline=self.agent_pipeline
+            news_repository=news_repository, agent_pipeline=self.agent_pipeline
         )
 
     def get_fetch_firestore_data_use_case(self) -> FetchFirestoreDataUseCase:
@@ -106,8 +109,6 @@ class Container:
     def get_articles_use_case(self) -> GetArticlesUseCase:
         news_repository = FirestoreNewsRepository(self.db)
         return GetArticlesUseCase(news_repository=news_repository)
-
-
 
 
 container = Container()

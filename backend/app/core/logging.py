@@ -1,6 +1,7 @@
 from logging.config import dictConfig
 import sys
 
+
 def configure_logging():
     """Configure logging for the application."""
     log_level = "INFO"
@@ -25,16 +26,44 @@ def configure_logging():
                 "filename": "app.log",
                 "formatter": "default",
                 "level": log_level,
-            }
+            },
         },
         "loggers": {
-            "app": {"handlers": ["console", "logfile"], "level": log_level, "propagate": False},
-            "app.infrastructure": {"handlers": ["console", "logfile"], "level": log_level, "propagate": True},
-            "app.application": {"handlers": ["console", "logfile"], "level": log_level, "propagate": True},
-            "app.domain": {"handlers": ["console", "logfile"], "level": log_level, "propagate": True},
-            "app.api": {"handlers": ["console", "logfile"], "level": log_level, "propagate": True},
-            "uvicorn": {"handlers": ["console", "logfile"], "level": log_level, "propagate": False},
-            "uvicorn.access": {"handlers": ["console", "logfile"], "level": log_level, "propagate": False},
+            "app": {
+                "handlers": ["console", "logfile"],
+                "level": log_level,
+                "propagate": False,
+            },
+            "app.infrastructure": {
+                "handlers": ["console", "logfile"],
+                "level": log_level,
+                "propagate": False,
+            },
+            "app.application": {
+                "handlers": ["console", "logfile"],
+                "level": log_level,
+                "propagate": False,
+            },
+            "app.domain": {
+                "handlers": ["console", "logfile"],
+                "level": log_level,
+                "propagate": False,
+            },
+            "app.api": {
+                "handlers": ["console", "logfile"],
+                "level": log_level,
+                "propagate": False,
+            },
+            "uvicorn": {
+                "handlers": ["console", "logfile"],
+                "level": log_level,
+                "propagate": False,
+            },
+            "uvicorn.access": {
+                "handlers": ["console", "logfile"],
+                "level": log_level,
+                "propagate": False,
+            },
         },
         "root": {"handlers": ["console", "logfile"], "level": log_level},
     }

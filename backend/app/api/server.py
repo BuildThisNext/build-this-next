@@ -1,3 +1,4 @@
+import datetime
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
 import logging
@@ -30,6 +31,11 @@ app = FastAPI(
 app.include_router(api_router, prefix="/api")
 
 
-@app.get("/")
-async def read_root():
-    return {"status": "ok"}
+@app.get("/", name="Health Check")
+async def health_check():
+    scheduler_ready = getattr(app.state, "scheduler_ready", False)
+
+    return {
+        "status": "ok" if scheduler_ready else "starting",
+        "components": {"scheduler": "ready" if scheduler_ready else "not ready"},
+    }

@@ -22,7 +22,6 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit }) => {
     mobile: true,
     iotRobotics: true,
   });
-  const [notes, setNotes] = useState<string>("");
 
   const handleCheckboxChange = (type: keyof typeof projectTypes) => {
     setProjectTypes({
@@ -35,7 +34,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit }) => {
     e.preventDefault();
 
     try {
-      const response = await fetch("http://localhost:3000/api/projects/ideas", {
+      const response = await fetch("http://localhost:8000/api/projects/ideas", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -45,7 +44,6 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit }) => {
           projectDuration,
           hoursPerWeek,
           projectTypes,
-          notes,
         }),
       });
 
@@ -116,7 +114,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit }) => {
 
         <div className="form-group">
           <label htmlFor="hours-per-week">
-            How many hours per week can you set aside?
+            How many hours can you set aside per week?
           </label>
           <input
             type="text"
@@ -175,17 +173,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit }) => {
           </div>
         </div>
 
-        <div className="form-group">
-          <label htmlFor="notes">Mention any other notes or preferences</label>
-          <textarea
-            id="notes"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Value"
-            className="textarea"
-          />
-        </div>
-
+       
         <div className="form-actions">
           <button type="submit" className="primary-button generate-button">
             Generate Ideas

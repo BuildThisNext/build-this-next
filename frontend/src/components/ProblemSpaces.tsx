@@ -35,6 +35,7 @@ const ProblemSpaces: React.FC = () => {
 
   return (
     <div className="problem-spaces-container">
+      <h2 className="problem-spaces-title">Recommended Problem Spaces</h2>
       {problemSpaces.map((space) => (
         <ProblemSpaceCard key={space.id} problemSpace={space} />
       ))}

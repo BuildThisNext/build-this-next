@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import "../styles/Header.css";
 
 interface HeaderProps {
@@ -6,29 +6,58 @@ interface HeaderProps {
 }
 
 const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
+  const [activeLink, setActiveLink] = useState("home");
+
+  const handleNavigation = (page: string) => {
+    setActiveLink(page);
+    onNavigate(page);
+  };
+
   return (
     <header className="header">
+      <button 
+        className="logo" 
+        onClick={() => handleNavigation("home")}
+        aria-label="Navigate to home"
+      >
+        Build<span>This</span>Next
+      </button>
       <nav className="nav">
         <ul className="nav-links">
           <li>
-            <a href="#" onClick={() => onNavigate("home")}>
+            <button
+              onClick={() => handleNavigation("home")}
+              className={`nav-button ${activeLink === "home" ? "active" : ""}`}
+              aria-label="Navigate to home"
+            >
               Home
-            </a>
+            </button>
           </li>
           <li>
-            <a href="#" onClick={() => onNavigate("about")}>
+            <button
+              onClick={() => handleNavigation("about")}
+              className={`nav-button ${activeLink === "about" ? "active" : ""}`}
+              aria-label="Navigate to about"
+            >
               About
-            </a>
+            </button>
           </li>
           <li>
-            <a href="#" onClick={() => onNavigate("feedback")}>
+            <button
+              onClick={() => handleNavigation("feedback")}
+              className={`nav-button ${activeLink === "feedback" ? "active" : ""}`}
+              aria-label="Navigate to feedback"
+            >
               Feedback
-            </a>
+            </button>
           </li>
         </ul>
       </nav>
       <div className="contribute-button-container">
-        <button className="contribute-button">Contribute your idea</button>
+        <button className="contribute-button">
+          <span className="contribute-text">Contribute your idea</span>
+          <span className="contribute-icon">+</span>
+        </button>
       </div>
     </header>
   );

@@ -4,6 +4,7 @@ import { useProjectForm } from "../hooks/useProjectForm";
 import ErrorDisplay from "./ErrorDisplay";
 import LoadingSpinner from "./LoadingSpinner";
 import { ProblemSpacesResponse, SkillLevel } from "../types/api";
+import { EXPERIENCE_LEVEL_OPTIONS, PROJECT_GOAL_OPTIONS, PROJECT_TYPE_OPTIONS, FORM_VALIDATION_RULES } from "../types/constants";
 
 interface ProjectFormProps {
   onSubmit: (result: ProblemSpacesResponse) => void;
@@ -14,8 +15,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
   const {
     formData,
     updateFormData,
-    isLoading,
-    error,
+    submissionState,
     result,
     submitForm,
     clearError,
@@ -33,14 +33,12 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Notify parent that submission is starting
     if (onStartSubmit) {
       onStartSubmit();
     }
     
     await submitForm();
     
-    // If successful, call the onSubmit callback with the result
     if (result) {
       onSubmit(result);
     }
@@ -52,8 +50,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
     return `${weeks} weeks`;
   };
 
-  // Show loading spinner if form is submitting
-  if (isLoading) {
+  if (submissionState.isLoading) {
     return (
       <div className="form-container">
         <LoadingSpinner 
@@ -69,33 +66,26 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
       <form onSubmit={handleSubmit}>
         {/* Error Display */}
         <ErrorDisplay 
-          error={error} 
+          error={submissionState.error} 
           onDismiss={clearError}
           className="form-error"
         />
 
         <div className="form-group">
-          <label htmlFor="project-purpose">
+          <label htmlFor="project-goal">
             Why are you starting a project?
           </label>
           <div className="select-wrapper">
             <select
-              id="project-purpose"
-              value={formData.projectPurpose}
-              onChange={(e) => updateFormData({ projectPurpose: e.target.value })}
+              id="project-goal"
+              value={formData.projectGoal}
+              onChange={(e) => updateFormData({ projectGoal: e.target.value })}
             >
-              <option value="I want to take part in a competition.">
-                I want to take part in a competition.
-              </option>
-              <option value="I want to learn new skills.">
-                I want to learn new skills.
-              </option>
-              <option value="I want to build a portfolio project.">
-                I want to build a portfolio project.
-              </option>
-              <option value="I want to solve a problem.">
-                I want to solve a problem.
-              </option>
+              {PROJECT_GOAL_OPTIONS.map(option => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -123,20 +113,20 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
           <label htmlFor="hours-per-week">
             How many hours can you set aside per week?
           </label>
-          <input
-            type="number"
-            id="hours-per-week"
-            value={formData.hoursPerWeek}
-            onChange={(e) => updateFormData({ hoursPerWeek: Number(e.target.value) })}
-            className="text-input"
-            max={168}
-            min={1}
-          />
+                      <input
+              type="number"
+              id="hours-per-week"
+              value={formData.hoursPerWeek}
+              onChange={(e) => updateFormData({ hoursPerWeek: Number(e.target.value) })}
+              className="text-input"
+              max={FORM_VALIDATION_RULES.HOURS_PER_WEEK.max}
+              min={FORM_VALIDATION_RULES.HOURS_PER_WEEK.min}
+            />
         </div>
 
         <div className="form-group">
           <label htmlFor="experience-level">
-            What's your development experience level?
+            What is your experience level?
           </label>
           <div className="select-wrapper">
             <select
@@ -144,14 +134,13 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
               value={formData.experienceLevel}
               onChange={(e) => updateFormData({ experienceLevel: e.target.value as SkillLevel })}
             >
-              <option value="amateur">Amateur (0-2 years experience)</option>
-              <option value="novice">Novice (2-5 years experience)</option>
-              <option value="advanced">Advanced (5+ years experience)</option>
+              {EXPERIENCE_LEVEL_OPTIONS.map(option => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
           </div>
-          <small className="form-help">
-            This helps match you with projects appropriate for your skill level.
-          </small>
         </div>
 
         <div className="form-group">
@@ -160,65 +149,17 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
             apply)
           </label>
           <div className="checkbox-group" id="project-types">
-            <div className="checkbox-item">
-              <input
-                type="checkbox"
-                id="web"
-                checked={formData.projectTypes.web}
-                onChange={() => handleCheckboxChange("web")}
-              />
-              <label htmlFor="web">Web</label>
-            </div>
-
-            <div className="checkbox-item">
-              <input
-                type="checkbox"
-                id="desktop"
-                checked={formData.projectTypes.desktop}
-                onChange={() => handleCheckboxChange("desktop")}
-              />
-              <label htmlFor="desktop">Desktop</label>
-            </div>
-
-            <div className="checkbox-item">
-              <input
-                type="checkbox"
-                id="mobile"
-                checked={formData.projectTypes.mobile}
-                onChange={() => handleCheckboxChange("mobile")}
-              />
-              <label htmlFor="mobile">Mobile</label>
-            </div>
-
-            <div className="checkbox-item">
-              <input
-                type="checkbox"
-                id="iot-robotics"
-                checked={formData.projectTypes.iotRobotics}
-                onChange={() => handleCheckboxChange("iotRobotics")}
-              />
-              <label htmlFor="iot-robotics">IoT/Robotics</label>
-            </div> 
-            
-            <div className="checkbox-item">
-              <input
-                type="checkbox"
-                id="ai-ml"
-                checked={formData.projectTypes.aiMl}
-                onChange={() => handleCheckboxChange("aiMl")}
-              />
-              <label htmlFor="ai-ml">AI/ML</label>
-            </div>
-
-            <div className="checkbox-item">
-              <input
-                type="checkbox"
-                id="other"
-                checked={formData.projectTypes.other}
-                onChange={() => handleCheckboxChange("other")}
-              />
-              <label htmlFor="other">Other</label>
-            </div>
+            {PROJECT_TYPE_OPTIONS.map(option => (
+              <div key={option.key} className="checkbox-item">
+                <input
+                  type="checkbox"
+                  id={option.key}
+                  checked={formData.projectTypes[option.key as keyof typeof formData.projectTypes]}
+                  onChange={() => handleCheckboxChange(option.key as keyof typeof formData.projectTypes)}
+                />
+                <label htmlFor={option.key}>{option.label}</label>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -264,9 +205,9 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
           <button 
             type="submit" 
             className="primary-button generate-button"
-            disabled={isLoading}
+            disabled={submissionState.isLoading}
           >
-            {isLoading ? "Generating..." : "Generate Ideas"}
+            {submissionState.isLoading ? "Generating..." : "Generate Ideas"}
           </button>
         </div>
       </form>

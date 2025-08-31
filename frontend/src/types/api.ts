@@ -1,5 +1,3 @@
-// API Types matching backend schemas
-
 export enum SkillLevel {
   AMATEUR = "amateur",
   NOVICE = "novice",
@@ -26,7 +24,6 @@ export enum ProjectType {
   OTHER = "other",
 }
 
-// Agent result interfaces matching backend entities
 export interface SourceArticle {
   title: string;
   url: string;
@@ -74,13 +71,15 @@ export interface SolutionType {
   confidence_score: number;
 }
 
+export interface DeveloperHours {
+  amateur_developer_0_2yrs?: number;
+  novice_developer_2_5yrs?: number;
+  'advanced_developer_5+yrs'?: number;
+}
+
 export interface ProjectDurationEstimator {
   complexity_score: number;
-  developer_hours: {
-    amateur_developer_0_2yrs?: number;
-    novice_developer_2_5yrs?: number;
-    'advanced_developer_5+yrs'?: number; // '' needed as the + character is used in the key
-  };
+  developer_hours: DeveloperHours;
   complexity_factors: string[];
   risk_factors: string[];
   confidence_score: number;
@@ -103,12 +102,6 @@ export interface Pagination {
   limit: number;
 }
 
-export interface ProblemSpacesRequest {
-  developer_profile: DeveloperProfile;
-  search_filters?: SearchFilters;
-  pagination: Pagination;
-}
-
 export interface ProblemSpace {
   problem_space_id: string;
   title: string;
@@ -123,28 +116,15 @@ export interface ProblemSpace {
   reasoning: string;
 }
 
+export interface ProblemSpacesRequest {
+  developer_profile: DeveloperProfile;
+  search_filters?: SearchFilters;
+  pagination: Pagination;
+}
+
 export interface ProblemSpacesResponse {
   problem_spaces: ProblemSpace[];
   total_count: number;
   page: number;
   limit: number;
-}
-
-// Frontend form types
-export interface ProjectFormData {
-  projectPurpose: string;
-  projectDuration: number;
-  hoursPerWeek: number;
-  experienceLevel: SkillLevel;
-  projectTypes: {
-    web: boolean;
-    desktop: boolean;
-    mobile: boolean;
-    iotRobotics: boolean;
-    aiMl: boolean;
-    other: boolean;
-  };
-  interests: string[];
-  industryTags: string[];
-  goals: Goal[];
 }

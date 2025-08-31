@@ -1,29 +1,25 @@
 import { useState, useCallback } from 'react';
-import { ProjectFormData, ProblemSpacesResponse, SkillLevel } from '../types/api';
+import { ProblemSpacesResponse } from '../types/api';
+import { ProjectFormData, FormSubmissionState } from '../types/forms';
+import { DEFAULT_FORM_VALUES } from '../types/constants';
 import { apiService, ApiError } from '../services/api';
 import { transformFormDataToDeveloperProfile, transformFormDataToSearchFilters, validateFormData } from '../utils/formTransformers';
 
 interface UseProjectFormReturn {
-  // Form state
   formData: ProjectFormData;
   updateFormData: (updates: Partial<ProjectFormData>) => void;
-  
-  // API state
-  isLoading: boolean;
-  error: string | null;
+  submissionState: FormSubmissionState;
   result: ProblemSpacesResponse | null;
-  
-  // Actions
   submitForm: () => Promise<void>;
   resetForm: () => void;
   clearError: () => void;
 }
 
 const initialFormData: ProjectFormData = {
-  projectPurpose: "I want to take part in a competition.",
-  projectDuration: 4,
-  hoursPerWeek: 10,
-  experienceLevel: SkillLevel.NOVICE,
+  projectGoal: DEFAULT_FORM_VALUES.PROJECT_GOAL,
+  projectDuration: DEFAULT_FORM_VALUES.PROJECT_DURATION,
+  hoursPerWeek: DEFAULT_FORM_VALUES.HOURS_PER_WEEK,
+  experienceLevel: DEFAULT_FORM_VALUES.EXPERIENCE_LEVEL,
   projectTypes: {
     web: true,
     desktop: false,
@@ -96,8 +92,11 @@ export function useProjectForm(): UseProjectFormReturn {
   return {
     formData,
     updateFormData,
-    isLoading,
-    error,
+    submissionState: {
+      isLoading,
+      error,
+      success: result !== null,
+    },
     result,
     submitForm,
     resetForm,

@@ -97,8 +97,10 @@ class Container:
 
     def get_project_service(self) -> ProjectService:
         project_repository = FirestoreProjectRepository(self.db)
+        news_repository = FirestoreNewsRepository(self.db)
         return ProjectService(
             project_repository=project_repository,
+            news_repository=news_repository,
         )
 
     # Use Cases

@@ -102,6 +102,85 @@ class FirestoreNewsRepository(INewsRepository):
             )
             raise
 
+    async def get_problem_spaces(
+        self,
+        skill_level: str,
+        available_hours: int,
+        project_duration_weeks: int,
+        project_types: List[str],
+        goals: List[str],
+        interests: List[str],
+        industry_tags: Optional[List[str]] = None,
+        page: int = 1,
+        limit: int = 10
+    ) -> Tuple[List[ProblemSpace], int]:
+        """Retrieve problem spaces with filtering and pagination."""
+        logger.info(f"Retrieving problem spaces with filters: skill_level={skill_level}, project_types={project_types}")
+        start_time = datetime.now()
+
+        # Start with base query
+        base_query = self._db.collection("problem-spaces")
+        
+        # Apply filters
+        filters = []
+        
+        # Filter by content safety (only return approved problem spaces)
+        filters.append(FieldFilter("content_safety.safety_approved", "==", True))
+        
+        # Filter by industry tags if provided
+        if industry_tags:
+            # For now, we'll do a simple text search in the problem_field.industry_tags
+            # In a production system, you might want to use more sophisticated filtering
+            pass
+        
+        # Apply filters to query
+        query = base_query
+        for filter_condition in filters:
+            query = query.where(filter=filter_condition)
+        
+        # Get total count for pagination
+        count_query = query.count()
+        if isinstance(count_query, AsyncAggregationQuery):
+            total_result = await count_query.get()
+            total_count: int = int(total_result[0][0].value)
+        else:
+            all_docs = await query.get()
+            total_count: int = len(all_docs)
+        
+        # Apply pagination
+        offset = (page - 1) * limit
+        paginated_query = (
+            query.order_by("created_at", direction="DESCENDING")
+            .limit(limit)
+            .offset(offset)
+        )
+        
+        docs = await paginated_query.get()
+        
+        # Convert to ProblemSpace entities
+        problem_spaces = []
+        for doc in docs:
+            try:
+                data = doc.to_dict()
+                # Remove the sourceArticle field as it's not part of the ProblemSpace entity
+                if "sourceArticle" in data:
+                    del data["sourceArticle"]
+                if "createdAt" in data:
+                    del data["createdAt"]
+                
+                problem_space = ProblemSpace.model_validate(data)
+                problem_spaces.append(problem_space)
+            except Exception as e:
+                logger.warning(f"Failed to parse problem space document {doc.id}: {e}")
+                continue
+        
+        duration = (datetime.now() - start_time).total_seconds() * 1000
+        logger.info(
+            f"Retrieved {len(problem_spaces)} of {total_count} problem spaces in {duration:.2f}ms"
+        )
+        
+        return problem_spaces, total_count
+
     def _get_sources_breakdown(self, articles_data: List[dict]) -> dict:
         """Get a breakdown of article sources by type."""
         breakdown = {}

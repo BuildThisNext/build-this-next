@@ -38,3 +38,19 @@ class INewsRepository(ABC):
     async def get_next_unprocessed_article(self) -> Optional[NewsArticle]:
         """Retrieve the next unprocessed article in LIFO order."""
         pass
+
+    @abstractmethod
+    async def get_problem_spaces(
+        self,
+        skill_level: str,
+        available_hours: int,
+        project_duration_weeks: int,
+        project_types: List[str],
+        goals: List[str],
+        interests: List[str],
+        industry_tags: Optional[List[str]] = None,
+        page: int = 1,
+        limit: int = 10
+    ) -> Tuple[List[ProblemSpace], int]:
+        """Retrieve problem spaces with filtering and pagination."""
+        pass

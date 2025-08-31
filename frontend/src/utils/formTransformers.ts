@@ -61,6 +61,7 @@ function mapProjectTypesToBackend(projectTypes: ProjectFormData['projectTypes'])
 
 /**
  * Determines skill level based on hours per week and project duration
+ * @deprecated Use explicit experience level from form data instead
  */
 function determineSkillLevel(hoursPerWeek: number, projectDuration: number): SkillLevel {
   const totalHours = hoursPerWeek * projectDuration;
@@ -79,7 +80,7 @@ function determineSkillLevel(hoursPerWeek: number, projectDuration: number): Ski
  */
 export function transformFormDataToDeveloperProfile(formData: ProjectFormData): DeveloperProfile {
   return {
-    skill_level: determineSkillLevel(formData.hoursPerWeek, formData.projectDuration),
+    skill_level: formData.experienceLevel,
     available_hours_per_week: formData.hoursPerWeek,
     project_duration_weeks: formData.projectDuration,
     project_types: mapProjectTypesToBackend(formData.projectTypes),
@@ -117,6 +118,11 @@ export function validateFormData(formData: ProjectFormData): { isValid: boolean;
   
   if (formData.projectPurpose.trim() === '') {
     errors.push('Project purpose is required');
+  }
+  
+  // Validate experience level
+  if (!formData.experienceLevel || !Object.values(SkillLevel).includes(formData.experienceLevel)) {
+    errors.push('Please select a valid experience level');
   }
   
   // Check if at least one project type is selected

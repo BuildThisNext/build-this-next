@@ -46,13 +46,21 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
   const getEstimatedWeeks = () => {
     if (!projectDuration?.developer_hours) return null;
     const hours = projectDuration.developer_hours;
-    if ('advanced_developer_5+yrs' in hours) {
+    if ('advanced_developer_5+yrs' in hours && hours['advanced_developer_5+yrs'] !== undefined) {
       return Math.ceil(hours['advanced_developer_5+yrs'] / 40);
     }
-    if ('novice_developer_2-5yrs' in hours) {
+    if (
+      'novice_developer_2-5yrs' in hours &&
+      typeof hours['novice_developer_2-5yrs'] === 'number' &&
+      hours['novice_developer_2-5yrs'] !== null
+    ) {
       return Math.ceil(hours['novice_developer_2-5yrs'] / 40);
     }
-    if ('amateur_developer_0-2yrs' in hours) {
+    if (
+      'amateur_developer_0-2yrs' in hours &&
+      typeof hours['amateur_developer_0-2yrs'] === 'number' &&
+      hours['amateur_developer_0-2yrs'] !== null
+    ) {
       return Math.ceil(hours['amateur_developer_0-2yrs'] / 40);
     }
     return null;
@@ -80,7 +88,7 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
           <div className="quick-stats">
             <span className="field-tag">{problemField?.primary_field || 'Unknown Field'}</span>
             {weeks && <span className="duration-tag">{weeks}w</span>}
-            {projectDuration?.complexity_score && (
+            {!!projectDuration?.complexity_score && (
               <span className="complexity-tag">
                 Complexity {projectDuration.complexity_score}/10
               </span>
@@ -138,21 +146,21 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
             </div>
 
             {/* Value metrics */}
-            {(valueIdentification?.value_score || valueIdentification?.originality_score || valueIdentification?.social_impact_score) && (
+            {(!!valueIdentification?.value_score || !!valueIdentification?.originality_score || !!valueIdentification?.social_impact_score) && (
               <div className="value-metrics">
-                {valueIdentification.value_score && (
+                {!!valueIdentification?.value_score && (
                   <div className="metric">
                     <span className="metric-label">Value</span>
                     <span className="metric-value">{valueIdentification.value_score}/10</span>
                   </div>
                 )}
-                {valueIdentification.originality_score && (
+                {valueIdentification?.originality_score != null && (
                   <div className="metric">
                     <span className="metric-label">Originality</span>
                     <span className="metric-value">{valueIdentification.originality_score}/10</span>
                   </div>
                 )}
-                {valueIdentification.social_impact_score && (
+                {!!valueIdentification?.social_impact_score && (
                   <div className="metric">
                     <span className="metric-label">Impact</span>
                     <span className="metric-value">{valueIdentification.social_impact_score}/10</span>
@@ -229,7 +237,7 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
             )}
 
             {/* Pain Points */}
-            {problemIdentification?.pain_points && problemIdentification.pain_points.length > 0 && (
+            {!!problemIdentification?.pain_points && problemIdentification.pain_points.length > 0 && (
               <div className="pain-points">
                 <h4 className="card-subtitle">Key Pain Points</h4>
                 <ul className="pain-points-list">

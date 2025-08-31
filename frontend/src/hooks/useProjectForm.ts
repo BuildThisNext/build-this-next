@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { ProjectFormData, ProblemSpacesResponse } from '../types/api';
+import { ProjectFormData, ProblemSpacesResponse, SkillLevel } from '../types/api';
 import { apiService, ApiError } from '../services/api';
 import { transformFormDataToDeveloperProfile, transformFormDataToSearchFilters, validateFormData } from '../utils/formTransformers';
 
@@ -23,6 +23,7 @@ const initialFormData: ProjectFormData = {
   projectPurpose: "I want to take part in a competition.",
   projectDuration: 4,
   hoursPerWeek: 10,
+  experienceLevel: SkillLevel.NOVICE,
   projectTypes: {
     web: true,
     desktop: false,

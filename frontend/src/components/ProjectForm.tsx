@@ -3,7 +3,7 @@ import "../styles/ProjectForm.css";
 import { useProjectForm } from "../hooks/useProjectForm";
 import ErrorDisplay from "./ErrorDisplay";
 import LoadingSpinner from "./LoadingSpinner";
-import { ProblemSpacesResponse } from "../types/api";
+import { ProblemSpacesResponse, SkillLevel } from "../types/api";
 
 interface ProjectFormProps {
   onSubmit: (result: ProblemSpacesResponse) => void;
@@ -132,6 +132,26 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
             max={168}
             min={1}
           />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="experience-level">
+            What's your development experience level?
+          </label>
+          <div className="select-wrapper">
+            <select
+              id="experience-level"
+              value={formData.experienceLevel}
+              onChange={(e) => updateFormData({ experienceLevel: e.target.value as SkillLevel })}
+            >
+              <option value="amateur">Amateur (0-2 years experience)</option>
+              <option value="novice">Novice (2-5 years experience)</option>
+              <option value="advanced">Advanced (5+ years experience)</option>
+            </select>
+          </div>
+          <small className="form-help">
+            This helps match you with projects appropriate for your skill level.
+          </small>
         </div>
 
         <div className="form-group">

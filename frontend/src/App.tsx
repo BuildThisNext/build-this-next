@@ -51,6 +51,46 @@ const App: React.FC = () => {
     };
   }, []);
 
+  // Helper function to render the appropriate form content based on state
+  const renderFormContent = () => {
+    if (!formSubmitted) {
+      return (
+        <>
+          <h2 className="section-title">Tell us your preferences</h2>
+          <ProjectForm onSubmit={handleFormSubmit} onStartSubmit={handleFormStartSubmit} />
+        </>
+      );
+    }
+    
+    if (isLoading) {
+      return (
+        <div className="loading-container">
+          <LoadingSpinner 
+            size="large" 
+            message="Generating project ideas..." 
+          />
+        </div>
+      );
+    }
+    
+    return (
+      <div className="results-section">
+        <ProblemSpaces problemSpaces={problemSpacesData?.problem_spaces || []} />
+        <div className="form-actions">
+          <button 
+            className="secondary-button"
+            onClick={() => {
+              setFormSubmitted(false);
+              setProblemSpacesData(null);
+            }}
+          >
+            Try Different Preferences
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   const renderContent = () => {
     switch (currentPage) {
       case 'feedback':
@@ -82,34 +122,7 @@ const App: React.FC = () => {
               ref={projectFormRef} 
               className={`content-section ${isFormVisible ? 'visible' : ''}`}
             >
-              {!formSubmitted ? (
-                <>
-                  <h2 className="section-title">Tell us your preferences</h2>
-                  <ProjectForm onSubmit={handleFormSubmit} onStartSubmit={handleFormStartSubmit} />
-                </>
-              ) : isLoading ? (
-                <div className="loading-container">
-                  <LoadingSpinner 
-                    size="large" 
-                    message="Generating project ideas..." 
-                  />
-                </div>
-              ) : (
-                <div className="results-section">
-                  <ProblemSpaces problemSpaces={problemSpacesData?.problem_spaces || []} />
-                  <div className="form-actions">
-                    <button 
-                      className="secondary-button"
-                      onClick={() => {
-                        setFormSubmitted(false);
-                        setProblemSpacesData(null);
-                      }}
-                    >
-                      Try Different Preferences
-                    </button>
-                  </div>
-                </div>
-              )}
+              {renderFormContent()}
             </div>
           </>
         );

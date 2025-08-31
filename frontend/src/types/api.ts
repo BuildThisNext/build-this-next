@@ -26,6 +26,66 @@ export enum ProjectType {
   OTHER = "other",
 }
 
+// Agent result interfaces matching backend entities
+export interface SourceArticle {
+  title: string;
+  url: string;
+  body: string;
+  source: string;
+  pulled_at: string;
+}
+
+export interface ProblemIdentification {
+  description: string;
+  pain_points: string[];
+  functional_requirements: string[];
+  source_article: SourceArticle;
+}
+
+export interface ProblemField {
+  primary_field: string;
+  secondary_fields: string[];
+  industry_tags: string[];
+  target_users: string[];
+  embeddings?: number[];
+}
+
+export interface ContentSafety {
+  safety_score: number;
+  safety_approved: boolean;
+  safety_reasoning?: string;
+}
+
+export interface ValueIdentification {
+  value_score: number;
+  originality_score: number;
+  social_impact_score: number;
+  market_potential_score: number;
+  business_viability_score: number;
+  value_reasoning?: string;
+  originality_reasoning?: string;
+  social_impact_reasoning?: string;
+  market_potential_reasoning?: string;
+  business_viability_reasoning?: string;
+}
+
+export interface SolutionType {
+  potential_solution_types: string[];
+  confidence_score: number;
+}
+
+export interface ProjectDurationEstimator {
+  complexity_score: number;
+  developer_hours: {
+    amateur_developer_0_2yrs?: number;
+    novice_developer_2_5yrs?: number;
+    'advanced_developer_5+yrs'?: number; // '' needed as the + character is used in the key
+  };
+  complexity_factors: string[];
+  risk_factors: string[];
+  confidence_score: number;
+}
+
 export interface DeveloperProfile {
   skill_level: SkillLevel;
   available_hours_per_week: number;
@@ -53,12 +113,12 @@ export interface ProblemSpace {
   problem_space_id: string;
   title: string;
   created_at: string;
-  problem_identification: Record<string, any>;
-  problem_field: Record<string, any>;
-  content_safety: Record<string, any>;
-  value_identification: Record<string, any>;
-  solution_type: Record<string, any>;
-  project_duration_estimator: Record<string, any>;
+  problem_identification: ProblemIdentification;
+  problem_field: ProblemField;
+  content_safety: ContentSafety;
+  value_identification: ValueIdentification;
+  solution_type: SolutionType;
+  project_duration_estimator: ProjectDurationEstimator;
   match_score: number;
   reasoning: string;
 }
@@ -75,6 +135,7 @@ export interface ProjectFormData {
   projectPurpose: string;
   projectDuration: number;
   hoursPerWeek: number;
+  experienceLevel: SkillLevel;
   projectTypes: {
     web: boolean;
     desktop: boolean;

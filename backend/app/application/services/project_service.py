@@ -1,4 +1,5 @@
 from typing import List, Optional
+from fastapi import HTTPException
 from app.application.dtos import ProjectDTO
 from app.domain.entities.projects import Project, ProjectIdea
 from app.domain.entities.news import ProblemSpace
@@ -65,6 +66,10 @@ class ProjectService:
         problem_spaces, total_count = await self.get_problem_spaces_use_case.execute(
             developer_profile, search_filters, pagination
         )
+
+        # Return 404 if no problem spaces found
+        if not problem_spaces:
+            raise HTTPException(status_code=404, detail="No problem spaces found matching your criteria.")
 
         # Convert to response schema
         response_problem_spaces = self._convert_to_response_schema(

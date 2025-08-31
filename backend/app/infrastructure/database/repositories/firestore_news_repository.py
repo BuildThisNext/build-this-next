@@ -182,23 +182,22 @@ class FirestoreNewsRepository(INewsRepository):
     ) -> List[ProblemSpace]:
         """Process and filter problem space documents."""
         problem_spaces = []
+        total_docs = len(docs)
+        parsed_count = 0
+        
+        logger.info(f"Processing {total_docs} problem space documents")
+        logger.info(f"Industry tags provided: {industry_tags}")
         
         for doc in docs:
             problem_space = self._parse_problem_space_doc(doc)
             if problem_space is None:
                 continue
-                
-            if self._passes_additional_filters(
-                problem_space,
-                skill_level,
-                available_hours,
-                project_duration_weeks,
-                project_types,
-                goals,
-                industry_tags,
-            ):
-                problem_spaces.append(problem_space)
+            
+            parsed_count += 1
+            # Just add the parsed problem space - let the use case handle filtering
+            problem_spaces.append(problem_space)
         
+        logger.info(f"Parsed {parsed_count}/{total_docs} documents, returning {len(problem_spaces)} problem spaces to use case for filtering")
         return problem_spaces
 
     def _parse_problem_space_doc(self, doc) -> Optional[ProblemSpace]:
@@ -239,18 +238,22 @@ class FirestoreNewsRepository(INewsRepository):
         
         # Check project type compatibility
         if not self._passes_project_type_filter(problem_space, project_types):
+            logger.info(f"Problem space {problem_space.problem_space_id} failed project type filter")
             return False
         
         # Check time compatibility
         if not self._passes_time_filter(problem_space, skill_level, available_hours, project_duration_weeks):
+            logger.info(f"Problem space {problem_space.problem_space_id} failed time filter")
             return False
         
         # Check industry tags if provided
         if industry_tags and not self._passes_industry_filter(problem_space, industry_tags):
+            logger.info(f"Problem space {problem_space.problem_space_id} failed industry filter")
             return False
         
         # Check goal-based score ranges
         if not self._passes_goal_based_score_ranges(problem_space, goals):
+            logger.info(f"Problem space {problem_space.problem_space_id} failed goal-based score ranges filter")
             return False
         
         return True
@@ -258,7 +261,15 @@ class FirestoreNewsRepository(INewsRepository):
     def _passes_project_type_filter(self, problem_space: ProblemSpace, project_types: List[str]) -> bool:
         """Check if problem space supports at least one of the developer's preferred project types."""
         solution_types = problem_space.solution_type.potential_solution_types
-        return any(pt in solution_types for pt in project_types)
+        has_match = any(pt in solution_types for pt in project_types)
+        
+        if not has_match:
+            logger.info(
+                f"Problem space {problem_space.problem_space_id} project type mismatch: "
+                f"requested={project_types}, available={solution_types}"
+            )
+        
+        return has_match
 
     def _passes_time_filter(
         self, 
@@ -270,7 +281,16 @@ class FirestoreNewsRepository(INewsRepository):
         """Check if problem space meets time constraints."""
         total_hours_needed = problem_space.project_duration_estimator.developer_hours.get(skill_level, 0)
         available_total_hours = available_hours * project_duration_weeks
-        return total_hours_needed <= available_total_hours * 1.2  # Allow 20% flexibility
+        passes = total_hours_needed <= available_total_hours * 1.2  # Allow 20% flexibility
+        
+        if not passes:
+            logger.info(
+                f"Problem space {problem_space.problem_space_id} time constraint failed: "
+                f"needed={total_hours_needed}h, available={available_total_hours}h "
+                f"(skill_level={skill_level}, hours_per_week={available_hours}, weeks={project_duration_weeks})"
+            )
+        
+        return passes
 
     def _passes_industry_filter(self, problem_space: ProblemSpace, industry_tags: List[str]) -> bool:
         """Check if problem space matches any of the specified industry tags."""
@@ -280,29 +300,29 @@ class FirestoreNewsRepository(INewsRepository):
 
     def _passes_goal_based_score_ranges(self, problem_space: ProblemSpace, goals: List[str]) -> bool:
         """Check if problem space meets score requirements for the specified goals."""
-        # Define score ranges for different goals
+        # Define score ranges for different goals (temporarily relaxed for debugging)
         goal_ranges = {
             "portfolio_project": {
-                "originality_score": {"min": 7, "max": 10},
-                "complexity_score": {"min": 4, "max": 7},
-                "value_score": {"min": 6, "max": 10},
+                "originality_score": {"min": 5, "max": 10},  # Relaxed from 7-10
+                "complexity_score": {"min": 3, "max": 8},    # Relaxed from 4-7
+                "value_score": {"min": 4, "max": 10},        # Relaxed from 6-10
             },
             "learn_skills": {
-                "complexity_score": {"min": 3, "max": 8},
-                "value_score": {"min": 5, "max": 10},
+                "complexity_score": {"min": 2, "max": 9},    # Relaxed from 3-8
+                "value_score": {"min": 3, "max": 10},        # Relaxed from 5-10
             },
             "competition": {
-                "originality_score": {"min": 7, "max": 10},
-                "complexity_score": {"min": 4, "max": 7},
-                "value_score": {"min": 6, "max": 10},
+                "originality_score": {"min": 5, "max": 10},  # Relaxed from 7-10
+                "complexity_score": {"min": 3, "max": 8},    # Relaxed from 4-7
+                "value_score": {"min": 4, "max": 10},        # Relaxed from 6-10
             },
             "solve_problem": {
-                "social_impact_score": {"min": 7, "max": 10},
-                "value_score": {"min": 7, "max": 10},
+                "social_impact_score": {"min": 5, "max": 10}, # Relaxed from 7-10
+                "value_score": {"min": 5, "max": 10},         # Relaxed from 7-10
             },
             "side_hustle": {
-                "market_potential_score": {"min": 7, "max": 10},
-                "business_viability_score": {"min": 6, "max": 10},
+                "market_potential_score": {"min": 5, "max": 10}, # Relaxed from 7-10
+                "business_viability_score": {"min": 4, "max": 10}, # Relaxed from 6-10
             },
         }
         
@@ -311,12 +331,12 @@ class FirestoreNewsRepository(INewsRepository):
             if goal not in goal_ranges:
                 continue
                 
-            if not self._passes_single_goal_ranges(problem_space, goal_ranges[goal]):
+            if not self._passes_single_goal_ranges(problem_space, goal_ranges[goal], goal):
                 return False
         
         return True
 
-    def _passes_single_goal_ranges(self, problem_space: ProblemSpace, ranges: Dict[str, Dict[str, int]]) -> bool:
+    def _passes_single_goal_ranges(self, problem_space: ProblemSpace, ranges: Dict[str, Dict[str, int]], goal: str) -> bool:
         """Check if problem space meets score requirements for a single goal."""
         value_id = problem_space.value_identification
         duration_estimator = problem_space.project_duration_estimator
@@ -328,6 +348,10 @@ class FirestoreNewsRepository(INewsRepository):
                 continue
             
             if not (range_config["min"] <= score_value <= range_config["max"]):
+                logger.info(
+                    f"Problem space {problem_space.problem_space_id} failed {goal} goal: "
+                    f"{score_name}={score_value} not in range [{range_config['min']}, {range_config['max']}]"
+                )
                 return False
         
         return True

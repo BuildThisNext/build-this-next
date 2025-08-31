@@ -107,7 +107,7 @@ class GetProblemSpacesUseCase:
         )
 
         # Apply semantic search if embeddings and search terms are available
-        if search_filters and (industry_tags or interests):
+        if search_filters and (search_filters.industry_tags or developer_profile.interests):
             filtered_problem_spaces = await self._apply_semantic_search(
                 filtered_problem_spaces, developer_profile, search_filters
             )
@@ -131,25 +131,40 @@ class GetProblemSpacesUseCase:
     ) -> List[ProblemSpace]:
         """
         Apply combined filtering using AND logic:
-        1. Goal-based score range filtering
-        2. Project type compatibility
-        3. Time constraint compatibility
-        4. Safety approval
+        1. Safety approval (basic requirement)
+        2. Goal-based score range filtering  
+        3. Project type compatibility
+        4. Time constraint compatibility
         """
         filtered_spaces = []
+        total_spaces = len(problem_spaces)
+        
+        logger.info(f"Applying combined filtering to {total_spaces} problem spaces")
 
         for problem_space in problem_spaces:
-            # Check if problem space passes all filters
-            if (
-                self._passes_goal_based_filtering(problem_space, developer_profile)
-                and self._passes_project_type_filtering(
-                    problem_space, developer_profile
-                )
-                and self._is_compatible_with_developer(problem_space, developer_profile)
-                and self._is_safety_approved(problem_space)
-            ):
-                filtered_spaces.append(problem_space)
+            # Check safety first (basic requirement)
+            if not self._is_safety_approved(problem_space):
+                logger.info(f"Problem space {problem_space.problem_space_id} failed safety approval")
+                continue
+                
+            # Check goal-based filtering
+            if not self._passes_goal_based_filtering(problem_space, developer_profile):
+                logger.info(f"Problem space {problem_space.problem_space_id} failed goal-based filtering")
+                continue
+                
+            # Check project type compatibility
+            if not self._passes_project_type_filtering(problem_space, developer_profile):
+                logger.info(f"Problem space {problem_space.problem_space_id} failed project type filtering")
+                continue
+                
+            # Check time compatibility
+            if not self._is_compatible_with_developer(problem_space, developer_profile):
+                logger.info(f"Problem space {problem_space.problem_space_id} failed time compatibility")
+                continue
 
+            filtered_spaces.append(problem_space)
+
+        logger.info(f"Combined filtering: {total_spaces} → {len(filtered_spaces)} problem spaces")
         return filtered_spaces
 
     def _passes_goal_based_filtering(
@@ -158,6 +173,7 @@ class GetProblemSpacesUseCase:
         """Check if problem space meets score requirements for all goals."""
         for goal in developer_profile.goals:
             if not self._passes_single_goal_filtering(problem_space, goal):
+                logger.info(f"Problem space {problem_space.problem_space_id} failed goal filtering for: {goal.value}")
                 return False
         return True
 
@@ -190,6 +206,10 @@ class GetProblemSpacesUseCase:
                 continue
 
             if not (range_config["min"] <= score_value <= range_config["max"]):
+                logger.info(
+                    f"Problem space {problem_space.problem_space_id} failed {goal.value} goal: "
+                    f"{score_name}={score_value} not in range [{range_config['min']}, {range_config['max']}]"
+                )
                 return False
 
         return True
@@ -202,7 +222,15 @@ class GetProblemSpacesUseCase:
         developer_types = [pt.value for pt in developer_profile.project_types]
 
         # Check if there's any overlap
-        return any(dev_type in solution_types for dev_type in developer_types)
+        has_match = any(dev_type in solution_types for dev_type in developer_types)
+        
+        if not has_match:
+            logger.info(
+                f"Problem space {problem_space.problem_space_id} project type mismatch: "
+                f"requested={developer_types}, available={solution_types}"
+            )
+        
+        return has_match
 
     def _is_safety_approved(self, problem_space: ProblemSpace) -> bool:
         """Check if problem space is safety approved."""

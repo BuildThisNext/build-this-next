@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     # Firestore settings
     FIRESTORE_ARTICLE_REDUCTION_BATCH_SIZE: int = 5
     
+    # Work hours limit settings
+    MAX_WORK_HOURS_LIMIT: int = 8736  # 24*7*52 = 8736 hours (1 year of continuous work)
+    
     # LangChain Provider Settings (Will be loaded from environment)
     OPENAI_API_KEY: str
     OPENAI_BASE_URL: Optional[str] = None

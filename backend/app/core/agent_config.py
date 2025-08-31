@@ -402,6 +402,8 @@ CRITICAL Guidelines:
 - Base estimates on functional requirements scope and problem domain complexity
 - These estimates are for internal matching with developer time availability
 - Focus on inherent problem characteristics, not technical solutions
+- NEVER exceed 8736 hours (24*7*52 = 1 year of continuous work) for any skill level
+- If estimated hours would exceed 8736, cap them at 8736 and note this in complexity_factors
 
 Complexity/Risk factors should focus on:
 - Problem domain complexity
@@ -424,12 +426,14 @@ Target Users: {target_users}
 
 Provide:
 1. Complexity score (0-10) for the problem space itself
-2. Estimated hours for amateur developer (0-2 years experience)
-3. Estimated hours for novice developer (2-5 years experience) 
-4. Estimated hours for advanced developer (5+ years experience)
+2. Estimated hours for amateur developer (0-2 years experience) - MAXIMUM 8736 hours
+3. Estimated hours for novice developer (2-5 years experience) - MAXIMUM 8736 hours
+4. Estimated hours for advanced developer (5+ years experience) - MAXIMUM 8736 hours
 5. Complexity factors affecting any implementation (up to 10 factors)
 6. Risk factors that could extend timeline regardless of approach (up to 8 risks)
 7. Confidence score (0.0-1.0) for your estimates
+
+IMPORTANT: The maximum work hours limit is 8736 hours (24*7*52 = 1 year of continuous work). If your estimate would exceed this, cap it at 8736 and add a note about the complexity requiring significant time investment.
 
 Base estimates on:
 - Number and scope of functional requirements

@@ -4,6 +4,7 @@ import numpy as np
 from app.domain.entities.news import ProblemSpace
 from app.domain.repositories.news_repository import INewsRepository
 from app.infrastructure.embedding.embedding_service import EmbeddingService
+from app.core.config import settings
 from app.api.v1.schemas.projects import (
     SkillLevel,
     Goal,
@@ -548,6 +549,14 @@ class GetProblemSpacesUseCase:
                 developer_profile.skill_level.value, 0
             )
         )
+
+        # Validate against maximum work hours limit
+        if total_hours_needed > settings.MAX_WORK_HOURS_LIMIT:
+            logger.info(
+                f"Problem space {problem_space.problem_space_id} exceeds maximum work hours limit: "
+                f"{total_hours_needed} > {settings.MAX_WORK_HOURS_LIMIT}"
+            )
+            return False
 
         available_total_hours = (
             developer_profile.available_hours_per_week

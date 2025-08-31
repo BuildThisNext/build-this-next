@@ -11,6 +11,7 @@ from app.domain.entities.agents import (
 )
 from app.domain.repositories import ProjectDurationEstimatorAgentRepository
 from app.domain.repositories.llm_repository import LLMProviderFactory
+from app.core.config import settings
 from .base_agent import BaseAgent
 
 
@@ -25,9 +26,35 @@ class ProjectDurationEstimatorAgent(BaseAgent, ProjectDurationEstimatorAgentRepo
         result = await self.process(agent_input)
         
         if result.status.value == "completed" and result.result and isinstance(result.result, ProjectDurationEstimatorResult):
-            return result.result
+            # Apply work hours limit validation
+            validated_result = self._validate_and_cap_work_hours(result.result)
+            return validated_result
         else:
             raise Exception(f"Project duration estimation failed: {result.error_message}")
+    
+    def _validate_and_cap_work_hours(self, result: ProjectDurationEstimatorResult) -> ProjectDurationEstimatorResult:
+        """Validate and cap work hours to respect the maximum limit."""
+        max_hours = settings.MAX_WORK_HOURS_LIMIT
+        capped_hours = {}
+        complexity_factors = list(result.complexity_factors)
+        
+        for skill_level, hours in result.developer_hours.items():
+            if hours > max_hours:
+                capped_hours[skill_level] = max_hours
+                # Add note about capping if not already present
+                cap_note = f"Hours capped at {max_hours} due to maximum work hours limit"
+                if cap_note not in complexity_factors:
+                    complexity_factors.append(cap_note)
+            else:
+                capped_hours[skill_level] = hours
+        
+        return ProjectDurationEstimatorResult(
+            complexity_score=result.complexity_score,
+            developer_hours=capped_hours,
+            complexity_factors=complexity_factors,
+            risk_factors=result.risk_factors,
+            confidence_score=result.confidence_score
+        )
     
     def _format_user_prompt(self, agent_input: AgentInput) -> str:
         """Format the user prompt specifically for project duration estimation."""

@@ -8,7 +8,7 @@ from google.cloud.firestore_v1.base_query import FieldFilter
 from app.domain.entities.news import NewsArticle, ProblemSpace
 from app.domain.entities.agents import PipelineResult
 from app.domain.repositories.news_repository import INewsRepository
-
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -280,6 +280,15 @@ class FirestoreNewsRepository(INewsRepository):
     ) -> bool:
         """Check if problem space meets time constraints."""
         total_hours_needed = problem_space.project_duration_estimator.developer_hours.get(skill_level, 0)
+        
+        # Validate against maximum work hours limit
+        if total_hours_needed > settings.MAX_WORK_HOURS_LIMIT:
+            logger.info(
+                f"Problem space {problem_space.problem_space_id} exceeds maximum work hours limit: "
+                f"{total_hours_needed} > {settings.MAX_WORK_HOURS_LIMIT}"
+            )
+            return False
+        
         available_total_hours = available_hours * project_duration_weeks
         passes = total_hours_needed <= available_total_hours * 1.2  # Allow 20% flexibility
         

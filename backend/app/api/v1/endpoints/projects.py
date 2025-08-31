@@ -1,8 +1,7 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Query
 from app.api.v1.schemas.projects import (
     ProblemSpacesRequestSchema,
     ProblemSpacesResponseSchema,
-    ClaimProblemSpaceRequestSchema,
     ClaimProblemSpaceResponseSchema,
 )
 from app.application.services.project_service import ProjectService
@@ -36,17 +35,17 @@ async def get_problem_spaces(
 
 @router.post("/problem-spaces/claim", response_model=ClaimProblemSpaceResponseSchema)
 async def claim_problem_space(
-    request: ClaimProblemSpaceRequestSchema,
+    problem_space_id: str = Query(..., description="The ID of the problem space to claim"),
     project_service: ProjectService = Depends(get_project_service),
 ) -> ClaimProblemSpaceResponseSchema:
     """
     Claim a problem space by moving it from problem-spaces to claimed collection.
 
-    This endpoint takes a problem space ID and moves the corresponding document
+    This endpoint takes a problem space ID as a query parameter and moves the corresponding document
     from the problem-spaces collection to the claimed collection.
     """
     try:
-        return await project_service.claim_problem_space(request)
+        return await project_service.claim_problem_space(problem_space_id)
     except HTTPException:
         raise
     except Exception as e:

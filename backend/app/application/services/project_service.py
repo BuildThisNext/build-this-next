@@ -18,7 +18,6 @@ from app.api.v1.schemas.projects import (
     PaginationSchema,
     ProblemSpaceResponseSchema,
     ProblemSpacesResponseSchema,
-    ClaimProblemSpaceRequestSchema,
     ClaimProblemSpaceResponseSchema,
     Goal,
 )
@@ -93,7 +92,7 @@ class ProjectService:
         )
 
     async def claim_problem_space(
-        self, request: ClaimProblemSpaceRequestSchema
+        self, problem_space_id: str
     ) -> ClaimProblemSpaceResponseSchema:
         """
         Claim a problem space by moving it from problem-spaces to claimed collection.
@@ -103,7 +102,7 @@ class ProjectService:
         """
         try:
             claimed_problem_space = await self.claim_problem_space_use_case.execute(
-                request.problem_space_id
+                problem_space_id
             )
 
             # Get the claimed_at timestamp from the data

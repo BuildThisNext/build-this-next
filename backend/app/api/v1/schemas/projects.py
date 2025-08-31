@@ -64,9 +64,6 @@ class ProblemSpacesResponseSchema(BaseModel):
     page: int
     limit: int
 
-class ClaimProblemSpaceRequestSchema(BaseModel):
-    problem_space_id: str
-
 class ClaimProblemSpaceResponseSchema(BaseModel):
     problem_space_id: str
     title: str

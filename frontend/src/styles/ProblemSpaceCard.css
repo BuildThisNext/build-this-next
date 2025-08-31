@@ -9,7 +9,6 @@
   position: relative;
 }
 
-
 .problem-space-card:hover {
   border-color: var(--primary-color);
   box-shadow: 0 6px 12px rgba(60, 180, 229, 0.2);
@@ -263,7 +262,142 @@
 }
 
 .select-button:hover .arrow {
-  transform: translateX(2px);
+  transform: translateX(2px);/* Update the card number styling */
+.card-number {
+  background: var(--gradient-primary);
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(60, 180, 229, 0.3);
+}
+
+/* Add tab styles */
+.card-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--medium-gray);
+  background: var(--light-gray);
+}
+
+.tab {
+  flex: 1;
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(51, 51, 51, 0.7);
+  cursor: pointer;
+  transition: all var(--transition-speed) ease;
+  font-family: var(--font-family);
+  border-bottom: 2px solid transparent;
+}
+
+.tab:hover {
+  color: var(--primary-color);
+  background: rgba(60, 180, 229, 0.05);
+}
+
+.tab.active {
+  color: var(--primary-color);
+  border-bottom-color: var(--primary-color);
+  background: white;
+}
+
+/* Tab content styles */
+.tab-content {
+  padding: 16px;
+}
+
+.section-title {
+  font-size: 13px;
+  color: var(--text-color);
+  margin: 0 0 8px 0;
+  font-weight: 600;
+  font-family: var(--font-family);
+}
+
+/* Functional requirements styles */
+.requirements-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.requirement-item {
+  padding: 8px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  color: var(--text-color);
+}
+
+.requirement-item:last-child {
+  border-bottom: none;
+}
+
+.requirement-item::before {
+  content: "→";
+  color: var(--primary-color);
+  margin-right: 8px;
+  font-weight: bold;
+}
+
+/* Target users styles */
+.user-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.user-tag {
+  background: var(--gradient-green);
+  color: var(--text-color);
+  padding: 4px 8px;
+  border-radius: var(--border-radius);
+  font-size: 11px;
+  font-weight: 500;
+  font-family: var(--font-family);
+}
+
+/* Pain points styles */
+.pain-points {
+  margin-bottom: 16px;
+}
+
+.pain-points-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pain-point-item {
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-color);
+}
+
+.pain-point-item::before {
+  content: "•";
+  color: var(--purple-color);
+  margin-right: 8px;
+  font-weight: bold;
+}
+
+/* Update solution types layout */
+.solution-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 }
 
 /* Add some responsive behavior */
@@ -334,4 +468,141 @@
 
 .more-indicator.clickable:active {
   transform: translateY(0);
+}
+
+/* Update the card number styling */
+.card-number {
+  background: var(--gradient-primary);
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(60, 180, 229, 0.3);
+}
+
+/* Add tab styles */
+.card-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--medium-gray);
+  background: var(--light-gray);
+}
+
+.tab {
+  flex: 1;
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(51, 51, 51, 0.7);
+  cursor: pointer;
+  transition: all var(--transition-speed) ease;
+  font-family: var(--font-family);
+  border-bottom: 2px solid transparent;
+}
+
+.tab:hover {
+  color: var(--primary-color);
+  background: rgba(60, 180, 229, 0.05);
+}
+
+.tab.active {
+  color: var(--primary-color);
+  border-bottom-color: var(--primary-color);
+  background: white;
+}
+
+/* Tab content styles */
+.tab-content {
+  padding: 16px;
+}
+
+.card-subtitle {
+  font-size: 13px;
+  color: var(--text-color);
+  margin: 0 0 8px 0;
+  font-weight: 600;
+  font-family: var(--font-family);
+}
+
+/* Functional requirements styles */
+.requirements-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.requirement-item {
+  padding: 8px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  color: var(--text-color);
+}
+
+.requirement-item:last-child {
+  border-bottom: none;
+}
+
+.requirement-item::before {
+  content: "→";
+  color: var(--primary-color);
+  margin-right: 8px;
+  font-weight: bold;
+}
+
+/* Target users styles */
+.user-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.user-tag {
+  background: var(--gradient-green);
+  color: var(--text-color);
+  padding: 4px 8px;
+  border-radius: var(--border-radius);
+  font-size: 11px;
+  font-weight: 500;
+  font-family: var(--font-family);
+}
+
+/* Pain points styles */
+.pain-points {
+  margin-bottom: 16px;
+}
+
+.pain-points-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pain-point-item {
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-color);
+}
+
+.pain-point-item::before {
+  content: "•";
+  color: var(--purple-color);
+  margin-right: 8px;
+  font-weight: bold;
+}
+
+/* Update solution types layout */
+.solution-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }

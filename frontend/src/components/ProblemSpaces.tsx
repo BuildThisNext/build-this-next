@@ -24,8 +24,12 @@ const ProblemSpaces: React.FC<ProblemSpacesProps> = ({ problemSpaces }) => {
       <h2 className="problem-spaces-title">
         Recommended Problem Spaces ({problemSpaces.length})
       </h2>
-      {problemSpaces.map((space) => (
-        <ProblemSpaceCard key={space.problem_space_id} problemSpace={space} />
+      {problemSpaces.map((space, index) => (
+        <ProblemSpaceCard
+          key={space.problem_space_id}
+          problemSpace={space}
+          cardNumber={index + 1}
+        />
       ))}
     </div>
   );

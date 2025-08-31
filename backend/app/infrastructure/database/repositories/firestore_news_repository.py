@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List, Tuple, Optional
+from typing import List, Tuple, Optional, Dict
 import logging
 import asyncio
 from google.cloud.firestore_v1.async_client import AsyncClient
@@ -41,10 +41,14 @@ class FirestoreNewsRepository(INewsRepository):
         source_article: NewsArticle,
     ):
         """Save a single extracted problem space to Firestore."""
-        logger.info(f"Storing problem space {problem_space.problem_space_id} in Firestore")
+        logger.info(
+            f"Storing problem space {problem_space.problem_space_id} in Firestore"
+        )
         start_time = datetime.now()
 
-        doc_ref = self._db.collection("problem-spaces").document(problem_space.problem_space_id)
+        doc_ref = self._db.collection("problem-spaces").document(
+            problem_space.problem_space_id
+        )
 
         enhanced_ps = problem_space.model_dump(mode="json")
         enhanced_ps.update(
@@ -112,74 +116,238 @@ class FirestoreNewsRepository(INewsRepository):
         interests: List[str],
         industry_tags: Optional[List[str]] = None,
         page: int = 1,
-        limit: int = 10
+        limit: int = 10,
     ) -> Tuple[List[ProblemSpace], int]:
         """Retrieve problem spaces with filtering and pagination."""
-        logger.info(f"Retrieving problem spaces with filters: skill_level={skill_level}, project_types={project_types}")
+        logger.info(
+            f"Retrieving problem spaces with filters: skill_level={skill_level}, project_types={project_types}, goals={goals}"
+        )
         start_time = datetime.now()
 
-        # Start with base query
+        # Build and execute query
+        query = self._build_problem_spaces_query()
+        total_count = await self._get_total_count(query)
+        
+        # Get paginated results
+        docs = await self._get_paginated_docs(query, page, limit)
+        
+        # Process and filter results
+        problem_spaces = await self._process_problem_spaces_docs(
+            docs, skill_level, available_hours, project_duration_weeks, 
+            project_types, goals, industry_tags
+        )
+
+        duration = (datetime.now() - start_time).total_seconds() * 1000
+        logger.info(
+            f"Retrieved {len(problem_spaces)} of {total_count} problem spaces in {duration:.2f}ms"
+        )
+
+        return problem_spaces, total_count
+
+    def _build_problem_spaces_query(self):
+        """Build the base query for problem spaces with safety filter."""
         base_query = self._db.collection("problem-spaces")
-        
-        # Apply filters
-        filters = []
-        
-        # Filter by content safety (only return approved problem spaces)
-        filters.append(FieldFilter("content_safety.safety_approved", "==", True))
-        
-        # Filter by industry tags if provided
-        if industry_tags:
-            # For now, we'll do a simple text search in the problem_field.industry_tags
-            # In a production system, you might want to use more sophisticated filtering
-            pass
-        
-        # Apply filters to query
-        query = base_query
-        for filter_condition in filters:
-            query = query.where(filter=filter_condition)
-        
-        # Get total count for pagination
+        safety_filter = FieldFilter("content_safety.safety_approved", "==", True)
+        return base_query.where(filter=safety_filter)
+
+    async def _get_total_count(self, query) -> int:
+        """Get total count of documents matching the query."""
         count_query = query.count()
         if isinstance(count_query, AsyncAggregationQuery):
             total_result = await count_query.get()
-            total_count: int = int(total_result[0][0].value)
+            return int(total_result[0][0].value)
         else:
             all_docs = await query.get()
-            total_count: int = len(all_docs)
-        
-        # Apply pagination
+            return len(all_docs)
+
+    async def _get_paginated_docs(self, query, page: int, limit: int):
+        """Get paginated documents from the query."""
         offset = (page - 1) * limit
         paginated_query = (
             query.order_by("created_at", direction="DESCENDING")
             .limit(limit)
             .offset(offset)
         )
-        
-        docs = await paginated_query.get()
-        
-        # Convert to ProblemSpace entities
+        return await paginated_query.get()
+
+    async def _process_problem_spaces_docs(
+        self,
+        docs,
+        skill_level: str,
+        available_hours: int,
+        project_duration_weeks: int,
+        project_types: List[str],
+        goals: List[str],
+        industry_tags: Optional[List[str]] = None
+    ) -> List[ProblemSpace]:
+        """Process and filter problem space documents."""
         problem_spaces = []
+        
         for doc in docs:
-            try:
-                data = doc.to_dict()
-                # Remove the sourceArticle field as it's not part of the ProblemSpace entity
-                if "sourceArticle" in data:
-                    del data["sourceArticle"]
-                if "createdAt" in data:
-                    del data["createdAt"]
-                
-                problem_space = ProblemSpace.model_validate(data)
-                problem_spaces.append(problem_space)
-            except Exception as e:
-                logger.warning(f"Failed to parse problem space document {doc.id}: {e}")
+            problem_space = self._parse_problem_space_doc(doc)
+            if problem_space is None:
                 continue
+                
+            if self._passes_additional_filters(
+                problem_space,
+                skill_level,
+                available_hours,
+                project_duration_weeks,
+                project_types,
+                goals,
+                industry_tags,
+            ):
+                problem_spaces.append(problem_space)
         
-        duration = (datetime.now() - start_time).total_seconds() * 1000
-        logger.info(
-            f"Retrieved {len(problem_spaces)} of {total_count} problem spaces in {duration:.2f}ms"
-        )
+        return problem_spaces
+
+    def _parse_problem_space_doc(self, doc) -> Optional[ProblemSpace]:
+        """Parse a single problem space document."""
+        try:
+            data = doc.to_dict()
+            if data is None:
+                logger.warning(f"Document {doc.id} returned None for to_dict()")
+                return None
+                
+            # Remove fields not part of the ProblemSpace entity
+            self._clean_problem_space_data(data)
+            
+            return ProblemSpace.model_validate(data)
+            
+        except Exception as e:
+            logger.warning(f"Failed to parse problem space document {doc.id}: {e}")
+            return None
+
+    def _clean_problem_space_data(self, data: dict):
+        """Clean problem space data by removing unwanted fields."""
+        if "sourceArticle" in data:
+            del data["sourceArticle"]
+        if "createdAt" in data:
+            del data["createdAt"]
+
+    def _passes_additional_filters(
+        self,
+        problem_space: ProblemSpace,
+        skill_level: str,
+        available_hours: int,
+        project_duration_weeks: int,
+        project_types: List[str],
+        goals: List[str],
+        industry_tags: Optional[List[str]] = None
+    ) -> bool:
+        """Apply additional filters that can't be done at the database level."""
         
-        return problem_spaces, total_count
+        # Check project type compatibility
+        if not self._passes_project_type_filter(problem_space, project_types):
+            return False
+        
+        # Check time compatibility
+        if not self._passes_time_filter(problem_space, skill_level, available_hours, project_duration_weeks):
+            return False
+        
+        # Check industry tags if provided
+        if industry_tags and not self._passes_industry_filter(problem_space, industry_tags):
+            return False
+        
+        # Check goal-based score ranges
+        if not self._passes_goal_based_score_ranges(problem_space, goals):
+            return False
+        
+        return True
+
+    def _passes_project_type_filter(self, problem_space: ProblemSpace, project_types: List[str]) -> bool:
+        """Check if problem space supports at least one of the developer's preferred project types."""
+        solution_types = problem_space.solution_type.potential_solution_types
+        return any(pt in solution_types for pt in project_types)
+
+    def _passes_time_filter(
+        self, 
+        problem_space: ProblemSpace, 
+        skill_level: str, 
+        available_hours: int, 
+        project_duration_weeks: int
+    ) -> bool:
+        """Check if problem space meets time constraints."""
+        total_hours_needed = problem_space.project_duration_estimator.developer_hours.get(skill_level, 0)
+        available_total_hours = available_hours * project_duration_weeks
+        return total_hours_needed <= available_total_hours * 1.2  # Allow 20% flexibility
+
+    def _passes_industry_filter(self, problem_space: ProblemSpace, industry_tags: List[str]) -> bool:
+        """Check if problem space matches any of the specified industry tags."""
+        problem_industry_tags = [tag.lower() for tag in problem_space.problem_field.industry_tags]
+        search_industry_tags = [tag.lower() for tag in industry_tags]
+        return any(search_tag in problem_industry_tags for search_tag in search_industry_tags)
+
+    def _passes_goal_based_score_ranges(self, problem_space: ProblemSpace, goals: List[str]) -> bool:
+        """Check if problem space meets score requirements for the specified goals."""
+        # Define score ranges for different goals
+        goal_ranges = {
+            "portfolio_project": {
+                "originality_score": {"min": 7, "max": 10},
+                "complexity_score": {"min": 4, "max": 7},
+                "value_score": {"min": 6, "max": 10},
+            },
+            "learn_skills": {
+                "complexity_score": {"min": 3, "max": 8},
+                "value_score": {"min": 5, "max": 10},
+            },
+            "competition": {
+                "originality_score": {"min": 7, "max": 10},
+                "complexity_score": {"min": 4, "max": 7},
+                "value_score": {"min": 6, "max": 10},
+            },
+            "solve_problem": {
+                "social_impact_score": {"min": 7, "max": 10},
+                "value_score": {"min": 7, "max": 10},
+            },
+            "side_hustle": {
+                "market_potential_score": {"min": 7, "max": 10},
+                "business_viability_score": {"min": 6, "max": 10},
+            },
+        }
+        
+        # Check each goal
+        for goal in goals:
+            if goal not in goal_ranges:
+                continue
+                
+            if not self._passes_single_goal_ranges(problem_space, goal_ranges[goal]):
+                return False
+        
+        return True
+
+    def _passes_single_goal_ranges(self, problem_space: ProblemSpace, ranges: Dict[str, Dict[str, int]]) -> bool:
+        """Check if problem space meets score requirements for a single goal."""
+        value_id = problem_space.value_identification
+        duration_estimator = problem_space.project_duration_estimator
+        
+        # Check each score range for this goal
+        for score_name, range_config in ranges.items():
+            score_value = self._get_score_value(score_name, value_id, duration_estimator)
+            if score_value is None:
+                continue
+            
+            if not (range_config["min"] <= score_value <= range_config["max"]):
+                return False
+        
+        return True
+
+    def _get_score_value(
+        self, 
+        score_name: str, 
+        value_id, 
+        duration_estimator
+    ) -> Optional[int]:
+        """Get the score value for a given score name."""
+        score_mapping = {
+            "originality_score": value_id.originality_score,
+            "complexity_score": duration_estimator.complexity_score,
+            "value_score": value_id.value_score,
+            "social_impact_score": value_id.social_impact_score,
+            "market_potential_score": value_id.market_potential_score,
+            "business_viability_score": value_id.business_viability_score,
+        }
+        return score_mapping.get(score_name)
 
     def _get_sources_breakdown(self, articles_data: List[dict]) -> dict:
         """Get a breakdown of article sources by type."""

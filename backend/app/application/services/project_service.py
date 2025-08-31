@@ -4,6 +4,7 @@ from app.domain.entities.projects import Project, ProjectIdea
 from app.domain.entities.news import ProblemSpace
 from app.domain.repositories.project_repository import IProjectRepository
 from app.domain.repositories.news_repository import INewsRepository
+from app.infrastructure.embedding.embedding_service import EmbeddingService
 from app.application.use_cases.projects.get_problem_spaces_use_case import (
     GetProblemSpacesUseCase,
 )
@@ -22,10 +23,14 @@ class ProjectService:
         self,
         project_repository: IProjectRepository,
         news_repository: INewsRepository,
+        embedding_service: Optional[EmbeddingService] = None,
     ):
         self.project_repository = project_repository
         self.news_repository = news_repository
-        self.get_problem_spaces_use_case = GetProblemSpacesUseCase(news_repository)
+        self.embedding_service = embedding_service
+        self.get_problem_spaces_use_case = GetProblemSpacesUseCase(
+            news_repository, embedding_service
+        )
 
     def save_project(self, project_data: ProjectDTO) -> Project:
         # Convert string ideas to ProjectIdea objects

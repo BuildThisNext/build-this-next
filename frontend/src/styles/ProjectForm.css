@@ -221,8 +221,37 @@ select:focus {
   outline: none;
 }
 
-.form-actions {
-  display: flex;
-  justify-content: center;
-  margin-top: 2.5rem;
+/* Textarea styles */
+textarea {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background-color: #fff;
+  font-size: 1rem;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 80px;
+  transition: all var(--transition-speed) ease;
 }
+
+textarea:focus {
+  border-color: var(--purple-color);
+  box-shadow: 0 0 0 3px rgba(196, 74, 255, 0.2);
+  outline: none;
+}
+
+textarea::placeholder {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+/* Form help text */
+.form-help {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: #6b7280;
+  line-height: 1.4;
+}
+

@@ -5,15 +5,25 @@ import Footer from './components/Footer';
 import ProjectForm from './components/ProjectForm';
 import ProblemSpaces from './components/ProblemSpaces';
 import Feedback from './components/Feedback';
+import LoadingSpinner from './components/LoadingSpinner';
+import { ProblemSpacesResponse } from './types/api';
 
 const App: React.FC = () => {
   const [formSubmitted, setFormSubmitted] = useState<boolean>(false);
+  const [problemSpacesData, setProblemSpacesData] = useState<ProblemSpacesResponse | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<string>('home');
   const [isFormVisible, setIsFormVisible] = useState<boolean>(false);
   const projectFormRef = useRef<HTMLDivElement>(null);
   
-  const handleFormSubmit = () => {
+  const handleFormSubmit = (result: ProblemSpacesResponse) => {
+    setProblemSpacesData(result);
     setFormSubmitted(true);
+    setIsLoading(false);
+  };
+
+  const handleFormStartSubmit = () => {
+    setIsLoading(true);
   };
 
   const scrollToForm = () => {
@@ -76,9 +86,16 @@ const App: React.FC = () => {
               <h2 className="section-title">Tell us your preferences</h2>
 
               {!formSubmitted ? (
-                <ProjectForm onSubmit={handleFormSubmit} />
+                <ProjectForm onSubmit={handleFormSubmit} onStartSubmit={handleFormStartSubmit} />
+              ) : isLoading ? (
+                <div className="loading-container">
+                  <LoadingSpinner 
+                    size="large" 
+                    message="Generating project ideas..." 
+                  />
+                </div>
               ) : (
-                <ProblemSpaces />
+                <ProblemSpaces problemSpaces={problemSpacesData?.problem_spaces || []} />
               )}
             </div>
           </>

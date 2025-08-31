@@ -61,15 +61,80 @@
   font-weight: 600;
   margin: 0;
   transition: all var(--transition-speed) ease;
+  flex: 1;
 }
 
 .problem-space-card:hover .problem-space-title {
   color: var(--primary-color);
 }
 
+.match-score {
+  background: var(--gradient-primary);
+  color: white;
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
 .problem-space-content {
   padding: 1.2rem;
   transition: all var(--transition-speed) ease;
+}
+
+.problem-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.detail-section {
+  background: rgba(60, 180, 229, 0.05);
+  padding: 1rem;
+  border-radius: 8px;
+  border-left: 3px solid var(--primary-color);
+}
+
+.detail-section h4 {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--primary-color);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-section p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--text-color);
+}
+
+.reasoning {
+  background: rgba(147, 51, 234, 0.05);
+  padding: 1rem;
+  border-radius: 8px;
+  border-left: 3px solid var(--purple-color);
+  margin-bottom: 1.5rem;
+}
+
+.reasoning h4 {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--purple-color);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.reasoning p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--text-color);
 }
 
 .requirements-title {
@@ -174,4 +239,17 @@
 /* Third card uses purple gradient for select button to create variety */
 .problem-space-card:nth-child(3) .select-button {
   background: var(--gradient-purple);
+}
+
+/* No results message */
+.no-results-message {
+  text-align: center;
+  color: var(--text-color);
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin: 2rem 0;
+  padding: 2rem;
+  background: rgba(60, 180, 229, 0.05);
+  border-radius: 8px;
+  border: 1px dashed var(--border-color);
 }

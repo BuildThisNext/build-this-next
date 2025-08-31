@@ -1,0 +1,111 @@
+import axios, { AxiosInstance, AxiosResponse, AxiosError } from 'axios';
+import { config } from '../config';
+import {
+  ProblemSpacesRequest,
+  ProblemSpacesResponse,
+  DeveloperProfile,
+  SearchFilters,
+  Pagination,
+} from '../types/api';
+
+// Types for API error responses
+interface ApiErrorResponse {
+  detail?: string;
+  message?: string;
+  [key: string]: unknown; // Allow other properties
+}
+
+// Custom error class for API errors
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status?: number,
+    public response?: ApiErrorResponse
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+// API service class
+class ApiService {
+  private client: AxiosInstance;
+
+  constructor() {
+    this.client = axios.create({
+      baseURL: config.api.baseUrl,
+      timeout: 30000, // 30 seconds
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    // Add request interceptor for logging
+    this.client.interceptors.request.use(
+      (config) => {
+        console.log(`API Request: ${config.method?.toUpperCase()} ${config.url}`);
+        return config;
+      },
+      (error: AxiosError) => {
+        console.error('API Request Error:', error);
+        return Promise.reject(new Error(error.message || 'Request failed'));
+      }
+    );
+
+    // Add response interceptor for error handling
+    this.client.interceptors.response.use(
+      (response: AxiosResponse) => {
+        console.log(`API Response: ${response.status} ${response.config.url}`);
+        return response;
+      },
+      (error: AxiosError) => {
+        console.error('API Response Error:', error);
+        
+        if (error.response) {
+          // Server responded with error status
+          const responseData = error.response.data as ApiErrorResponse;
+          const message = responseData?.detail || responseData?.message || 'Server error';
+          throw new ApiError(message, error.response.status, responseData);
+        } else if (error.request) {
+          // Network error
+          throw new ApiError('Network error - unable to reach the server', 0);
+        } else {
+          // Other error
+          throw new ApiError(error.message || 'Unknown error', 0);
+        }
+      }
+    );
+  }
+
+  /**
+   * Get problem spaces based on developer profile
+   */
+  async getProblemSpaces(
+    developerProfile: DeveloperProfile,
+    searchFilters?: SearchFilters,
+    pagination?: Pagination
+  ): Promise<ProblemSpacesResponse> {
+    const request: ProblemSpacesRequest = {
+      developer_profile: developerProfile,
+      search_filters: searchFilters,
+      pagination: pagination || { limit: config.defaults.pagination.limit },
+    };
+
+    try {
+      const response = await this.client.post<ProblemSpacesResponse>(
+        config.api.endpoints.problemSpaces,
+        request
+      );
+      return response.data;
+    } catch (error) {
+      if (error instanceof ApiError) {
+        throw error;
+      }
+      const errorMessage = error instanceof Error ? error.message : 'Failed to fetch problem spaces';
+      throw new ApiError(errorMessage, 0);
+    }
+  }
+}
+
+// Export singleton instance
+export const apiService = new ApiService();

@@ -1,10 +1,12 @@
 import datetime
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 import logging
 
 from app.api.v1.router import api_router
 from app.infrastructure.scheduling.news_scheduler import scheduler, setup_scheduler
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +28,12 @@ app = FastAPI(
     description="API for the Build This Next application, processing news into project ideas.",
     version="1.0.0",
     lifespan=lifespan,
+)
+
+# Configure CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    **settings.get_cors_config()
 )
 
 app.include_router(api_router, prefix="/api")

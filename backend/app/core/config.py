@@ -3,7 +3,14 @@ from typing import Dict, Any, List, Optional
 from app.domain.entities.llm import ModelProvider
 
 class Settings(BaseSettings):
-    EVENT_REGISTRY_API_KEY: str  # Will be loaded from environment
+    EVENT_REGISTRY_API_KEY: str  
+    
+    # CORS settings
+    CORS_ALLOWED_ORIGINS: str
+    CORS_ALLOWED_METHODS: str
+    CORS_ALLOWED_HEADERS: str
+    CORS_ALLOW_CREDENTIALS: bool
+    CORS_MAX_AGE: int
     
     # Firestore settings
     FIRESTORE_ARTICLE_REDUCTION_BATCH_SIZE: int = 5
@@ -70,6 +77,21 @@ class Settings(BaseSettings):
             return ModelProvider(self.EMBEDDING_PROVIDER)
         except ValueError:
             return None
+    
+    def get_cors_config(self) -> Dict[str, Any]:
+        """Get CORS configuration."""
+        # Parse comma-separated strings into lists
+        origins = [origin.strip() for origin in self.CORS_ALLOWED_ORIGINS.split(",")]
+        methods = [method.strip() for method in self.CORS_ALLOWED_METHODS.split(",")]
+        headers = [header.strip() for header in self.CORS_ALLOWED_HEADERS.split(",")] if self.CORS_ALLOWED_HEADERS != "*" else ["*"]
+        
+        return {
+            "allow_origins": origins,
+            "allow_methods": methods,
+            "allow_headers": headers,
+            "allow_credentials": self.CORS_ALLOW_CREDENTIALS,
+            "max_age": self.CORS_MAX_AGE,
+        }
 
 settings = Settings() #type: ignore
 # added "type: ignore" because variables are set in the .env file and therefore the type error does not apply

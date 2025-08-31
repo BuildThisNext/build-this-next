@@ -9,18 +9,6 @@
   position: relative;
 }
 
-.problem-spaces-container::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60px;
-  height: 4px;
-  background: var(--gradient-green);
-  border-radius: 2px;
-}
-
 .problem-spaces-title {
   text-align: center;
   margin-bottom: 2rem;

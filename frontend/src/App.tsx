@@ -67,7 +67,6 @@ const App: React.FC = () => {
               
               <div className="hero-content">
                 <h1>Great products start with great problems.</h1>
-                {/* <h2>Focus on the "why" and let your creativity handle the "how."</h2> */}
                 <p>
                   Too many developers jump straight to "Should I use React or Vue?" without asking "What problem am I solving?" We flip that script. Get matched with meaningful challenges based on your goals and constraints. The problem space is curated—the solution is entirely yours to imagine and build.
                 </p>
@@ -83,10 +82,11 @@ const App: React.FC = () => {
               ref={projectFormRef} 
               className={`content-section ${isFormVisible ? 'visible' : ''}`}
             >
-              <h2 className="section-title">Tell us your preferences</h2>
-
               {!formSubmitted ? (
-                <ProjectForm onSubmit={handleFormSubmit} onStartSubmit={handleFormStartSubmit} />
+                <>
+                  <h2 className="section-title">Tell us your preferences</h2>
+                  <ProjectForm onSubmit={handleFormSubmit} onStartSubmit={handleFormStartSubmit} />
+                </>
               ) : isLoading ? (
                 <div className="loading-container">
                   <LoadingSpinner 
@@ -95,7 +95,20 @@ const App: React.FC = () => {
                   />
                 </div>
               ) : (
-                <ProblemSpaces problemSpaces={problemSpacesData?.problem_spaces || []} />
+                <div className="results-section">
+                  <ProblemSpaces problemSpaces={problemSpacesData?.problem_spaces || []} />
+                  <div className="form-actions">
+                    <button 
+                      className="secondary-button"
+                      onClick={() => {
+                        setFormSubmitted(false);
+                        setProblemSpacesData(null);
+                      }}
+                    >
+                      Try Different Preferences
+                    </button>
+                  </div>
+                </div>
               )}
             </div>
           </>

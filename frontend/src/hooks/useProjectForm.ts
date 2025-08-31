@@ -10,7 +10,7 @@ interface UseProjectFormReturn {
   updateFormData: (updates: Partial<ProjectFormData>) => void;
   submissionState: FormSubmissionState;
   result: ProblemSpacesResponse | null;
-  submitForm: () => Promise<void>;
+  submitForm: () => Promise<ProblemSpacesResponse | null>;
   resetForm: () => void;
   clearError: () => void;
 }
@@ -47,7 +47,7 @@ export function useProjectForm(): UseProjectFormReturn {
     }
   }, [error]);
 
-  const submitForm = useCallback(async () => {
+  const submitForm = useCallback(async (): Promise<ProblemSpacesResponse | null> => {
     try {
       setIsLoading(true);
       setError(null);
@@ -57,7 +57,7 @@ export function useProjectForm(): UseProjectFormReturn {
       const validation = validateFormData(formData);
       if (!validation.isValid) {
         setError(validation.errors.join(', '));
-        return;
+        return null;
       }
 
       // Transform form data to API format
@@ -67,6 +67,7 @@ export function useProjectForm(): UseProjectFormReturn {
       // Make API call
       const response = await apiService.getProblemSpaces(developerProfile, searchFilters);
       setResult(response);
+      return response;
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
@@ -74,6 +75,7 @@ export function useProjectForm(): UseProjectFormReturn {
         setError('An unexpected error occurred. Please try again.');
       }
       console.error('Form submission error:', err);
+      return null;
     } finally {
       setIsLoading(false);
     }

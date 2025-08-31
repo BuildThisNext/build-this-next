@@ -16,7 +16,6 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
     formData,
     updateFormData,
     submissionState,
-    result,
     submitForm,
     clearError,
   } = useProjectForm();
@@ -37,10 +36,10 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
       onStartSubmit();
     }
     
-    await submitForm();
+    const response = await submitForm();
     
-    if (result) {
-      onSubmit(result);
+    if (response) {
+      onSubmit(response);
     }
   };
 

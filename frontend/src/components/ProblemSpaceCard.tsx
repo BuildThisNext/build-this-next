@@ -266,7 +266,7 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
           onClick={handleSelect}
           aria-label={`Select ${problemSpace.title}`}
         >
-          <span>Select this project</span>
+          <span>Claim and print this project</span>
           <span className="arrow">→</span>
         </button>
       </div>

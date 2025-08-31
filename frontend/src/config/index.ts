@@ -4,7 +4,7 @@ export const config = {
   api: {
     baseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000',
     endpoints: {
-      problemSpaces: '/api/v1/projects/problem-spaces',
+      problemSpaces: '/api/projects/problem-spaces',
     },
   },
   // App Configuration

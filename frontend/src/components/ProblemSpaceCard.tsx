@@ -15,9 +15,129 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
   const [showAllSolutions, setShowAllSolutions] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'requirements' | 'details'>('overview');
 
-  const handleSelect = () => {
-    console.log(`Selected problem space: ${problemSpace.problem_space_id}`);
-    // Add your implementation for selecting a problem space
+  const handleClaimAndPrint = () => {
+    const markdownContent = generateMarkdown();
+    downloadMarkdown(markdownContent, `${problemSpace.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.md`);
+    claimProject();
+  };
+
+  const generateMarkdown = () => {
+    const problemIdentification = problemSpace.problem_identification;
+    const problemField = problemSpace.problem_field;
+    const valueIdentification = problemSpace.value_identification;
+    const solutionType = problemSpace.solution_type;
+    const projectDuration = problemSpace.project_duration_estimator;
+
+    const weeks = getEstimatedWeeks();
+
+    let markdown = `# ${problemSpace.title}\n\n`;
+    
+    markdown += `## Project Overview\n\n`;
+    markdown += `${problemIdentification?.description || 'No description available'}\n\n`;
+    
+    if (weeks) {
+      markdown += `**Estimated Duration:** ${weeks} weeks\n\n`;
+    }
+    
+    if (projectDuration?.complexity_score) {
+      markdown += `**Complexity Score:** ${projectDuration.complexity_score}/10\n\n`;
+    }
+
+    if (problemField?.primary_field) {
+      markdown += `**Primary Field:** ${problemField.primary_field}\n\n`;
+    }
+
+    if (valueIdentification?.value_score) {
+      markdown += `**Value Score:** ${valueIdentification.value_score}/10\n\n`;
+    }
+
+    markdown += generateRequirementsSection(problemIdentification);
+    markdown += generatePainPointsSection(problemIdentification);
+    markdown += generateTargetUsersSection(problemField);
+    markdown += generateSolutionTypesSection(solutionType);
+    markdown += generateComplexityFactorsSection(projectDuration);
+    markdown += generateRiskFactorsSection(projectDuration);
+
+    markdown += `---\n\n`;
+    markdown += `*Generated on ${new Date().toLocaleDateString()} by BuildThisNext*\n`;
+
+    return markdown;
+  };
+
+  const generateRequirementsSection = (problemIdentification: ApiProblemSpace['problem_identification']) => {
+    if (!problemIdentification?.functional_requirements?.length) return '';
+    
+    let section = `## Functional Requirements\n\n`;
+    problemIdentification.functional_requirements.forEach((req: string) => {
+      section += `- [ ] ${req}\n`;
+    });
+    return section + `\n`;
+  };
+
+  const generatePainPointsSection = (problemIdentification: ApiProblemSpace['problem_identification']) => {
+    if (!problemIdentification?.pain_points?.length) return '';
+    
+    let section = `## Key Pain Points\n\n`;
+    problemIdentification.pain_points.forEach((point: string) => {
+      section += `- ${point}\n`;
+    });
+    return section + `\n`;
+  };
+
+  const generateTargetUsersSection = (problemField: ApiProblemSpace['problem_field']) => {
+    if (!problemField?.target_users?.length) return '';
+    
+    let section = `## Target Users\n\n`;
+    problemField.target_users.forEach((user: string) => {
+      section += `- ${user}\n`;
+    });
+    return section + `\n`;
+  };
+
+  const generateSolutionTypesSection = (solutionType: ApiProblemSpace['solution_type']) => {
+    if (!solutionType?.potential_solution_types?.length) return '';
+    
+    let section = `## Potential Solution Types\n\n`;
+    solutionType.potential_solution_types.forEach((type: string) => {
+      section += `- ${type.replace('_', ' ')}\n`;
+    });
+    return section + `\n`;
+  };
+
+  const generateComplexityFactorsSection = (projectDuration: ApiProblemSpace['project_duration_estimator']) => {
+    if (!projectDuration?.complexity_factors?.length) return '';
+    
+    let section = `## Complexity Factors\n\n`;
+    projectDuration.complexity_factors.forEach((factor: string) => {
+      section += `- ${factor}\n`;
+    });
+    return section + `\n`;
+  };
+
+  const generateRiskFactorsSection = (projectDuration: ApiProblemSpace['project_duration_estimator']) => {
+    if (!projectDuration?.risk_factors?.length) return '';
+    
+    let section = `## Risk Factors\n\n`;
+    projectDuration.risk_factors.forEach((risk: string) => {
+      section += `- ${risk}\n`;
+    });
+    return section + `\n`;
+  };
+
+  const downloadMarkdown = (content: string, filename: string) => {
+    const blob = new Blob([content], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const claimProject = () => {
+    console.log(`Claiming project: ${problemSpace.problem_space_id}`);
   };
 
   const handleExpandToggle = (e: React.MouseEvent) => {
@@ -263,7 +383,7 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
       <div className="card-footer">
         <button 
           className="select-button"
-          onClick={handleSelect}
+          onClick={handleClaimAndPrint}
           aria-label={`Select ${problemSpace.title}`}
         >
           <span>Claim and print this project</span>

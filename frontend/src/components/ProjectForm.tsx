@@ -7,20 +7,24 @@ interface ProjectFormProps {
 
 const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit }) => {
   const [projectPurpose, setProjectPurpose] = useState<string>(
-    "I want to take part in a competition."
+    "I want to take part in a competitiond."
   );
   const [projectDuration, setProjectDuration] = useState<number>(4); // 2-8 weeks slider
-  const [hoursPerWeek, setHoursPerWeek] = useState<string>("10");
+  const [hoursPerWeek, setHoursPerWeek] = useState<number>(10);
   const [projectTypes, setProjectTypes] = useState<{
     web: boolean;
     desktop: boolean;
     mobile: boolean;
     iotRobotics: boolean;
+    aiMl: boolean;
+    other: boolean;
   }>({
     web: true,
     desktop: false,
     mobile: true,
     iotRobotics: true,
+    aiMl: false,
+    other: false,
   });
 
   const handleCheckboxChange = (type: keyof typeof projectTypes) => {
@@ -117,11 +121,13 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit }) => {
             How many hours can you set aside per week?
           </label>
           <input
-            type="text"
+            type="number"
             id="hours-per-week"
             value={hoursPerWeek}
-            onChange={(e) => setHoursPerWeek(e.target.value)}
+            onChange={(e) => setHoursPerWeek(Number(e.target.value))}
             className="text-input"
+            max={168}
+            min={1}
           />
         </div>
 
@@ -169,6 +175,26 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit }) => {
                 onChange={() => handleCheckboxChange("iotRobotics")}
               />
               <label htmlFor="iot-robotics">IoT/Robotics</label>
+            </div> 
+            
+            <div className="checkbox-item">
+              <input
+                type="checkbox"
+                id="ai-ml"
+                checked={projectTypes.aiMl}
+                onChange={() => handleCheckboxChange("aiMl")}
+              />
+              <label htmlFor="ai-ml">AI/ML</label>
+            </div>
+
+            <div className="checkbox-item">
+              <input
+                type="checkbox"
+                id="other"
+                checked={projectTypes.other}
+                onChange={() => handleCheckboxChange("other")}
+              />
+              <label htmlFor="other">Other</label>
             </div>
           </div>
         </div>

@@ -56,12 +56,12 @@ const App: React.FC = () => {
               <div className="hero-decoration decoration-3"></div>
               
               <div className="hero-content">
-                <h1>Get started on your next groundbreaking STEM project.</h1>
+                <h1>Great products start with great problems.</h1>
+                {/* <h2>Focus on the "why" and let your creativity handle the "how."</h2> */}
                 <p>
-                  BuildThisNext helps developers and innovators discover tailored project ideas based on their skills,
-                  interests, and constraints. Simply input your preferences, explore dynamic problem spaces, and turn
-                  ideas into reality. No predefined solutions—just structured challenges designed to inspire creativity.
-                  Ready to innovate? Let's build something amazing!
+                  Too many developers jump straight to "Should I use React or Vue?" without asking "What problem am I solving?" We flip that script. Get matched with meaningful challenges based on your goals and constraints. The problem space is curated—the solution is entirely yours to imagine and build.
+                </p>
+                <p><b>Ready to innovate? Let's build something amazing!</b>
                 </p>
                 <button className="primary-button" onClick={scrollToForm}>
                   Start Now <span className="arrow-down">↓</span>
@@ -73,8 +73,8 @@ const App: React.FC = () => {
               ref={projectFormRef} 
               className={`content-section ${isFormVisible ? 'visible' : ''}`}
             >
-              <h2 className="section-title">Tell us about your project</h2>
-              
+              <h2 className="section-title">Tell us your preferences</h2>
+
               {!formSubmitted ? (
                 <ProjectForm onSubmit={handleFormSubmit} />
               ) : (

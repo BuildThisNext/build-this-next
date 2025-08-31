@@ -21,26 +21,26 @@ class GoalScoreRanges:
 
     RANGES = {
         Goal.PORTFOLIO_PROJECT: {
-            "originality_score": {"min": 7, "max": 10},
-            "complexity_score": {"min": 4, "max": 7},
-            "value_score": {"min": 6, "max": 10},
+            "originality_score": {"min": 5, "max": 10},
+            "complexity_score": {"min": 3, "max": 9},
+            "value_score": {"min": 5, "max": 10},
         },
         Goal.LEARN_SKILLS: {
+            "complexity_score": {"min": 2, "max": 9},
+            "value_score": {"min": 4, "max": 10},
+        },
+        Goal.COMPETITION: {
+            "originality_score": {"min": 6, "max": 10},
             "complexity_score": {"min": 3, "max": 8},
             "value_score": {"min": 5, "max": 10},
         },
-        Goal.COMPETITION: {
-            "originality_score": {"min": 7, "max": 10},
-            "complexity_score": {"min": 4, "max": 7},
+        Goal.SOLVE_PROBLEM: {
+            "social_impact_score": {"min": 6, "max": 10},
             "value_score": {"min": 6, "max": 10},
         },
-        Goal.SOLVE_PROBLEM: {
-            "social_impact_score": {"min": 7, "max": 10},
-            "value_score": {"min": 7, "max": 10},
-        },
         Goal.SIDE_HUSTLE: {
-            "market_potential_score": {"min": 7, "max": 10},
-            "business_viability_score": {"min": 6, "max": 10},
+            "market_potential_score": {"min": 6, "max": 10},
+            "business_viability_score": {"min": 5, "max": 10},
         },
     }
 
@@ -107,6 +107,13 @@ class GetProblemSpacesUseCase:
             problem_spaces, developer_profile
         )
 
+        # If no results found, try with relaxed filtering
+        if not filtered_problem_spaces:
+            logger.info("No problem spaces found with strict filtering, trying with relaxed criteria...")
+            filtered_problem_spaces = self._apply_relaxed_filtering(
+                problem_spaces, developer_profile
+            )
+
         # Apply semantic search if embeddings and search terms are available
         if search_filters and (search_filters.industry_tags or developer_profile.interests):
             filtered_problem_spaces = await self._apply_semantic_search(
@@ -165,7 +172,47 @@ class GetProblemSpacesUseCase:
 
             filtered_spaces.append(problem_space)
 
-        logger.info(f"Combined filtering: {total_spaces} → {len(filtered_spaces)} problem spaces")
+        logger.info(f"Combined filtering: {total_spaces} -> {len(filtered_spaces)} problem spaces")
+        
+        if len(filtered_spaces) == 0:
+            logger.warning("No problem spaces passed filtering. This may indicate overly restrictive criteria.")
+            # Log a sample of the scores to help debug
+            if problem_spaces:
+                sample = problem_spaces[0]
+                logger.info(f"Sample problem space scores - Originality: {sample.value_identification.originality_score}, "
+                          f"Complexity: {sample.project_duration_estimator.complexity_score}, "
+                          f"Value: {sample.value_identification.value_score}")
+        
+        return filtered_spaces
+
+    def _apply_relaxed_filtering(
+        self,
+        problem_spaces: List[ProblemSpace],
+        developer_profile: DeveloperProfileSchema,
+    ) -> List[ProblemSpace]:
+        """
+        Apply relaxed filtering when strict filtering returns no results.
+        Only applies basic safety and time compatibility checks.
+        """
+        filtered_spaces = []
+        total_spaces = len(problem_spaces)
+        
+        logger.info(f"Applying relaxed filtering to {total_spaces} problem spaces")
+
+        for problem_space in problem_spaces:
+            # Check safety first (basic requirement)
+            if not self._is_safety_approved(problem_space):
+                logger.info(f"Problem space {problem_space.problem_space_id} failed safety approval")
+                continue
+                
+            # Check time compatibility (still important)
+            if not self._is_compatible_with_developer(problem_space, developer_profile):
+                logger.info(f"Problem space {problem_space.problem_space_id} failed time compatibility")
+                continue
+
+            filtered_spaces.append(problem_space)
+
+        logger.info(f"Relaxed filtering: {total_spaces} -> {len(filtered_spaces)} problem spaces")
         return filtered_spaces
 
     def _passes_goal_based_filtering(
@@ -396,11 +443,11 @@ class GetProblemSpacesUseCase:
         Score and filter problem spaces based on developer preferences.
 
         This method applies the scoring logic described in the schema:
-        - portfolio_project → prioritize originality_score + moderate complexity
-        - learn_skills → prioritize complexity matching skill level + educational value
-        - competition → prioritize originality_score + moderate complexity_score
-        - solve_problem → prioritize social_impact_score + value_score
-        - side_hustle → prioritize market_potential_score + business_viability_score
+        - portfolio_project -> prioritize originality_score + moderate complexity
+        - learn_skills -> prioritize complexity matching skill level + educational value
+        - competition -> prioritize originality_score + moderate complexity_score
+        - solve_problem -> prioritize social_impact_score + value_score
+        - side_hustle -> prioritize market_potential_score + business_viability_score
         """
         scored_spaces = []
 

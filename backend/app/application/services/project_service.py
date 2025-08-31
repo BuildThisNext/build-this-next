@@ -69,7 +69,10 @@ class ProjectService:
 
         # Return 404 if no problem spaces found
         if not problem_spaces:
-            raise HTTPException(status_code=404, detail="No problem spaces found matching your criteria.")
+            raise HTTPException(
+                status_code=404, 
+                detail="No problem spaces found matching your criteria. Try adjusting your skill level, project duration, or goals."
+            )
 
         # Convert to response schema
         response_problem_spaces = self._convert_to_response_schema(
@@ -81,7 +84,7 @@ class ProjectService:
             total_count=total_count,
             page=1,  # For now, always page 1
             limit=pagination.limit,
-        )
+        ) #TODO: fix the pagination thing
 
     def _convert_to_response_schema(
         self,

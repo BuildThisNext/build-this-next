@@ -204,9 +204,9 @@ IMPORTANT:
 - Keep it focused - most problems only need 1-2 industry tags
 
 Examples of what NOT to do:
-- "Data Analytics & Machine Learning" → Focus on the problem domain instead
-- "Sports Technology" → Just "Sports Performance"
-- "Computer Vision Analysis" → Focus on the actual problem domain
+            - "Data Analytics & Machine Learning" -> Focus on the problem domain instead
+            - "Sports Technology" -> Just "Sports Performance"
+            - "Computer Vision Analysis" -> Focus on the actual problem domain
 
 Respond in valid JSON format matching the ProblemFieldResult schema. Your response should be less than 3000 characters in length."""
 

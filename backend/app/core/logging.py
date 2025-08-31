@@ -26,6 +26,7 @@ def configure_logging():
                 "filename": "app.log",
                 "formatter": "default",
                 "level": log_level,
+                "encoding": "utf-8",
             },
         },
         "loggers": {

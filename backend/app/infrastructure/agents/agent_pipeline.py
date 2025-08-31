@@ -29,7 +29,7 @@ from app.domain.entities.news import (
     ProjectDurationEstimator,
 )
 from app.domain.repositories import AgentPipelineRepository, INewsRepository
-from app.domain.repositories.llm_repository import LLMRepository, LLMProviderFactory
+from app.domain.repositories.llm_repository import LLMProviderFactory
 from app.domain.repositories.embedding_repository import EmbeddingServiceRepository
 from app.core.agent_config import AgentConfigManager
 from app.domain.entities.llm import ModelProvider

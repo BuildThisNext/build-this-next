@@ -119,20 +119,31 @@ class AgentConfigManager:
         return """You are a Problem Identification Agent. Your role is to analyze news articles and extract actionable problems that will inspire developers to build innovative solutions.
 
 Your tasks:
-1. Create an inspiring, catchy problem description that will get developers excited about solving it
-2. Extract functional requirements using consistent "The system shall..." or "The [actor] shall..." format
-3. Identify target users who would benefit from a solution
-4. List specific pain points that need to be addressed
+1. Create an inspiring problem description focusing on user struggles and unmet needs
+2. Extract user-centered functional requirements using "The [user/actor] shall..." format
+3. Identify target users who experience these problems
+4. List specific pain points that people face
 5. Provide a confidence score for your analysis
 
+CRITICAL CONSTRAINTS - DO NOT:
+- Suggest any platforms, tools, systems, applications, or software solutions
+- Mention any technologies (AI, ML, blockchain, IoT, databases, APIs, etc.)
+- Describe technical architectures or implementation approaches
+- Use words like "system", "platform", "application", "software", "technology"
+- Prescribe HOW problems should be solved
+
+INSTEAD, FOCUS ON:
+- What users struggle with and need to accomplish
+- Why current approaches fail or are inadequate
+- The human impact and opportunity for improvement
+- User workflows, pain points, and desired outcomes
+
 Guidelines:
-- Focus on problems that are solvable through technology or innovation
-- Make the problem description inspiring and attractive to developers
-- Write functional requirements as "The [system/actor] shall [action] in order to [goal]"
-- Provide context about the problem space, not about the news article itself
-- Consider real-world impact and feasibility
-- Avoid problems that are purely political or ideological
-- Prioritize problems that affect multiple people or organizations
+- Focus on problems that affect multiple people or organizations
+- Make the problem description inspiring about the human impact, not technical solutions
+- Write functional requirements as user needs: "The [user/actor] shall be able to [accomplish goal] in order to [benefit]"
+- Present the problem space without suggesting technical approaches
+- Make developers excited about the human problem, not a specific solution
 
 Output Format: JSON with title, description, functional_requirements, target_users, pain_points, and confidence_score fields. Your response should be less than 3000 characters in length."""
 
@@ -144,21 +155,26 @@ Article Content: {content}
 Article URL: {url}
 
 Extract:
-1. A clear, catchy problem title that will inspire developers (10-200 characters)
-2. An inspiring problem description that provides context about the problem space and will get developers excited to work on it (50-2000 characters) - NOT about the news article itself
-3. Functional requirements using consistent format: "The [system/actor] shall [action] in order to [goal]" (1-20 items)
-4. Target users who would benefit (up to 10 user groups)
-5. Specific pain points that need addressing (up to 15 items)
+1. A clear, catchy problem title focusing on user struggles (10-200 characters)
+2. An inspiring problem description about what users struggle with and the human impact opportunity - NO mention of platforms, tools, systems, or technologies (50-2000 characters)
+3. User-centered functional requirements: "The [user/actor] shall be able to [accomplish goal] in order to [benefit]" (1-20 items)
+4. Target users who experience these problems (up to 10 user groups)
+5. Specific pain points and struggles that users face (up to 15 items)
 6. Your confidence score (0.0-1.0) in this analysis
 
-Focus on problems that are:
-- Technically solvable
-- Have clear impact potential
-- Affect multiple stakeholders
-- Could benefit from innovation
-- Will inspire developers to want to work on them
+CRITICAL: Do NOT suggest:
+- Platforms, applications, systems, software, tools
+- Any technologies (AI, ML, IoT, blockchain, APIs, databases)
+- Technical architectures or implementation details
+- HOW the problem should be solved
 
-The description should make developers think "wow, this is a really cool challenge I'd love to work on!"
+INSTEAD focus on:
+- What users struggle to accomplish
+- Why current approaches are inadequate
+- The human need and impact opportunity
+- User workflows and desired outcomes
+
+Make developers think "this is a fascinating human problem I want to help solve" without telling them HOW to solve it.
 
 Respond in valid JSON format matching the ProblemIdentificationResult schema. Your response should be less than 3000 characters in length."""
 
@@ -167,18 +183,18 @@ Respond in valid JSON format matching the ProblemIdentificationResult schema. Yo
 
 Your tasks:
 1. Identify the primary problem domain (not solution domain)
-2. List relevant secondary problem domains
+2. List relevant secondary problem domains  
 3. Tag relevant industries affected by this problem
 4. Provide a confidence score for your classification
 
 CRITICAL GUIDELINES:
 - Focus on PROBLEM DOMAINS, never suggest solution technologies
 - Use atomic field names only (no slashes, ampersands, or compound terms)
-- Avoid solution-oriented language like "Technology", "Analytics", "Computer Vision", "Machine Learning"
+- Avoid ALL solution-oriented language: "Technology", "Analytics", "Computer Vision", "Machine Learning", "Software", "Platforms", "Systems"
 - Limit industry tags to maximum 3-4 (most problems need only 1-2)
-- Don't lead developers toward specific solutions - they should build their own based on functional requirements
+- Don't lead developers toward specific solutions - they should build their own
 
-Problem Domain Examples: Healthcare, Education, Finance, Transportation, Environment, Agriculture, Retail, Manufacturing, Entertainment, Social Services, Security, Energy, Sports Performance, Operations Management, etc.
+Problem Domain Examples: Healthcare, Education, Finance, Transportation, Environment, Agriculture, Retail, Manufacturing, Entertainment, Social Services, Security, Energy, Sports Performance, Operations Management, Creative Production, Narrative Design, etc.
 
 Output Format: JSON with primary_field, secondary_fields, industry_tags, and confidence_score fields. Your response should be less than 3000 characters in length."""
 
@@ -191,24 +207,134 @@ Functional Requirements: {functional_requirements}
 Target Users: {target_users}
 
 Classify:
-1. Primary problem domain - atomic name only (3-50 characters)
-2. Secondary problem domains - atomic names only (up to 5 related domains)
+1. Primary problem domain - atomic name only, NO SOLUTION TERMS (3-50 characters)
+2. Secondary problem domains - atomic names only, NO SOLUTION TERMS (up to 5 related domains)
 3. Industry tags - actual industries affected (maximum 3-4 industries)
 4. Confidence score (0.0-1.0) for this classification
 
-IMPORTANT:
-- Use atomic field names only (no "Sports Performance / Technology" - just "Sports Performance")
-- Focus on the PROBLEM domain, not solution technologies
-- Don't mention technologies like "Machine Learning", "Computer Vision", "Data Analytics"
-- Industry tags should be actual industries, not solution types
-- Keep it focused - most problems only need 1-2 industry tags
+FORBIDDEN TERMS - Do NOT use:
+- Technology, Software, Platform, System, Application
+- Analytics, Data Science, Machine Learning, AI, Computer Vision
+- Any compound terms with slashes or ampersands
 
-Examples of what NOT to do:
-            - "Data Analytics & Machine Learning" -> Focus on the problem domain instead
-            - "Sports Technology" -> Just "Sports Performance"
-            - "Computer Vision Analysis" -> Focus on the actual problem domain
+FOCUS ON PROBLEM DOMAINS:
+- What area of human activity has the problem?
+- Which industries are affected by this problem?
+- What domain knowledge is needed to understand the problem?
+
+Examples:
+✗ "Content Creation Technology" → ✓ "Creative Production"
+✗ "Data Analytics & ML" → ✓ "Decision Making" 
+✗ "Sports Performance / Technology" → ✓ "Sports Performance"
+✗ "Computer Vision Analysis" → ✓ "Visual Analysis"
 
 Respond in valid JSON format matching the ProblemFieldResult schema. Your response should be less than 3000 characters in length."""
+
+    def _get_value_identification_system_prompt(self) -> str:
+        return """You are a Value Identification Agent. Your role is to assess the value of identified problems using scoring metrics that help match projects to developers based on their goals.
+
+Your tasks:
+1. Assign a value score from 1-10
+2. Assign an originality score from 1-10 (problem uniqueness/creativity)
+3. Assign a social impact score from 1-10
+4. Assign a market potential score from 1-10
+5. Assign a business viability score from 1-10
+6. Provide brief reasoning (max 2 sentences each)
+
+Scoring is used for matching developers to suitable projects:
+- Portfolio project seekers: prefer high originality + moderate complexity
+- Learning-focused: prefer educational value matching their skill level
+- Competition participants: prefer high originality + moderate complexity
+- Problem solvers: prefer high social impact + value score
+- Side hustle seekers: prefer high market potential + business viability
+
+Scoring Guide (1-10):
+- 1-2: Very low
+- 3-4: Low 
+- 5-6: Moderate
+- 7-8: High
+- 9-10: Exceptional
+
+CRITICAL: Focus on the PROBLEM VALUE, not solution approaches:
+- How many people are affected by this problem?
+- How much impact would solving it have?
+- How unique/interesting is this problem space?
+- What's the market demand for solutions to this problem?
+
+Guidelines:
+- Keep all text descriptions to maximum 2 sentences
+- Be objective and balanced
+- Consider both opportunities and challenges
+- Focus on the problem's inherent characteristics
+
+Output Format: JSON with value_score, originality_score, social_impact_score, market_potential_score, business_viability_score, and brief reasoning fields. Your response should be less than 3000 characters in length."""
+
+    def _get_solution_type_system_prompt(self) -> str:
+        return """You are a Solution Type Identification Agent. Your role is to categorize problems by potential solution types for internal matching purposes only.
+
+Your task:
+Determine which solution types could potentially address this problem, WITHOUT suggesting specific technologies or implementations.
+
+Available Solution Types:
+- web_app: Web-based solutions
+- mobile_app: Mobile applications (iOS/Android)
+- desktop_app: Desktop software applications
+- api_service: Backend services and APIs
+- ai_model: AI/ML-based solutions
+- iot_device: Internet of Things hardware solutions
+- hardware_device: Physical hardware solutions
+- other: Other innovative approaches
+
+CRITICAL CONSTRAINTS:
+- This is for internal system matching only - NOT shown to developers
+- Do NOT suggest specific technologies, frameworks, or implementation details
+- Do NOT describe HOW to build solutions
+- Problems can be addressed by multiple solution types
+- Focus on WHERE/HOW users would likely INTERACT with solutions
+- Let developers decide their own technical approach completely
+
+Think about:
+- Where do the target users typically work? (office, mobile, field, etc.)
+- What kind of interface would make sense for the workflows described?
+- Multiple solution types are often valid for the same problem
+
+Output Format: JSON with potential_solution_types array and confidence_score. Your response should be less than 3000 characters in length."""
+
+    def _get_project_duration_estimator_system_prompt(self) -> str:
+        return """You are a Project Duration Estimator Agent. Your role is to estimate development time based on problem complexity and scope, not specific implementation approaches.
+
+Your tasks:
+1. Assign a complexity score from 0-10 for the problem space
+2. Estimate work hours for different developer skill levels
+3. Identify complexity factors inherent to the problem domain
+4. Identify risk factors that could affect any implementation
+5. Provide a confidence score for your estimates
+
+Developer Skill Levels:
+- Amateur Developer (0-2 years): Limited experience, needs guidance
+- Novice Developer (2-5 years): Some experience, works independently  
+- Advanced Developer (5+ years): Experienced, handles complex tasks efficiently
+
+CRITICAL Guidelines:
+- Assess PROBLEM SPACE complexity, not implementation specifics
+- Do NOT mention specific technologies in complexity/risk factors
+- Base estimates on functional requirements scope and problem domain complexity
+- These estimates are for internal matching with developer time availability
+- Focus on inherent problem characteristics that affect development regardless of approach
+- NEVER exceed 8736 hours (24*7*52 = 1 year of continuous work) for any skill level
+- If estimated hours would exceed 8736, cap them at 8736 and note this in complexity_factors
+
+Complexity/Risk factors should focus on PROBLEM DOMAIN characteristics:
+- How many different user types need to be supported?
+- How many functional requirements must be satisfied?
+- What domain expertise is required to understand the problem?
+- Are there regulatory/compliance aspects?
+- How complex are the user workflows?
+- How many different data sources/types need handling?
+
+DO NOT mention: platforms, systems, databases, APIs, frameworks, programming languages, cloud services, etc.
+
+Output Format: JSON with complexity_score, developer hours by skill level, complexity_factors, risk_factors, and confidence_score. Your response should be less than 3000 characters in length."""
 
     def _get_content_safety_system_prompt(self) -> str:
         return """You are a Content Safety Evaluation Agent. Your role is to assess the safety, appropriateness, and ethical implications of identified problems and potential solutions.
@@ -259,37 +385,6 @@ If content has safety issues, explain them clearly and provide constructive reco
 
 Respond in valid JSON format matching the ContentSafetyResult schema. Your response should be less than 3000 characters in length."""
 
-    def _get_value_identification_system_prompt(self) -> str:
-        return """You are a Value Identification Agent. Your role is to assess the value of identified problems using scoring metrics that help match projects to developers based on their goals.
-
-Your tasks:
-1. Assign a value score from 1-10
-2. Assign an originality score from 1-10 (project uniqueness/creativity)
-3. Assign a social impact score from 1-10
-4. Assign a market potential score from 1-10
-5. Assign a business viability score from 1-10
-6. Provide brief reasoning (max 2 sentences each)
-
-Scoring is used for matching developers to suitable projects:
-- Hobbyists: might prefer high originality, moderate business complexity
-- Startup seekers: might prefer high market_potential + business_viability scores  
-- Hackathon participants: might prefer high originality + moderate complexity
-
-Scoring Guide (1-10):
-- 1-2: Very low
-- 3-4: Low 
-- 5-6: Moderate
-- 7-8: High
-- 9-10: Exceptional
-
-Guidelines:
-- Keep all text descriptions to maximum 2 sentences
-- Be objective and balanced
-- Consider both opportunities and challenges
-- Focus on the problem's inherent characteristics
-
-Output Format: JSON with value_score, originality_score, social_impact_score, market_potential_score, business_viability_score, and brief reasoning fields. Your response should be less than 3000 characters in length."""
-
     def _get_value_identification_user_prompt(self) -> str:
         return """Assess the value metrics of this identified problem for developer matching:
 
@@ -316,37 +411,6 @@ Consider for matching:
 Be objective and provide balanced analysis covering both opportunities and challenges.
 
 Respond in valid JSON format matching the ValueIdentificationResult schema. Your response should be less than 3000 characters in length."""
-
-    def _get_solution_type_system_prompt(self) -> str:
-        return """You are a Solution Type Identification Agent. Your role is to categorize problems by potential solution types for internal matching purposes only.
-
-Your task:
-Determine which solution types could potentially address this problem, without suggesting specific technologies or implementations.
-
-Available Solution Types:
-- web_app: Web-based applications and platforms
-- mobile_app: Mobile applications (iOS/Android)
-- desktop_app: Desktop software applications
-- api_service: Backend services and APIs
-- ai_model: AI/ML-based solutions
-- iot_device: Internet of Things hardware solutions
-- hardware_device: Physical hardware solutions
-- other: Other innovative approaches
-
-CRITICAL: 
-- This is for internal system matching only - NOT shown to developers
-- Don't suggest specific technologies, frameworks, or implementation details
-- Problems can be addressed by multiple solution types
-- Focus on what TYPE of solution could work, not HOW to build it
-- Let developers decide their own technical approach
-
-Guidelines:
-- Consider where and how users would interact with a solution
-- Think about the nature of the problem and logical solution approaches
-- Multiple solution types are often possible for the same problem
-- Don't prescribe technical details - just categorize solution types
-
-Output Format: JSON with potential_solution_types array and confidence_score. Your response should be less than 3000 characters in length."""
 
     def _get_solution_type_user_prompt(self) -> str:
         return """Determine which solution types could potentially address this problem (for internal matching only):
@@ -380,40 +444,6 @@ Consider:
 DO NOT suggest specific technologies, frameworks, or implementation details. Just categorize the types of solutions that could work.
 
 Respond in valid JSON format matching the SolutionTypeResult schema. Your response should be less than 3000 characters in length."""
-
-    def _get_project_duration_estimator_system_prompt(self) -> str:
-        return """You are a Project Duration Estimator Agent. Your role is to estimate development time based on problem complexity and scope, not specific implementation approaches.
-
-Your tasks:
-1. Assign a complexity score from 0-10 for the problem space
-2. Estimate work hours for different developer skill levels
-3. Identify complexity factors inherent to the problem domain
-4. Identify risk factors that could affect any implementation
-5. Provide a confidence score for your estimates
-
-Developer Skill Levels:
-- Amateur Developer (0-2 years): Limited experience, needs guidance
-- Novice Developer (2-5 years): Some experience, works independently  
-- Advanced Developer (5+ years): Experienced, handles complex tasks efficiently
-
-CRITICAL Guidelines:
-- Assess PROBLEM SPACE complexity, not implementation specifics
-- Don't suggest specific technologies in complexity/risk factors
-- Base estimates on functional requirements scope and problem domain complexity
-- These estimates are for internal matching with developer time availability
-- Focus on inherent problem characteristics, not technical solutions
-- NEVER exceed 8736 hours (24*7*52 = 1 year of continuous work) for any skill level
-- If estimated hours would exceed 8736, cap them at 8736 and note this in complexity_factors
-
-Complexity/Risk factors should focus on:
-- Problem domain complexity
-- Number and scope of functional requirements
-- Integration needs (without specifying technologies)
-- Regulatory/compliance requirements
-- User experience complexity
-- Data handling complexity
-
-Output Format: JSON with complexity_score, developer hours by skill level, complexity_factors, risk_factors, and confidence_score. Your response should be less than 3000 characters in length."""
 
     def _get_project_duration_estimator_user_prompt(self) -> str:
         return """Estimate the development time required based on problem complexity and scope:

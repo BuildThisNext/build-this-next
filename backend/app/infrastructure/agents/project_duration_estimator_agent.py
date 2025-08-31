@@ -5,7 +5,6 @@ from app.domain.entities.agents import (
     ProjectDurationEstimatorResult,
     ProblemIdentificationResult,
     ProblemFieldResult,
-    SolutionTypeResult,
     AgentConfig,
     AgentType
 )

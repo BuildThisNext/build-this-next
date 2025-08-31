@@ -62,4 +62,13 @@ class ProblemSpacesResponseSchema(BaseModel):
     problem_spaces: List[ProblemSpaceResponseSchema]
     total_count: int
     page: int
-    limit: int 
+    limit: int
+
+class ClaimProblemSpaceRequestSchema(BaseModel):
+    problem_space_id: str
+
+class ClaimProblemSpaceResponseSchema(BaseModel):
+    problem_space_id: str
+    title: str
+    claimed_at: str
+    message: str 

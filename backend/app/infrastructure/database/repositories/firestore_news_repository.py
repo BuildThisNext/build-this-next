@@ -173,11 +173,11 @@ class FirestoreNewsRepository(INewsRepository):
     async def _process_problem_spaces_docs(
         self,
         docs,
-        skill_level: str,
-        available_hours: int,
-        project_duration_weeks: int,
-        project_types: List[str],
-        goals: List[str],
+        _skill_level: str,
+        _available_hours: int,
+        _project_duration_weeks: int,
+        _project_types: List[str],
+        _goals: List[str],
         industry_tags: Optional[List[str]] = None
     ) -> List[ProblemSpace]:
         """Process and filter problem space documents."""
@@ -451,3 +451,48 @@ class FirestoreNewsRepository(INewsRepository):
 
         logger.info("No unprocessed articles found.")
         return None
+
+    async def claim_problem_space(self, problem_space_id: str) -> ProblemSpace:
+        """Claim a problem space by moving it from problem-spaces to claimed collection."""
+        logger.info(f"Claiming problem space {problem_space_id}")
+        start_time = datetime.now()
+
+        try:
+            # Get the problem space document from problem-spaces collection
+            problem_space_ref = self._db.collection("problem-spaces").document(problem_space_id)
+            problem_space_doc = await problem_space_ref.get()
+
+            if not problem_space_doc.exists:
+                raise ValueError(f"Problem space {problem_space_id} not found")
+
+            # Get the document data
+            problem_space_data = problem_space_doc.to_dict()
+            
+            if problem_space_data is None:
+                raise ValueError(f"Problem space {problem_space_id} has no data")
+            
+            # Clean the data to match ProblemSpace entity structure
+            self._clean_problem_space_data(problem_space_data)
+            
+            # Add claimed timestamp
+            problem_space_data["claimed_at"] = datetime.now()
+            
+            # Create the problem space in claimed collection
+            claimed_ref = self._db.collection("claimed").document(problem_space_id)
+            
+            await claimed_ref.set(problem_space_data)
+            
+            # Delete from problem-spaces collection
+            await problem_space_ref.delete()
+            
+            # Convert back to ProblemSpace entity
+            problem_space = ProblemSpace.model_validate(problem_space_data)
+            
+            duration = (datetime.now() - start_time).total_seconds() * 1000
+            logger.info(f"Problem space {problem_space_id} claimed successfully in {duration:.2f}ms")
+            
+            return problem_space
+            
+        except Exception as e:
+            logger.error(f"Error claiming problem space {problem_space_id}: {e}", exc_info=True)
+            raise

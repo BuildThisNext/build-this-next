@@ -54,3 +54,8 @@ class INewsRepository(ABC):
     ) -> Tuple[List[ProblemSpace], int]:
         """Retrieve problem spaces with filtering and pagination."""
         pass
+
+    @abstractmethod
+    async def claim_problem_space(self, problem_space_id: str) -> ProblemSpace:
+        """Claim a problem space by moving it from problem-spaces to claimed collection."""
+        pass

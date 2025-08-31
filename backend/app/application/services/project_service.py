@@ -9,12 +9,17 @@ from app.infrastructure.embedding.embedding_service import EmbeddingService
 from app.application.use_cases.projects.get_problem_spaces_use_case import (
     GetProblemSpacesUseCase,
 )
+from app.application.use_cases.projects.claim_problem_space_use_case import (
+    ClaimProblemSpaceUseCase,
+)
 from app.api.v1.schemas.projects import (
     DeveloperProfileSchema,
     SearchFiltersSchema,
     PaginationSchema,
     ProblemSpaceResponseSchema,
     ProblemSpacesResponseSchema,
+    ClaimProblemSpaceRequestSchema,
+    ClaimProblemSpaceResponseSchema,
     Goal,
 )
 
@@ -32,6 +37,7 @@ class ProjectService:
         self.get_problem_spaces_use_case = GetProblemSpacesUseCase(
             news_repository, embedding_service
         )
+        self.claim_problem_space_use_case = ClaimProblemSpaceUseCase(news_repository)
 
     def save_project(self, project_data: ProjectDTO) -> Project:
         # Convert string ideas to ProjectIdea objects
@@ -70,8 +76,8 @@ class ProjectService:
         # Return 404 if no problem spaces found
         if not problem_spaces:
             raise HTTPException(
-                status_code=404, 
-                detail="No problem spaces found matching your criteria. Try adjusting your skill level, project duration, or goals."
+                status_code=404,
+                detail="No problem spaces found matching your criteria. Try adjusting your skill level, project duration, or goals.",
             )
 
         # Convert to response schema
@@ -82,9 +88,44 @@ class ProjectService:
         return ProblemSpacesResponseSchema(
             problem_spaces=response_problem_spaces,
             total_count=total_count,
-            page=1,  # For now, always page 1
+            page=1,
             limit=pagination.limit,
-        ) #TODO: fix the pagination thing
+        )
+
+    async def claim_problem_space(
+        self, request: ClaimProblemSpaceRequestSchema
+    ) -> ClaimProblemSpaceResponseSchema:
+        """
+        Claim a problem space by moving it from problem-spaces to claimed collection.
+
+        Returns:
+            ClaimProblemSpaceResponseSchema with claimed problem space details
+        """
+        try:
+            claimed_problem_space = await self.claim_problem_space_use_case.execute(
+                request.problem_space_id
+            )
+
+            # Get the claimed_at timestamp from the data
+            claimed_at = getattr(
+                claimed_problem_space, "claimed_at", claimed_problem_space.updated_at
+            )
+
+            return ClaimProblemSpaceResponseSchema(
+                problem_space_id=claimed_problem_space.problem_space_id,
+                title=claimed_problem_space.title,
+                claimed_at=str(claimed_at),
+                message="Problem space claimed successfully",
+            )
+
+        except ValueError as e:
+            raise HTTPException(
+                status_code=404, detail=f"Problem space not found: {str(e)}"
+            )
+        except Exception as e:
+            raise HTTPException(
+                status_code=500, detail=f"Failed to claim problem space: {str(e)}"
+            )
 
     def _convert_to_response_schema(
         self,
@@ -182,7 +223,9 @@ class ProjectService:
             return self._get_side_hustle_reasoning(problem_space)
         return None
 
-    def _get_portfolio_project_reasoning(self, problem_space: ProblemSpace) -> Optional[str]:
+    def _get_portfolio_project_reasoning(
+        self, problem_space: ProblemSpace
+    ) -> Optional[str]:
         """Get reasoning for portfolio project goal."""
         if problem_space.value_identification.originality_score >= 7:
             return "High originality score makes it great for portfolio"
@@ -195,7 +238,9 @@ class ProjectService:
             return "Moderate complexity perfect for skill development"
         return None
 
-    def _get_solve_problem_reasoning(self, problem_space: ProblemSpace) -> Optional[str]:
+    def _get_solve_problem_reasoning(
+        self, problem_space: ProblemSpace
+    ) -> Optional[str]:
         """Get reasoning for solve problem goal."""
         if problem_space.value_identification.social_impact_score >= 7:
             return "High social impact aligns with problem-solving goals"

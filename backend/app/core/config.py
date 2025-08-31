@@ -1,5 +1,6 @@
 from pydantic_settings import BaseSettings
 from typing import Dict, Any, List, Optional
+from app.domain.entities.llm import ModelProvider
 
 class Settings(BaseSettings):
     EVENT_REGISTRY_API_KEY: str  # Will be loaded from environment
@@ -29,6 +30,10 @@ class Settings(BaseSettings):
     LANGCHAIN_ENABLE_STREAMING: bool = True
     LANGCHAIN_LOG_MODEL_OVERRIDES: List[str] = ["gpt-5-mini-2025-08-07"]
     
+    # Embedding settings
+    EMBEDDING_PROVIDER: str = "openai"
+    EMBEDDING_MODEL: str = "text-embedding-3-small"
+    
     class Config:
         env_file = ".env"
     
@@ -49,6 +54,19 @@ class Settings(BaseSettings):
                 "api_key": self.GOOGLE_API_KEY,
             }
         }
+    
+    def get_embedding_model(self) -> str:
+        """Get the embedding model name."""
+        return self.EMBEDDING_MODEL
+    
+    def get_embedding_provider(self) -> Optional[ModelProvider]:
+        """Get the embedding provider enum."""
+        if not self.EMBEDDING_PROVIDER:
+            return None
+        try:
+            return ModelProvider(self.EMBEDDING_PROVIDER)
+        except ValueError:
+            return None
 
 settings = Settings() #type: ignore
 # added "type: ignore" because variables are set in the .env file and therefore the type error does not apply

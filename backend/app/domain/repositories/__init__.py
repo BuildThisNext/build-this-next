@@ -9,6 +9,7 @@ from .llm_repository import (
     PromptRepository, 
     LLMProviderFactory
 )
+from .embedding_repository import EmbeddingServiceRepository
 from .agent_repository import (
     BaseAgentRepository,
     ProblemIdentificationAgentRepository,
@@ -28,6 +29,7 @@ __all__ = [
     "EmbeddingRepository",
     "PromptRepository",
     "LLMProviderFactory",
+    "EmbeddingServiceRepository",
     "BaseAgentRepository",
     "ProblemIdentificationAgentRepository",
     "ProblemFieldAgentRepository", 

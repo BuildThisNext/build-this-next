@@ -30,6 +30,7 @@ from app.domain.entities.news import (
 )
 from app.domain.repositories import AgentPipelineRepository, INewsRepository
 from app.domain.repositories.llm_repository import LLMRepository, LLMProviderFactory
+from app.domain.repositories.embedding_repository import EmbeddingServiceRepository
 from app.core.agent_config import AgentConfigManager
 from app.domain.entities.llm import ModelProvider
 
@@ -51,10 +52,12 @@ class AgentPipeline(AgentPipelineRepository):
         llm_factory: LLMProviderFactory,
         news_repository: INewsRepository,
         config_manager: Optional[AgentConfigManager] = None,
+        embedding_service: Optional[EmbeddingServiceRepository] = None,
     ):
         self.llm_factory = llm_factory
         self.news_repository = news_repository
         self.config_manager = config_manager or AgentConfigManager()
+        self.embedding_service = embedding_service
         self.logger = logging.getLogger(__name__)
 
         # Initialize agents
@@ -111,6 +114,11 @@ class AgentPipeline(AgentPipelineRepository):
             await self._process_agent_stage_for_article(
                 agent_type, agent_input, pipeline_result
             )
+
+        # Generate embeddings if pipeline was successful and embedding service is available
+        if (pipeline_result.final_status == ProcessingStatus.IN_PROGRESS and 
+            self.embedding_service is not None):
+            await self._generate_embeddings_for_pipeline_result(pipeline_result)
 
         self._finalize_pipeline_result(pipeline_result)
         await self.news_repository.save_pipeline_results(
@@ -208,6 +216,32 @@ class AgentPipeline(AgentPipelineRepository):
             pipeline_result.final_status = (
                 ProcessingStatus.COMPLETED
             )  # Completed, but not successful
+
+    async def _generate_embeddings_for_pipeline_result(self, pipeline_result: PipelineResult) -> None:
+        """Generate embeddings for the problem field result in the pipeline."""
+        try:
+            # Get the problem field result from the pipeline
+            problem_field_result = pipeline_result.agent_results.get(AgentType.PROBLEM_FIELD)
+            if not problem_field_result or not problem_field_result.result:
+                self.logger.warning("No problem field result found for embedding generation")
+                return
+            
+            # Generate embeddings for the problem field
+            updated_problem_field = await self.embedding_service.generate_problem_field_embeddings(
+                problem_field_result.result
+            )
+            
+            # Update the pipeline result with the embeddings
+            problem_field_result.result = updated_problem_field
+            pipeline_result.agent_results[AgentType.PROBLEM_FIELD] = problem_field_result
+            
+            self.logger.info("Successfully generated embeddings for problem field result")
+            
+        except Exception as e:
+            self.logger.error(f"Failed to generate embeddings: {str(e)}")
+            # Fail the entire pipeline if embedding generation fails
+            pipeline_result.final_status = ProcessingStatus.FAILED
+            raise
 
     def _finalize_pipeline_result(self, pipeline_result: PipelineResult) -> None:
         """Finalize a pipeline result by updating status and calculating processing time."""
@@ -311,6 +345,7 @@ class AgentPipeline(AgentPipelineRepository):
             secondary_fields=field_result.secondary_fields,
             industry_tags=field_result.industry_tags,
             target_users=field_result.target_users,
+            embeddings=field_result.embeddings,
         )
 
         content_safety = ContentSafety(

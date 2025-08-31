@@ -22,6 +22,7 @@ from app.infrastructure.database.repositories.firestore_data_repository import (
 from app.infrastructure.gateways.event_registry_api import EventRegistryGateway
 from app.infrastructure.llm.llm_factory import ConcreteLLMProviderFactory
 from app.infrastructure.agents.agent_pipeline import AgentPipeline
+from app.infrastructure.embedding.embedding_service import EmbeddingService
 from app.core.agent_config import AgentConfigManager
 from app.core.config import settings
 from app.infrastructure.database.firestore_client import get_firestore_client
@@ -34,6 +35,7 @@ class Container:
         self._llm_factory = None
         self._agent_config_manager = None
         self._agent_pipeline = None
+        self._embedding_service = None
 
     @property
     def db(self):
@@ -64,12 +66,25 @@ class Container:
         return self._agent_config_manager
 
     @property
+    def embedding_service(self):
+        if self._embedding_service is None:
+            self._embedding_service = EmbeddingService(
+                llm_factory=self.llm_factory,
+                embedding_model=settings.get_embedding_model(),
+                embedding_provider=settings.get_embedding_provider(),
+                max_retries=3,
+                retry_delay=1.0
+            )
+        return self._embedding_service
+
+    @property
     def agent_pipeline(self):
         if self._agent_pipeline is None:
             self._agent_pipeline = AgentPipeline(
                 llm_factory=self.llm_factory,
                 config_manager=self.agent_config_manager,
                 news_repository=FirestoreNewsRepository(self.db),
+                embedding_service=self.embedding_service,
             )
         return self._agent_pipeline
 

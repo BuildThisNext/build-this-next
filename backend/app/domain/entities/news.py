@@ -69,6 +69,7 @@ class ProblemField(BaseModel):
     secondary_fields: List[str] = Field(default_factory=list, max_length=3000)
     industry_tags: List[str] = Field(default_factory=list, max_length=3000)
     target_users: List[str] = Field(default_factory=list, max_length=3000)
+    embeddings: Optional[List[float]] = Field(default=None, description="Vector embeddings for similarity search")
 
 
 class ContentSafety(BaseModel):

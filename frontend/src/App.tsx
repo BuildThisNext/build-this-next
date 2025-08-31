@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './App.css';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -9,10 +9,37 @@ import Feedback from './components/Feedback';
 const App: React.FC = () => {
   const [formSubmitted, setFormSubmitted] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<string>('home');
+  const [isFormVisible, setIsFormVisible] = useState<boolean>(false);
+  const projectFormRef = useRef<HTMLDivElement>(null);
   
   const handleFormSubmit = () => {
     setFormSubmitted(true);
   };
+
+  const scrollToForm = () => {
+    projectFormRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY;
+      const windowHeight = window.innerHeight;
+      
+      // Show form when scrolled down 70% of viewport height
+      if (scrollPosition > windowHeight * 0.7) {
+        setIsFormVisible(true);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    
+    // Check initial position
+    handleScroll();
+    
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   const renderContent = () => {
     switch (currentPage) {
@@ -23,23 +50,37 @@ const App: React.FC = () => {
         return (
           <>
             <div className="hero-section">
-              <h1>Get started on your next groundbreaking STEM project!</h1>
-              <p>
-                BuildThisNext helps developers and innovators discover tailored project ideas based on their skills,
-                interests, and constraints. Simply input your preferences, explore dynamic problem spaces, and turn
-                ideas into reality. No predefined solutions—just structured challenges designed to inspire creativity.
-                Ready to innovate? Let's build something amazing!
-              </p>
-              <button className="primary-button">
-                Start Now <span className="arrow-down">↓</span>
-              </button>
+              <div className="bg-grid"></div>
+              <div className="hero-decoration decoration-1"></div>
+              <div className="hero-decoration decoration-2"></div>
+              <div className="hero-decoration decoration-3"></div>
+              
+              <div className="hero-content">
+                <h1>Get started on your next groundbreaking STEM project.</h1>
+                <p>
+                  BuildThisNext helps developers and innovators discover tailored project ideas based on their skills,
+                  interests, and constraints. Simply input your preferences, explore dynamic problem spaces, and turn
+                  ideas into reality. No predefined solutions—just structured challenges designed to inspire creativity.
+                  Ready to innovate? Let's build something amazing!
+                </p>
+                <button className="primary-button" onClick={scrollToForm}>
+                  Start Now <span className="arrow-down">↓</span>
+                </button>
+              </div>
             </div>
             
-            {!formSubmitted ? (
-              <ProjectForm onSubmit={handleFormSubmit} />
-            ) : (
-              <ProblemSpaces />
-            )}
+            <div 
+              ref={projectFormRef} 
+              className={`content-section ${isFormVisible ? 'visible' : ''}`}
+            >
+              <h2 className="section-title">Tell us about your project</h2>
+              
+              {!formSubmitted ? (
+                <ProjectForm onSubmit={handleFormSubmit} />
+              ) : (
+                <ProblemSpaces />
+              )}
+            </div>
           </>
         );
     }

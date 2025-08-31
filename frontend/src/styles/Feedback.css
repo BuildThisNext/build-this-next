@@ -17,7 +17,7 @@
   left: 0;
   width: 100%;
   height: 4px;
-  background: var(--gradient-primary);
+  background: var(--gradient-purple);
 }
 
 .feedback-container h1 {
@@ -33,7 +33,7 @@
   position: absolute;
   width: 60px;
   height: 4px;
-  background: var(--gradient-accent);
+  background: var(--gradient-green);
   bottom: -10px;
   left: 50%;
   transform: translateX(-50%);
@@ -80,7 +80,7 @@
   top: 50%;
   height: 70%;
   width: 3px;
-  background: var(--gradient-accent);
+  background: var(--gradient-green);
   transform: translateY(-50%);
   border-radius: 3px;
   opacity: 0;
@@ -124,13 +124,13 @@
 .feedback-form input:focus,
 .feedback-form select:focus,
 .feedback-form textarea:focus {
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(60, 180, 229, 0.2);
+  border-color: var(--purple-color);
+  box-shadow: 0 0 0 3px rgba(196, 74, 255, 0.2);
   outline: none;
 }
 
 .feedback-form .submit-button {
-  background: var(--gradient-primary);
+  background: var(--gradient-purple);
   color: white;
   border: none;
   border-radius: var(--border-radius);
@@ -176,8 +176,8 @@
 .feedback-success {
   text-align: center;
   padding: 2rem;
-  color: #2a9ecf;
-  background-color: rgba(60, 180, 229, 0.1);
+  color: var(--purple-color);
+  background-color: rgba(196, 74, 255, 0.1);
   border-radius: var(--border-radius);
   margin-top: 2rem;
   animation: successPulse 0.6s ease-out;

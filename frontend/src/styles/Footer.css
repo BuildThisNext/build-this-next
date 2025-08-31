@@ -49,7 +49,7 @@
   position: absolute;
   width: 100%;
   height: 2px;
-  background: var(--gradient-accent);
+  background: var(--gradient-primary);
   bottom: -2px;
   left: 0;
   transform: scaleX(0);
@@ -94,30 +94,6 @@
 
 .footer-links a:hover::after {
   width: 100%;
-}
-
-.footer-social {
-  display: flex;
-  gap: 1rem;
-}
-
-.social-icon {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--light-gray);
-  border-radius: 50%;
-  transition: all var(--transition-speed) ease;
-  color: var(--text-color);
-}
-
-.social-icon:hover {
-  background: var(--gradient-primary);
-  transform: translateY(-3px) rotate(10deg);
-  color: white;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 /* Add responsive behavior */

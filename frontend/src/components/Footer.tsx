@@ -22,17 +22,7 @@ const Footer: React.FC = () => {
             <a href="#">Contact</a>
           </li>
         </ul>
-        <div className="footer-social">
-          <a href="#" className="social-icon">
-            <span>G</span>
-          </a>
-          <a href="#" className="social-icon">
-            <span>T</span>
-          </a>
-          <a href="#" className="social-icon">
-            <span>L</span>
-          </a>
-        </div>
+        
       </div>
     </footer>
   );

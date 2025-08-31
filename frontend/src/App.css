@@ -9,6 +9,8 @@
   --primary-hover: #2a9ecf;
   --accent-color: #d6ff00;
   --accent-hover: #c2e800;
+  --purple-color: #cd7bf6;
+  --purple-hover: #c030f0;
   --text-color: #333;
   --light-gray: #f5f5f5;
   --medium-gray: #e0e0e0;
@@ -16,7 +18,8 @@
   --border-radius: 8px;
   --font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   --gradient-primary: linear-gradient(135deg, #3cb4e5 0%, #2a9ecf 100%);
-  --gradient-accent: linear-gradient(135deg, #d6ff00 0%, #c2e800 100%);
+  --gradient-green: linear-gradient(135deg, #d6ff00 0%, #c2e800 100%);
+  --gradient-purple: linear-gradient(135deg, #cd7bf6 0%, #c030f0 100%);
   --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   --transition-speed: 0.3s;
 }
@@ -43,6 +46,7 @@ body {
   line-height: 1.6;
   color: var(--text-color);
   background-color: #fff;
+  overflow-x: hidden;
 }
 
 .app {
@@ -52,24 +56,23 @@ body {
 }
 
 .main-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-  flex-grow: 1;
   width: 100%;
   animation: fadeIn 0.8s ease-out;
+  overflow-x: hidden;
 }
 
 .hero-section {
+  height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   text-align: center;
-  margin-bottom: 3rem;
-  max-width: 800px;
-  margin-left: auto;
-  margin-right: auto;
-  position: relative;
   padding: 2rem;
-  border-radius: var(--border-radius);
+  position: relative;
   overflow: hidden;
+  background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(245,245,245,0.9) 100%);
 }
 
 .hero-section::before {
@@ -78,36 +81,37 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  height: 4px;
-  background: var(--gradient-accent);
-  border-radius: var(--border-radius) var(--border-radius) 0 0;
+  bottom: 0;
+  background: radial-gradient(circle at 10% 20%, rgba(205, 123, 246, 0.05) 0%, rgba(60, 180, 229, 0.05) 90%);
+  z-index: -1;
+}
+
+.hero-content {
+  max-width: 800px;
+  z-index: 1;
+  padding: 1rem;
+  animation: fadeIn 1s ease-out;
 }
 
 .hero-section h1 {
-  font-size: 2.2rem;
+  font-size: 3rem;
   margin-bottom: 1.5rem;
   position: relative;
   display: inline-block;
-}
-
-.hero-section h1::after {
-  content: "";
-  position: absolute;
-  width: 60px;
-  height: 4px;
-  background: var(--gradient-accent);
-  bottom: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  border-radius: 2px;
+  background: linear-gradient(90deg, var(--primary-color), var(--primary-hover));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  line-height: normal;
 }
 
 .hero-section p {
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   margin-bottom: 2rem;
   max-width: 90%;
   margin-left: auto;
   margin-right: auto;
+  line-height: 1.7;
 }
 
 .primary-button {
@@ -151,6 +155,115 @@ body {
   display: inline-block;
   margin-left: 8px;
   animation: float 2s ease-in-out infinite;
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.scroll-text {
+  color: var(--text-color);
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+  opacity: 0.7;
+}
+
+.scroll-arrow {
+  width: 30px;
+  height: 30px;
+  border: solid var(--purple-color);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+  animation: bounce 2s infinite;
+}
+
+.content-section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 4rem 1rem;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.content-section.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.section-title {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 2rem;
+  color: var(--text-color);
+  position: relative;
+}
+
+.section-title::after {
+  content: "";
+  position: absolute;
+  width: 60px;
+  height: 4px;
+  background: var(--gradient-purple);
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 2px;
+}
+
+/* Create subtle grid background effect */
+.bg-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(0, 0, 0, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
+  z-index: -1;
+}
+
+/* Add some decorative elements */
+.hero-decoration {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  z-index: -1;
+  opacity: 0.4;
+}
+
+.decoration-1 {
+  width: 300px;
+  height: 300px;
+  background-color: rgba(60, 180, 229, 0.2);
+  top: -100px;
+  right: -100px;
+}
+
+.decoration-2 {
+  width: 250px;
+  height: 250px;
+  background-color: rgba(214, 255, 0, 0.15);
+  bottom: -50px;
+  left: -100px;
+}
+
+.decoration-3 {
+  width: 200px;
+  height: 200px;
+  background-color: rgba(205, 123, 246, 0.2);
+  top: 40%;
+  left: 10%;
 }
 
 .generate-button {

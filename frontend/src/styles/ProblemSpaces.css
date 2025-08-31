@@ -17,7 +17,7 @@
   transform: translateX(-50%);
   width: 60px;
   height: 4px;
-  background: var(--gradient-accent);
+  background: var(--gradient-green);
   border-radius: 2px;
 }
 
@@ -34,7 +34,7 @@
   position: absolute;
   width: 60px;
   height: 4px;
-  background: var(--gradient-primary);
+  background: var(--gradient-purple);
   bottom: -10px;
   left: 50%;
   transform: translateX(-50%);

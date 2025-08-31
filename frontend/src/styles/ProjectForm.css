@@ -27,8 +27,9 @@
   transition: all var(--transition-speed) ease;
 }
 
+/* Remove hover transform effect */
 .form-group:hover {
-  transform: translateX(5px);
+  transform: none;
 }
 
 .form-group label {
@@ -46,15 +47,16 @@
   top: 50%;
   height: 70%;
   width: 3px;
-  background: var(--gradient-accent);
+  background: var(--gradient-green);
   transform: translateY(-50%);
   border-radius: 3px;
   opacity: 0;
   transition: opacity var(--transition-speed) ease;
 }
 
+/* Remove label hover effect */
 .form-group:hover label::before {
-  opacity: 1;
+  opacity: 0;
 }
 
 .select-wrapper {
@@ -72,10 +74,11 @@
   transform: translateY(-50%);
   pointer-events: none;
   font-size: 0.8rem;
-  color: var(--primary-color);
+  color: var(--purple-color);
   transition: transform var(--transition-speed) ease;
 }
 
+/* Keep this effect as it's a helpful indicator */
 .select-wrapper:hover::after {
   transform: translateY(-50%) rotate(180deg);
 }
@@ -92,8 +95,8 @@ select {
 }
 
 select:focus {
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(60, 180, 229, 0.2);
+  border-color: var(--purple-color);
+  box-shadow: 0 0 0 3px rgba(196, 74, 255, 0.2);
   outline: none;
 }
 
@@ -121,12 +124,13 @@ select:focus {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--gradient-primary);
+  background: var(--gradient-purple);
   cursor: pointer;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
   transition: all var(--transition-speed) ease;
 }
 
+/* Keep the slider thumb hover effect as it's helpful for usability */
 .slider::-webkit-slider-thumb:hover {
   transform: scale(1.2);
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
@@ -136,7 +140,7 @@ select:focus {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--gradient-primary);
+  background: var(--gradient-purple);
   cursor: pointer;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
   transition: all var(--transition-speed) ease;
@@ -167,8 +171,8 @@ select:focus {
 }
 
 .text-input:focus {
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(60, 180, 229, 0.2);
+  border-color: var(--purple-color);
+  box-shadow: 0 0 0 3px rgba(196, 74, 255, 0.2);
   outline: none;
 }
 
@@ -191,29 +195,25 @@ select:focus {
   border-radius: var(--border-radius);
 }
 
+/* Remove the hover transform effect */
 .checkbox-item:hover {
   background-color: rgba(255, 255, 255, 0.7);
-  transform: translateX(5px);
+  transform: none;
 }
 
 .checkbox-item input[type="checkbox"] {
   width: 20px;
   height: 20px;
-  accent-color: var(--primary-color);
+  accent-color: var(--purple-color);
   cursor: pointer;
 }
 
-.textarea {
-  width: 100%;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius);
-  font-size: 1rem;
-  min-height: 120px;
-  resize: vertical;
-  transition: all var(--transition-speed) ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+.form-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.5rem;
 }
+
 
 .textarea:focus {
   border-color: var(--primary-color);

@@ -5,9 +5,10 @@ import { ProblemSpace } from "../types/api";
 
 interface ProblemSpacesProps {
   problemSpaces: ProblemSpace[];
+  onClaim?: (problemSpaceId: string) => void;
 }
 
-const ProblemSpaces: React.FC<ProblemSpacesProps> = ({ problemSpaces }) => {
+const ProblemSpaces: React.FC<ProblemSpacesProps> = ({ problemSpaces, onClaim }) => {
   if (!problemSpaces || problemSpaces.length === 0) {
     return (
       <div className="problem-spaces-container">
@@ -29,6 +30,7 @@ const ProblemSpaces: React.FC<ProblemSpacesProps> = ({ problemSpaces }) => {
           key={space.problem_space_id}
           problemSpace={space}
           cardNumber={index + 1}
+          onClaim={onClaim}
         />
       ))}
     </div>

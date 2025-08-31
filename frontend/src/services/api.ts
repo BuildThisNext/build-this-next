@@ -3,19 +3,18 @@ import { config } from '../config';
 import {
   ProblemSpacesRequest,
   ProblemSpacesResponse,
+  ClaimProblemSpaceResponse,
   DeveloperProfile,
   SearchFilters,
   Pagination,
 } from '../types/api';
 
-// Types for API error responses
 interface ApiErrorResponse {
   detail?: string;
   message?: string;
-  [key: string]: unknown; // Allow other properties
+  [key: string]: unknown;
 }
 
-// Custom error class for API errors
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -27,20 +26,18 @@ export class ApiError extends Error {
   }
 }
 
-// API service class
 class ApiService {
   private client: AxiosInstance;
 
   constructor() {
     this.client = axios.create({
       baseURL: config.api.baseUrl,
-      timeout: 30000, // 30 seconds
+      timeout: 30000,
       headers: {
         'Content-Type': 'application/json',
       },
     });
 
-    // Add request interceptor for logging
     this.client.interceptors.request.use(
       (config) => {
         console.log(`API Request: ${config.method?.toUpperCase()} ${config.url}`);
@@ -52,7 +49,6 @@ class ApiService {
       }
     );
 
-    // Add response interceptor for error handling
     this.client.interceptors.response.use(
       (response: AxiosResponse) => {
         console.log(`API Response: ${response.status} ${response.config.url}`);
@@ -62,24 +58,18 @@ class ApiService {
         console.error('API Response Error:', error);
         
         if (error.response) {
-          // Server responded with error status
           const responseData = error.response.data as ApiErrorResponse;
           const message = responseData?.detail || responseData?.message || 'Server error';
           throw new ApiError(message, error.response.status, responseData);
         } else if (error.request) {
-          // Network error
           throw new ApiError('Network error - unable to reach the server', 0);
         } else {
-          // Other error
           throw new ApiError(error.message || 'Unknown error', 0);
         }
       }
     );
   }
 
-  /**
-   * Get problem spaces based on developer profile
-   */
   async getProblemSpaces(
     developerProfile: DeveloperProfile,
     searchFilters?: SearchFilters,
@@ -105,7 +95,21 @@ class ApiService {
       throw new ApiError(errorMessage, 0);
     }
   }
+
+  async claimProblemSpace(problemSpaceId: string): Promise<ClaimProblemSpaceResponse> {
+    try {
+      const response = await this.client.post<ClaimProblemSpaceResponse>(
+        `${config.api.endpoints.claimProblemSpace}?problem_space_id=${encodeURIComponent(problemSpaceId)}`
+      );
+      return response.data;
+    } catch (error) {
+      if (error instanceof ApiError) {
+        throw error;
+      }
+      const errorMessage = error instanceof Error ? error.message : 'Failed to claim problem space';
+      throw new ApiError(errorMessage, 0);
+    }
+  }
 }
 
-// Export singleton instance
 export const apiService = new ApiService();

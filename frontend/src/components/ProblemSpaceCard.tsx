@@ -1,24 +1,57 @@
 import React, { useState } from "react";
 import "../styles/ProblemSpaceCard.css";
 import { ProblemSpace as ApiProblemSpace } from "../types/api";
+import { apiService, ApiError } from "../services/api";
 
 interface ProblemSpaceCardProps {
   problemSpace: ApiProblemSpace;
-  cardNumber: number; // For the numbered list
+  cardNumber: number;
+  onClaim?: (problemSpaceId: string) => void;
 }
 
 const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
   problemSpace,
   cardNumber,
+  onClaim,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showAllSolutions, setShowAllSolutions] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'requirements' | 'details'>('overview');
+  const [isClaiming, setIsClaiming] = useState(false);
+  const [isClaimed, setIsClaimed] = useState(false);
 
-  const handleClaimAndPrint = () => {
-    const markdownContent = generateMarkdown();
-    downloadMarkdown(markdownContent, `${problemSpace.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.md`);
-    claimProject();
+  const handleClaimAndPrint = async () => {
+    try {
+      setIsClaiming(true);
+      
+      await claimProject();
+      
+      const markdownContent = generateMarkdown();
+      downloadMarkdown(markdownContent, `${problemSpace.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.md`);
+      
+      setIsClaimed(true);
+      setTimeout(() => {
+        onClaim?.(problemSpace.problem_space_id);
+      }, 1500);
+      
+    } catch (error) {
+      console.error('Error claiming and printing project:', error);
+      let errorMessage = 'Failed to claim project';
+      
+      if (error instanceof ApiError) {
+        if (error.status === 404) {
+          errorMessage = 'This project has already been claimed or no longer exists';
+        } else if (error.status === 500) {
+          errorMessage = 'Server error - please try again later';
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
+      alert(errorMessage);
+    } finally {
+      setIsClaiming(false);
+    }
   };
 
   const generateMarkdown = () => {
@@ -136,8 +169,16 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  const claimProject = () => {
-    console.log(`Claiming project: ${problemSpace.problem_space_id}`);
+  const claimProject = async () => {
+    try {
+      console.log(`Claiming project: ${problemSpace.problem_space_id}`);
+      const response = await apiService.claimProblemSpace(problemSpace.problem_space_id);
+      console.log('Project claimed successfully:', response);
+      return response;
+    } catch (error) {
+      console.error('Error claiming project:', error);
+      throw error;
+    }
   };
 
   const handleExpandToggle = (e: React.MouseEvent) => {
@@ -155,14 +196,12 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
     setActiveTab(tab);
   };
 
-  // Extract data
   const problemIdentification = problemSpace.problem_identification;
   const problemField = problemSpace.problem_field;
   const valueIdentification = problemSpace.value_identification;
   const solutionType = problemSpace.solution_type;
   const projectDuration = problemSpace.project_duration_estimator;
 
-  // Helper functions
   const getEstimatedWeeks = () => {
     if (!projectDuration?.developer_hours) return null;
     const hours = projectDuration.developer_hours;
@@ -198,7 +237,6 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
 
   return (
     <div className="problem-space-card">
-      {/* Header with card number and key info */}
       <div className="card-header">
         <div className="card-number">
           {cardNumber}
@@ -217,7 +255,6 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
         </div>
       </div>
 
-      {/* Tab navigation */}
       <div className="card-tabs">
         <button 
           className={`tab ${activeTab === 'overview' ? 'active' : ''}`}
@@ -239,9 +276,7 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
         </button>
       </div>
 
-      {/* Tab content */}
       <div className="card-body">
-        {/* Overview Tab */}
         {activeTab === 'overview' && (
           <div className="tab-content">
             <div className="problem-preview">
@@ -265,7 +300,6 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
               </p>
             </div>
 
-            {/* Value metrics */}
             {(!!valueIdentification?.value_score || !!valueIdentification?.originality_score || !!valueIdentification?.social_impact_score) && (
               <div className="value-metrics">
                 {!!valueIdentification?.value_score && (
@@ -289,7 +323,6 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
               </div>
             )}
 
-            {/* Solution types */}
             {solutionTypes.length > 0 && (
               <div className="solution-types">
                 <h4 className="card-subtitle">Potential Solutions</h4>
@@ -317,7 +350,6 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
           </div>
         )}
 
-        {/* Requirements Tab */}
         {activeTab === 'requirements' && (
           <div className="tab-content">
             {problemIdentification?.functional_requirements && problemIdentification.functional_requirements.length > 0 && (
@@ -341,10 +373,8 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
           </div>
         )}
 
-        {/* Details Tab */}
         {activeTab === 'details' && (
           <div className="tab-content">
-            {/* Target Users */}
             {problemField?.target_users && problemField.target_users.length > 0 && (
               <div className="target-users">
                 <h4 className="card-subtitle">Target Users</h4>
@@ -356,7 +386,6 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
               </div>
             )}
 
-            {/* Pain Points */}
             {!!problemIdentification?.pain_points && problemIdentification.pain_points.length > 0 && (
               <div className="pain-points">
                 <h4 className="card-subtitle">Key Pain Points</h4>
@@ -379,14 +408,21 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
         )}
       </div>
 
-      {/* Footer with action */}
       <div className="card-footer">
         <button 
           className="select-button"
           onClick={handleClaimAndPrint}
+          disabled={isClaiming || isClaimed}
           aria-label={`Select ${problemSpace.title}`}
         >
-          <span>Claim and print this project</span>
+          <span>
+            {isClaimed 
+              ? '✓ Claimed successfully!' 
+              : isClaiming 
+                ? 'Claiming...' 
+                : 'Claim and print this project'
+            }
+          </span>
           <span className="arrow">→</span>
         </button>
       </div>

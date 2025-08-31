@@ -1,18 +1,15 @@
-// Configuration for the application
 export const config = {
-  // API Configuration
   api: {
     baseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000',
     endpoints: {
       problemSpaces: '/api/projects/problem-spaces',
+      claimProblemSpace: '/api/projects/problem-spaces/claim',
     },
   },
-  // App Configuration
   app: {
     name: 'Build This Next',
     version: '1.0.0',
   },
-  // Default values
   defaults: {
     pagination: {
       limit: 6,
@@ -20,5 +17,4 @@ export const config = {
   },
 } as const;
 
-// Type-safe configuration access
 export type Config = typeof config;

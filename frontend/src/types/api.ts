@@ -128,3 +128,10 @@ export interface ProblemSpacesResponse {
   page: number;
   limit: number;
 }
+
+export interface ClaimProblemSpaceResponse {
+  problem_space_id: string;
+  title: string;
+  claimed_at: string;
+  message: string;
+}

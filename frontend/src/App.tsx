@@ -26,6 +26,19 @@ const App: React.FC = () => {
     setIsLoading(true);
   };
 
+  const handleClaim = (problemSpaceId: string) => {
+    if (problemSpacesData) {
+      const updatedProblemSpaces = problemSpacesData.problem_spaces.filter(
+        space => space.problem_space_id !== problemSpaceId
+      );
+      setProblemSpacesData({
+        ...problemSpacesData,
+        problem_spaces: updatedProblemSpaces,
+        total_count: updatedProblemSpaces.length
+      });
+    }
+  };
+
   const scrollToForm = () => {
     projectFormRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -35,7 +48,6 @@ const App: React.FC = () => {
       const scrollPosition = window.scrollY;
       const windowHeight = window.innerHeight;
       
-      // Show form when scrolled down 70% of viewport height
       if (scrollPosition > windowHeight * 0.7) {
         setIsFormVisible(true);
       }
@@ -43,7 +55,6 @@ const App: React.FC = () => {
 
     window.addEventListener('scroll', handleScroll);
     
-    // Check initial position
     handleScroll();
     
     return () => {
@@ -51,7 +62,6 @@ const App: React.FC = () => {
     };
   }, []);
 
-  // Helper function to render the appropriate form content based on state
   const renderFormContent = () => {
     if (!formSubmitted) {
       return (
@@ -75,7 +85,10 @@ const App: React.FC = () => {
     
     return (
       <div className="results-section">
-        <ProblemSpaces problemSpaces={problemSpacesData?.problem_spaces || []} />
+        <ProblemSpaces 
+          problemSpaces={problemSpacesData?.problem_spaces || []} 
+          onClaim={handleClaim}
+        />
         <div className="form-actions">
           <button 
             className="secondary-button"

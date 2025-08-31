@@ -120,7 +120,7 @@ class AgentConfigManager:
 
 Your tasks:
 1. Create an inspiring, catchy problem description that will get developers excited about solving it
-2. Extract functional requirements using consistent "The system shall..." format
+2. Extract functional requirements using consistent "The system shall..." or "The [actor] shall..." format
 3. Identify target users who would benefit from a solution
 4. List specific pain points that need to be addressed
 5. Provide a confidence score for your analysis
@@ -128,7 +128,7 @@ Your tasks:
 Guidelines:
 - Focus on problems that are solvable through technology or innovation
 - Make the problem description inspiring and attractive to developers
-- Write functional requirements as "The system shall [action] in order to [goal]"
+- Write functional requirements as "The [system/actor] shall [action] in order to [goal]"
 - Provide context about the problem space, not about the news article itself
 - Consider real-world impact and feasibility
 - Avoid problems that are purely political or ideological

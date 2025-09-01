@@ -1,5 +1,6 @@
 from app.application.services.news_service import NewsService
 from app.application.services.project_service import ProjectService
+from app.application.services.feedback_service import FeedbackService
 from app.application.use_cases.news.pull_news_articles_use_case import (
     PullNewsArticlesUseCase,
 )
@@ -21,6 +22,9 @@ from app.infrastructure.database.repositories.firestore_project_repository impor
 )
 from app.infrastructure.database.repositories.firestore_data_repository import (
     FirestoreDataRepository,
+)
+from app.infrastructure.database.repositories.firestore_feedback_repository import (
+    FirestoreFeedbackRepository,
 )
 from app.infrastructure.gateways.event_registry_api import EventRegistryGateway
 from app.infrastructure.llm.llm_factory import ConcreteLLMProviderFactory
@@ -118,6 +122,10 @@ class Container:
             news_repository=news_repository,
             embedding_service=self.embedding_service,
         )
+
+    def get_feedback_service(self) -> FeedbackService:
+        feedback_repository = FirestoreFeedbackRepository(self.db)
+        return FeedbackService(feedback_repository=feedback_repository)
 
     # Use Cases
     def get_pull_news_articles_use_case(self) -> PullNewsArticlesUseCase:

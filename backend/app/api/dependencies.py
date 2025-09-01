@@ -1,5 +1,6 @@
 from app.application.services.news_service import NewsService
 from app.application.services.project_service import ProjectService
+from app.application.services.feedback_service import FeedbackService
 from app.application.use_cases.news.pull_news_articles_use_case import (
     PullNewsArticlesUseCase,
 )
@@ -23,6 +24,10 @@ def get_news_service() -> NewsService:
 
 def get_project_service() -> ProjectService:
     return container.get_project_service()
+
+
+def get_feedback_service() -> FeedbackService:
+    return container.get_feedback_service()
 
 
 # Use Case Dependencies - Modular Approach

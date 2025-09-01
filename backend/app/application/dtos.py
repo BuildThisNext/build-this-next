@@ -11,3 +11,11 @@ class ProjectDTO(BaseModel):
     problem_statement: str
     project_ideas: List[str]
     created_at: datetime
+
+class FeedbackDTO(BaseModel):
+    id: str
+    name: str
+    email: str
+    feedback_type: str
+    message: str
+    created_at: datetime

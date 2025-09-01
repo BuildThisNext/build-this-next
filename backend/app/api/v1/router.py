@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from app.api.v1.endpoints import news, projects, firestore, agents
+from app.api.v1.endpoints import news, projects, firestore, agents, feedback
 from app.api.v1.endpoints.user_submissions import user_submissions
 
 api_router = APIRouter()
@@ -10,3 +10,4 @@ api_router.include_router(agents.router, prefix="/agents", tags=["agents"])
 api_router.include_router(
     user_submissions.router, prefix="/user-submissions", tags=["user-submissions"]
 )
+api_router.include_router(feedback.router, prefix="/feedback", tags=["feedback"])

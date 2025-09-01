@@ -169,6 +169,25 @@
   margin-bottom: 1rem;
 }
 
+/* Processing Note Styles */
+.processing-note {
+  margin-top: 2rem;
+  text-align: center;
+}
+
+.processing-note p {
+  color: var(--text-secondary, #666);
+  font-size: 0.9rem;
+  font-style: italic;
+  margin: 0;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 6px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
   .form-container {

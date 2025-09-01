@@ -34,7 +34,7 @@ class ApiService {
   constructor() {
     this.client = axios.create({
       baseURL: config.api.baseUrl,
-      timeout: 30000,
+      timeout: config.api.timeout,
       headers: {
         'Content-Type': 'application/json',
       },

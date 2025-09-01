@@ -59,6 +59,12 @@ const UserSubmissionForm: React.FC = () => {
           size="large" 
           message="Processing your submission..." 
         />
+        <div className="processing-note">
+          <p>
+            This process typically takes 30-60 seconds as our AI analyzes your submission.
+            Please don't close this page.
+          </p>
+        </div>
       </div>
     );
   }
@@ -70,9 +76,6 @@ const UserSubmissionForm: React.FC = () => {
           <div className="success-icon">✓</div>
           <h3>Submission Successful!</h3>
           <p>{submissionState.response.message}</p>
-          <p className="problem-space-id">
-            Problem Space ID: <code>{submissionState.response.problem_space_id}</code>
-          </p>
           <div className="form-actions">
             <button 
               className="secondary-button"

@@ -67,6 +67,33 @@ class EmbeddingService(EmbeddingServiceRepository):
         """Generate embeddings for a single text string."""
         return await self._generate_embeddings_with_retry(text)
     
+    async def generate_problem_field_embeddings_from_text(self, primary_field: str, secondary_fields: Optional[List[str]] = None, 
+                                                        industry_tags: Optional[List[str]] = None, target_users: Optional[List[str]] = None) -> List[float]:
+        """Generate embeddings for problem field data from individual components."""
+        try:
+            # Combine all fields into a single text for embedding
+            text_parts = [primary_field]
+            
+            if secondary_fields:
+                text_parts.extend(secondary_fields)
+            if industry_tags:
+                text_parts.extend(industry_tags)
+            if target_users:
+                text_parts.extend(target_users)
+            
+            # Filter out empty strings and join with spaces
+            combined_text = " ".join(part.strip() for part in text_parts if part.strip())
+            
+            # Generate embeddings
+            embeddings = await self._generate_embeddings_with_retry(combined_text)
+            
+            logger.info(f"Successfully generated embeddings for problem field: {primary_field}")
+            return embeddings
+            
+        except Exception as e:
+            logger.error(f"Failed to generate embeddings for problem field: {str(e)}")
+            raise
+    
     async def generate_embeddings_for_texts(self, texts: List[str]) -> List[List[float]]:
         """Generate embeddings for multiple text strings."""
         embeddings = []

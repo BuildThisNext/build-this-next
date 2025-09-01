@@ -96,7 +96,7 @@ class UserSubmissionPipeline(AgentPipelineRepository):
 
             if pipeline_result:
                 # Convert to problem space
-                problem_space = self._create_problem_space_from_user_submission(
+                problem_space = await self._create_problem_space_from_user_submission(
                     submission_data, pipeline_result
                 )
                 return problem_space
@@ -140,7 +140,7 @@ class UserSubmissionPipeline(AgentPipelineRepository):
 
         return pipeline_results
 
-    def _create_problem_space_from_user_submission(
+    async def _create_problem_space_from_user_submission(
         self, 
         submission_data: dict, 
         pipeline_results: dict
@@ -181,8 +181,34 @@ class UserSubmissionPipeline(AgentPipelineRepository):
             secondary_fields=[],
             industry_tags=self._infer_industry_tags(submission_data["description"]),
             target_users=submission_data["target_users"],
-            embeddings=None,  # Will be generated later if embedding service is available
+            embeddings=None,  # Will be generated below if embedding service is available
         )
+
+        # Generate embeddings for the problem field if embedding service is available
+        if self.embedding_service:
+            try:
+                # Generate embeddings using the simpler method
+                embeddings = await self.embedding_service.generate_problem_field_embeddings_from_text(
+                    primary_field=problem_field.primary_field,
+                    secondary_fields=problem_field.secondary_fields,
+                    industry_tags=problem_field.industry_tags,
+                    target_users=problem_field.target_users
+                )
+                
+                # Update the problem field with embeddings
+                problem_field = ProblemField(
+                    primary_field=problem_field.primary_field,
+                    secondary_fields=problem_field.secondary_fields,
+                    industry_tags=problem_field.industry_tags,
+                    target_users=problem_field.target_users,
+                    embeddings=embeddings,
+                )
+                
+                self.logger.info("Successfully generated embeddings for user submission problem field")
+                
+            except Exception as e:
+                self.logger.warning(f"Failed to generate embeddings for user submission problem field: {str(e)}")
+                # Continue without embeddings - the problem field will have embeddings=None
 
         content_safety = ContentSafety(
             safety_approved=safety_result.safety_approved,

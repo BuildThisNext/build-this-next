@@ -21,3 +21,9 @@ class EmbeddingServiceRepository(ABC):
     async def generate_embeddings_for_texts(self, texts: List[str]) -> List[List[float]]:
         """Generate embeddings for multiple text strings."""
         ...
+    
+    @abstractmethod
+    async def generate_problem_field_embeddings_from_text(self, primary_field: str, secondary_fields: Optional[List[str]] = None, 
+                                                        industry_tags: Optional[List[str]] = None, target_users: Optional[List[str]] = None) -> List[float]:
+        """Generate embeddings for problem field data from individual components."""
+        ...

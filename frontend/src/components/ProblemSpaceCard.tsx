@@ -27,7 +27,7 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
       await claimProject();
       
       const markdownContent = generateMarkdown();
-      downloadMarkdown(markdownContent, `${problemSpace.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.md`);
+      downloadMarkdown(markdownContent, `project_${problemSpace.problem_space_id}.md`);
       
       setIsClaimed(true);
       setTimeout(() => {
@@ -63,9 +63,7 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
 
     const weeks = getEstimatedWeeks();
 
-    let markdown = `# ${problemSpace.title}\n\n`;
-    
-    markdown += `## Project Overview\n\n`;
+    let markdown = `## Project Overview\n\n`;
     markdown += `${problemIdentification?.description || 'No description available'}\n\n`;
     
     if (weeks) {
@@ -252,7 +250,6 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
           {cardNumber}
         </div>
         <div className="header-content">
-          <h3 className="card-title">{problemSpace.title}</h3>
           <div className="quick-stats">
             <span className="field-tag">{problemField?.primary_field || 'Unknown Field'}</span>
             {weeks && <span className="duration-tag">{weeks}w</span>}
@@ -423,7 +420,7 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
           className="select-button"
           onClick={handleClaimAndPrint}
           disabled={isClaiming || isClaimed}
-          aria-label={`Select ${problemSpace.title}`}
+          aria-label="Select project"
         >
           <span>
             {buttonText}

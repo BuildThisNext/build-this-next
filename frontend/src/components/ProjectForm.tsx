@@ -55,7 +55,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
       <div className="form-container">
         <LoadingSpinner 
           size="large" 
-          message="Generating project ideas..." 
+          message="Curating project ideas..." 
         />
       </div>
     );
@@ -205,7 +205,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
             className="primary-button generate-button"
             disabled={submissionState.isLoading}
           >
-            {submissionState.isLoading ? "Generating..." : "Generate Ideas"}
+            {submissionState.isLoading ? "Searching..." : "Find Ideas"}
           </button>
         </div>
       </form>

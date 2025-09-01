@@ -81,7 +81,7 @@ const App: React.FC = () => {
         <div className="loading-container">
           <LoadingSpinner 
             size="large" 
-            message="Generating project ideas..." 
+            message="Curating project ideas..." 
           />
         </div>
       );

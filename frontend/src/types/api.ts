@@ -105,7 +105,7 @@ export interface Pagination {
 
 export interface ProblemSpace {
   problem_space_id: string;
-  title: string;
+  title?: string;
   created_at: string;
   problem_identification: ProblemIdentification;
   problem_field: ProblemField;
@@ -132,7 +132,7 @@ export interface ProblemSpacesResponse {
 
 export interface ClaimProblemSpaceResponse {
   problem_space_id: string;
-  title: string;
+  title?: string;
   claimed_at: string;
   message: string;
 }

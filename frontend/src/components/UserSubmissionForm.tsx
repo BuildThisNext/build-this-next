@@ -112,11 +112,11 @@ const UserSubmissionForm: React.FC = () => {
             className="form-input"
             value={formData.title}
             onChange={(e) => updateFormData({ title: e.target.value })}
-            placeholder="e.g., Streamlined Task Management for Remote Teams"
+            placeholder="Enter a concise title for your problem space"
             required
           />
           <p className="text-sm text-secondary mt-xs">
-            A clear, concise title that describes the problem (min. 10 characters)
+            A brief, descriptive title for your problem space (min. 10 characters)
           </p>
         </div>
 

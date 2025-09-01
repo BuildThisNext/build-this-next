@@ -61,7 +61,7 @@ const UserSubmissionForm: React.FC = () => {
         />
         <div className="processing-note">
           <p>
-            This process typically takes 30-60 seconds as our AI analyzes your submission.
+            This process typically takes up to 60 seconds as our AI analyzes your submission.
             Please don't close this page.
           </p>
         </div>

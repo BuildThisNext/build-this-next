@@ -2,6 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import './App.css';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import About from './components/About.tsx';
+import Privacy from './components/Privacy';
+import Contact from './components/Contact.tsx';
 import ProjectForm from './components/ProjectForm';
 import ProblemSpaces from './components/ProblemSpaces';
 import Feedback from './components/Feedback';
@@ -121,6 +124,24 @@ const App: React.FC = () => {
             <UserSubmissionForm />
           </div>
         );
+      case 'about':
+        return (
+          <div className="content-section visible">
+            <About />
+          </div>
+        );
+      case 'privacy':
+        return (
+          <div className="content-section visible">
+            <Privacy />
+          </div>
+        );
+      case 'contact':
+        return (
+          <div className="content-section visible">
+            <Contact />
+          </div>
+        );
       case 'home':
       default:
         return (
@@ -161,7 +182,7 @@ const App: React.FC = () => {
       <main className="main-content">
         {renderContent()}
       </main>
-      <Footer />
+      <Footer onNavigate={setCurrentPage} />
     </div>
   );
 };

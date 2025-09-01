@@ -1,7 +1,11 @@
 import React from "react";
 import "../styles/Footer.css";
 
-const Footer: React.FC = () => {
+interface FooterProps {
+  onNavigate: (page: string) => void;
+}
+
+const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
     <footer className="footer">
       <div className="footer-content">
@@ -10,16 +14,19 @@ const Footer: React.FC = () => {
         </div>
         <ul className="footer-links">
           <li>
-            <a href="#">About</a>
+            <button className="link-button" onClick={() => onNavigate("about")} aria-label="Navigate to about">
+              About
+            </button>
           </li>
           <li>
-            <a href="#">Privacy</a>
+            <button className="link-button" onClick={() => onNavigate("privacy")} aria-label="Navigate to privacy">
+              Privacy
+            </button>
           </li>
           <li>
-            <a href="#">Terms</a>
-          </li>
-          <li>
-            <a href="#">Contact</a>
+            <button className="link-button" onClick={() => onNavigate("contact")} aria-label="Navigate to contact">
+              Contact
+            </button>
           </li>
         </ul>
         

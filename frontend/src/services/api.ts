@@ -78,7 +78,10 @@ class ApiService {
     const request: ProblemSpacesRequest = {
       developer_profile: developerProfile,
       search_filters: searchFilters,
-      pagination: pagination || { limit: config.defaults.pagination.limit },
+      pagination: pagination || { 
+        page: config.defaults.pagination.page, 
+        limit: config.defaults.pagination.limit 
+      },
     };
 
     try {

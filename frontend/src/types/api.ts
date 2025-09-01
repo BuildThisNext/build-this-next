@@ -99,6 +99,7 @@ export interface SearchFilters {
 }
 
 export interface Pagination {
+  page: number;
   limit: number;
 }
 

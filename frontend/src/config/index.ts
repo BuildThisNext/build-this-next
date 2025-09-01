@@ -12,6 +12,7 @@ export const config = {
   },
   defaults: {
     pagination: {
+      page: 1,
       limit: 6,
     },
   },

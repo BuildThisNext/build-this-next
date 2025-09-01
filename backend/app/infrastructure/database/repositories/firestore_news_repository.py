@@ -124,25 +124,38 @@ class FirestoreNewsRepository(INewsRepository):
         )
         start_time = datetime.now()
 
-        # Build and execute query
+        # Build and execute query to get ALL problem spaces (no pagination at DB level)
         query = self._build_problem_spaces_query()
-        total_count = await self._get_total_count(query)
         
-        # Get paginated results
-        docs = await self._get_paginated_docs(query, page, limit)
+        # Get all documents from the database (no limit/offset at DB level)
+        logger.info("Retrieving all problem spaces from database for comprehensive filtering...")
+        all_docs = await self._get_all_docs(query)
         
-        # Process and filter results
-        problem_spaces = await self._process_problem_spaces_docs(
-            docs, skill_level, available_hours, project_duration_weeks, 
+        # Process all problem spaces
+        all_problem_spaces = await self._process_problem_spaces_docs(
+            all_docs, skill_level, available_hours, project_duration_weeks, 
             project_types, goals, industry_tags
+        )
+        
+        # Apply additional filtering in memory
+        filtered_problem_spaces = self._apply_memory_filters(
+            all_problem_spaces, skill_level, available_hours, project_duration_weeks,
+            project_types, goals, industry_tags
+        )
+        
+        # Apply pagination to filtered results
+        total_count = len(filtered_problem_spaces)
+        paginated_problem_spaces = self._apply_pagination_to_results(
+            filtered_problem_spaces, page, limit
         )
 
         duration = (datetime.now() - start_time).total_seconds() * 1000
         logger.info(
-            f"Retrieved {len(problem_spaces)} of {total_count} problem spaces in {duration:.2f}ms"
+            f"Retrieved {len(paginated_problem_spaces)} of {total_count} filtered problem spaces "
+            f"(from {len(all_problem_spaces)} total) in {duration:.2f}ms"
         )
 
-        return problem_spaces, total_count
+        return paginated_problem_spaces, total_count
 
     def _build_problem_spaces_query(self):
         """Build the base query for problem spaces with safety filter."""
@@ -159,16 +172,6 @@ class FirestoreNewsRepository(INewsRepository):
         else:
             all_docs = await query.get()
             return len(all_docs)
-
-    async def _get_paginated_docs(self, query, page: int, limit: int):
-        """Get paginated documents from the query."""
-        offset = (page - 1) * limit
-        paginated_query = (
-            query.order_by("created_at", direction="DESCENDING")
-            .limit(limit)
-            .offset(offset)
-        )
-        return await paginated_query.get()
 
     async def _process_problem_spaces_docs(
         self,
@@ -199,6 +202,67 @@ class FirestoreNewsRepository(INewsRepository):
         
         logger.info(f"Parsed {parsed_count}/{total_docs} documents, returning {len(problem_spaces)} problem spaces to use case for filtering")
         return problem_spaces
+
+    async def _get_all_docs(self, query):
+        """Get all documents from the query without pagination."""
+        # Use a very large limit to get all documents
+        # Firestore has a limit of 1000 documents per query, so we need to handle this
+        all_docs = []
+        last_doc = None
+        batch_size = 1000  # Firestore's maximum batch size
+        
+        while True:
+            if last_doc:
+                batch_query = query.order_by("created_at", direction="DESCENDING").limit(batch_size).start_after(last_doc)
+            else:
+                batch_query = query.order_by("created_at", direction="DESCENDING").limit(batch_size)
+            
+            batch_docs = await batch_query.get()
+            batch_list = list(batch_docs)
+            
+            if not batch_list:
+                break
+                
+            all_docs.extend(batch_list)
+            last_doc = batch_list[-1]
+            
+            # If we got fewer docs than the batch size, we've reached the end
+            if len(batch_list) < batch_size:
+                break
+        
+        logger.info(f"Retrieved {len(all_docs)} total documents from database")
+        return all_docs
+
+    def _apply_memory_filters(
+        self,
+        problem_spaces: List[ProblemSpace],
+        skill_level: str,
+        available_hours: int,
+        project_duration_weeks: int,
+        project_types: List[str],
+        goals: List[str],
+        industry_tags: Optional[List[str]] = None
+    ) -> List[ProblemSpace]:
+        """Apply additional filters in memory after retrieving all problem spaces."""
+        filtered_spaces = []
+        
+        for problem_space in problem_spaces:
+            if self._passes_additional_filters(
+                problem_space, skill_level, available_hours, project_duration_weeks,
+                project_types, goals, industry_tags
+            ):
+                filtered_spaces.append(problem_space)
+        
+        logger.info(f"Memory filtering: {len(problem_spaces)} -> {len(filtered_spaces)} problem spaces")
+        return filtered_spaces
+
+    def _apply_pagination_to_results(
+        self, problem_spaces: List[ProblemSpace], page: int, limit: int
+    ) -> List[ProblemSpace]:
+        """Apply pagination to the filtered results."""
+        start_index = (page - 1) * limit
+        end_index = start_index + limit
+        return problem_spaces[start_index:end_index]
 
     def _parse_problem_space_doc(self, doc) -> Optional[ProblemSpace]:
         """Parse a single problem space document."""

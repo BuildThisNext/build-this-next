@@ -38,6 +38,7 @@ class SearchFiltersSchema(BaseModel):
     industry_tags: Optional[List[str]] = None
 
 class PaginationSchema(BaseModel):
+    page: int = 1
     limit: int = 10
 
 class ProblemSpacesRequestSchema(BaseModel):

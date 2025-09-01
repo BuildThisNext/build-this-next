@@ -30,7 +30,7 @@ class GoalScoreRanges:
             "value_score": {"min": 4, "max": 10},
         },
         Goal.COMPETITION: {
-            "originality_score": {"min": 6, "max": 10},
+            "originality_score": {"min": 5, "max": 10},
             "complexity_score": {"min": 3, "max": 8},
             "value_score": {"min": 5, "max": 10},
         },
@@ -85,8 +85,9 @@ class GetProblemSpacesUseCase:
 
         # Extract pagination with defaults
         page = 1
-        limit = 10
+        limit = 50  # Reasonable default for pagination
         if pagination:
+            page = pagination.page
             limit = pagination.limit
 
         # Get problem spaces from repository

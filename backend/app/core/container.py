@@ -10,6 +10,9 @@ from app.application.use_cases.news.get_articles_use_case import GetArticlesUseC
 from app.application.use_cases.firestore.fetch_firestore_data_use_case import (
     FetchFirestoreDataUseCase,
 )
+from app.application.use_cases.user_submissions.process_user_submission_use_case import (
+    ProcessUserSubmissionUseCase,
+)
 from app.infrastructure.database.repositories.firestore_news_repository import (
     FirestoreNewsRepository,
 )
@@ -22,6 +25,7 @@ from app.infrastructure.database.repositories.firestore_data_repository import (
 from app.infrastructure.gateways.event_registry_api import EventRegistryGateway
 from app.infrastructure.llm.llm_factory import ConcreteLLMProviderFactory
 from app.infrastructure.agents.agent_pipeline import AgentPipeline
+from app.infrastructure.agents.user_submission_pipeline import UserSubmissionPipeline
 from app.infrastructure.embedding.embedding_service import EmbeddingService
 from app.core.agent_config import AgentConfigManager
 from app.core.config import settings
@@ -35,6 +39,7 @@ class Container:
         self._llm_factory = None
         self._agent_config_manager = None
         self._agent_pipeline = None
+        self._user_submission_pipeline = None
         self._embedding_service = None
 
     @property
@@ -82,11 +87,21 @@ class Container:
         if self._agent_pipeline is None:
             self._agent_pipeline = AgentPipeline(
                 llm_factory=self.llm_factory,
-                config_manager=self.agent_config_manager,
                 news_repository=FirestoreNewsRepository(self.db),
+                config_manager=self.agent_config_manager,
                 embedding_service=self.embedding_service,
             )
         return self._agent_pipeline
+
+    @property
+    def user_submission_pipeline(self):
+        if self._user_submission_pipeline is None:
+            self._user_submission_pipeline = UserSubmissionPipeline(
+                llm_factory=self.llm_factory,
+                config_manager=self.agent_config_manager,
+                embedding_service=self.embedding_service,
+            )
+        return self._user_submission_pipeline
 
     def get_news_service(self) -> NewsService:
         news_repository = FirestoreNewsRepository(self.db)
@@ -127,6 +142,12 @@ class Container:
     def get_articles_use_case(self) -> GetArticlesUseCase:
         news_repository = FirestoreNewsRepository(self.db)
         return GetArticlesUseCase(news_repository=news_repository)
+
+    def get_process_user_submission_use_case(self) -> ProcessUserSubmissionUseCase:
+        news_repository = FirestoreNewsRepository(self.db)
+        return ProcessUserSubmissionUseCase(
+            news_repository=news_repository, user_submission_pipeline=self.user_submission_pipeline
+        )
 
 
 container = Container()

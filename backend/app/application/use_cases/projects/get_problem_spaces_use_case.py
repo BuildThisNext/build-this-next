@@ -45,6 +45,40 @@ class GoalScoreRanges:
     }
 
 
+class GoalSortingWeights:
+    """Defines sorting weights for different goals to prioritize relevant scores."""
+
+    WEIGHTS = {
+        Goal.PORTFOLIO_PROJECT: {
+            "originality_score": 0.4,      # High weight for originality
+            "value_score": 0.3,            # Good value for portfolio
+            "complexity_score": 0.2,       # Moderate complexity
+            "social_impact_score": 0.1,    # Some social impact
+        },
+        Goal.LEARN_SKILLS: {
+            "complexity_score": 0.4,       # High weight for learning complexity
+            "value_score": 0.3,            # Good value for learning
+            "originality_score": 0.2,      # Some originality for learning
+            "social_impact_score": 0.1,    # Some social impact
+        },
+        Goal.COMPETITION: {
+            "originality_score": 0.5,      # Very high weight for originality
+            "complexity_score": 0.3,       # Good complexity for competition
+            "value_score": 0.2,            # Some value
+        },
+        Goal.SOLVE_PROBLEM: {
+            "social_impact_score": 0.5,    # Very high weight for social impact
+            "value_score": 0.4,            # High value for problem solving
+            "originality_score": 0.1,      # Some originality
+        },
+        Goal.SIDE_HUSTLE: {
+            "market_potential_score": 0.4,     # High weight for market potential
+            "business_viability_score": 0.4,   # High weight for business viability
+            "value_score": 0.2,                # Some value
+        },
+    }
+
+
 class GetProblemSpacesUseCase:
     def __init__(
         self,
@@ -121,10 +155,9 @@ class GetProblemSpacesUseCase:
                 filtered_problem_spaces, developer_profile, search_filters
             )
 
-        # Sort by match score (highest first)
-        filtered_problem_spaces.sort(
-            key=lambda ps: self._calculate_match_score(ps, developer_profile),
-            reverse=True,
+        # Apply goal-based sorting to prioritize relevant scores for user's goals
+        filtered_problem_spaces = self._apply_goal_based_sorting(
+            filtered_problem_spaces, developer_profile
         )
 
         logger.info(
@@ -132,6 +165,177 @@ class GetProblemSpacesUseCase:
         )
 
         return filtered_problem_spaces, total_count
+
+    def _apply_goal_based_sorting(
+        self,
+        problem_spaces: List[ProblemSpace],
+        developer_profile: DeveloperProfileSchema,
+    ) -> List[ProblemSpace]:
+        """
+        Apply goal-based sorting to prioritize problem spaces based on user's goals.
+        This ensures the most relevant scores for each goal are prioritized.
+        """
+        if not problem_spaces:
+            return problem_spaces
+
+        logger.info(f"Applying goal-based sorting to {len(problem_spaces)} problem spaces")
+        logger.info(f"User goals: {[goal.value for goal in developer_profile.goals]}")
+
+        # Calculate goal-based scores for each problem space
+        scored_spaces = []
+        for problem_space in problem_spaces:
+            goal_score = self._calculate_goal_based_sorting_score(problem_space, developer_profile)
+            scored_spaces.append((problem_space, goal_score))
+
+        # Sort by goal-based score (highest first)
+        scored_spaces.sort(key=lambda x: x[1], reverse=True)
+
+        # Extract sorted problem spaces
+        sorted_spaces = [ps for ps, score in scored_spaces]
+
+        # Log some sample scores for debugging
+        if scored_spaces:
+            top_score = scored_spaces[0][1]
+            bottom_score = scored_spaces[-1][1]
+            logger.info(f"Goal-based sorting scores - Top: {top_score:.3f}, Bottom: {bottom_score:.3f}")
+            
+            # Log top 3 problem spaces for debugging
+            for i, (ps, score) in enumerate(scored_spaces[:3]):
+                logger.info(f"Top {i+1}: {ps.problem_space_id} - Score: {score:.3f}")
+
+        return sorted_spaces
+
+    def _calculate_goal_based_sorting_score(
+        self, problem_space: ProblemSpace, developer_profile: DeveloperProfileSchema
+    ) -> float:
+        """
+        Calculate a goal-based sorting score that prioritizes the most relevant scores
+        for the user's selected goals.
+        """
+        total_score = 0.0
+        value_id = problem_space.value_identification
+        complexity = problem_space.project_duration_estimator.complexity_score
+
+        # Calculate weighted score for each goal
+        for goal in developer_profile.goals:
+            goal_score = self._calculate_single_goal_sorting_score(goal, value_id, complexity)
+            total_score += goal_score
+
+        # Normalize by number of goals
+        if developer_profile.goals:
+            total_score /= len(developer_profile.goals)
+
+        return total_score
+
+    def _calculate_single_goal_sorting_score(
+        self, goal: Goal, value_id, complexity: int
+    ) -> float:
+        """
+        Calculate sorting score for a single goal using weighted score components.
+        """
+        if goal not in GoalSortingWeights.WEIGHTS:
+            return 0.0
+
+        weights = GoalSortingWeights.WEIGHTS[goal]
+        score = 0.0
+
+        # Use a mapping to reduce cognitive complexity
+        score_mapping = {
+            "originality_score": value_id.originality_score,
+            "value_score": value_id.value_score,
+            "complexity_score": complexity,
+            "social_impact_score": value_id.social_impact_score,
+            "market_potential_score": value_id.market_potential_score,
+            "business_viability_score": value_id.business_viability_score,
+        }
+
+        # Apply weights to relevant scores
+        for score_type, weight in weights.items():
+            if score_type in score_mapping:
+                score += score_mapping[score_type] * weight
+
+        return score
+
+    def _generate_goal_based_reasoning(
+        self, problem_space: ProblemSpace, developer_profile: DeveloperProfileSchema
+    ) -> str:
+        """
+        Generate reasoning for why a problem space is well-suited for the user's goals.
+        """
+        reasoning_parts = []
+        value_id = problem_space.value_identification
+        complexity = problem_space.project_duration_estimator.complexity_score
+
+        for goal in developer_profile.goals:
+            goal_reasoning = self._get_goal_specific_reasoning(goal, value_id, complexity)
+            reasoning_parts.extend(goal_reasoning)
+
+        if not reasoning_parts:
+            reasoning_parts.append("Well-balanced scores across all criteria")
+            
+        return "; ".join(reasoning_parts)
+
+    def _get_goal_specific_reasoning(
+        self, goal: Goal, value_id, complexity: int
+    ) -> List[str]:
+        """
+        Get reasoning for a specific goal to reduce cognitive complexity.
+        """
+        reasoning_handlers = {
+            Goal.PORTFOLIO_PROJECT: self._get_portfolio_reasoning,
+            Goal.LEARN_SKILLS: self._get_learn_skills_reasoning,
+            Goal.COMPETITION: self._get_competition_reasoning,
+            Goal.SOLVE_PROBLEM: self._get_solve_problem_reasoning,
+            Goal.SIDE_HUSTLE: self._get_side_hustle_reasoning,
+        }
+        
+        handler = reasoning_handlers.get(goal)
+        return handler(value_id, complexity) if handler else []
+
+    def _get_portfolio_reasoning(self, value_id, complexity: int) -> List[str]:
+        """Get reasoning for portfolio project goal."""
+        reasoning = []
+        if value_id.originality_score >= 7:
+            reasoning.append(f"High originality ({value_id.originality_score}/10) perfect for portfolio")
+        if value_id.value_score >= 7:
+            reasoning.append(f"Strong value proposition ({value_id.value_score}/10)")
+        return reasoning
+
+    def _get_learn_skills_reasoning(self, value_id, complexity: int) -> List[str]:
+        """Get reasoning for learn skills goal."""
+        reasoning = []
+        if 3 <= complexity <= 7:
+            reasoning.append(f"Optimal complexity ({complexity}/10) for skill development")
+        if value_id.value_score >= 6:
+            reasoning.append(f"High learning value ({value_id.value_score}/10)")
+        return reasoning
+
+    def _get_competition_reasoning(self, value_id, complexity: int) -> List[str]:
+        """Get reasoning for competition goal."""
+        reasoning = []
+        if value_id.originality_score >= 8:
+            reasoning.append(f"Exceptional originality ({value_id.originality_score}/10) for competition")
+        if complexity >= 5:
+            reasoning.append(f"Challenging complexity ({complexity}/10)")
+        return reasoning
+
+    def _get_solve_problem_reasoning(self, value_id, complexity: int) -> List[str]:
+        """Get reasoning for solve problem goal."""
+        reasoning = []
+        if value_id.social_impact_score >= 8:
+            reasoning.append(f"High social impact ({value_id.social_impact_score}/10)")
+        if value_id.value_score >= 7:
+            reasoning.append(f"Strong problem-solving value ({value_id.value_score}/10)")
+        return reasoning
+
+    def _get_side_hustle_reasoning(self, value_id, complexity: int) -> List[str]:
+        """Get reasoning for side hustle goal."""
+        reasoning = []
+        if value_id.market_potential_score >= 7:
+            reasoning.append(f"High market potential ({value_id.market_potential_score}/10)")
+        if value_id.business_viability_score >= 7:
+            reasoning.append(f"Strong business viability ({value_id.business_viability_score}/10)")
+        return reasoning
 
     def _apply_combined_filtering(
         self,
@@ -237,23 +441,22 @@ class GetProblemSpacesUseCase:
         value_id = problem_space.value_identification
         duration_estimator = problem_space.project_duration_estimator
 
+        # Use a mapping to reduce cognitive complexity
+        score_mapping = {
+            "originality_score": value_id.originality_score,
+            "complexity_score": duration_estimator.complexity_score,
+            "value_score": value_id.value_score,
+            "social_impact_score": value_id.social_impact_score,
+            "market_potential_score": value_id.market_potential_score,
+            "business_viability_score": value_id.business_viability_score,
+        }
+
         # Check each score range
         for score_name, range_config in ranges.items():
-            if score_name == "originality_score":
-                score_value = value_id.originality_score
-            elif score_name == "complexity_score":
-                score_value = duration_estimator.complexity_score
-            elif score_name == "value_score":
-                score_value = value_id.value_score
-            elif score_name == "social_impact_score":
-                score_value = value_id.social_impact_score
-            elif score_name == "market_potential_score":
-                score_value = value_id.market_potential_score
-            elif score_name == "business_viability_score":
-                score_value = value_id.business_viability_score
-            else:
+            if score_name not in score_mapping:
                 continue
-
+                
+            score_value = score_mapping[score_name]
             if not (range_config["min"] <= score_value <= range_config["max"]):
                 logger.info(
                     f"Problem space {problem_space.problem_space_id} failed {goal.value} goal: "

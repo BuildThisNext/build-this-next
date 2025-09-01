@@ -235,6 +235,16 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
   const displayedSolutions = showAllSolutions ? solutionTypes : solutionTypes.slice(0, 4);
   const remainingSolutionCount = solutionTypes.length - 4;
 
+  // implemented the following to avoid nested ternary warning
+  let buttonText: string;
+  if (isClaimed) {
+    buttonText = '✓ Claimed successfully!';
+  } else if (isClaiming) {
+    buttonText = 'Claiming...';
+  } else {
+    buttonText = 'Claim and print this project';
+  }
+
   return (
     <div className="problem-space-card">
       <div className="card-header">
@@ -416,12 +426,7 @@ const ProblemSpaceCard: React.FC<ProblemSpaceCardProps> = ({
           aria-label={`Select ${problemSpace.title}`}
         >
           <span>
-            {isClaimed 
-              ? '✓ Claimed successfully!' 
-              : isClaiming 
-                ? 'Claiming...' 
-                : 'Claim and print this project'
-            }
+            {buttonText}
           </span>
           <span className="arrow">→</span>
         </button>

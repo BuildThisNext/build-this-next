@@ -73,7 +73,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
 
         <div className="form-group">
           <label htmlFor="project-goal">
-            Why are you starting a project?
+            Why are you starting a project? <span className="text-error">*</span>
           </label>
           <div className="select-wrapper">
             <select
@@ -92,7 +92,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
 
         <div className="form-group">
           <label htmlFor="project-duration">
-            How much time do you have to complete the project?
+            How much time do you have to complete the project? <span className="text-error">*</span>
           </label>
           <div className="slider-container">
             <input
@@ -111,7 +111,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
 
         <div className="form-group">
           <label htmlFor="hours-per-week">
-            How many hours can you set aside per week?
+            How many hours can you set aside per week? <span className="text-error">*</span>
           </label>
                       <input
               type="number"
@@ -126,7 +126,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
 
         <div className="form-group">
           <label htmlFor="experience-level">
-            What is your experience level?
+            What is your experience level? <span className="text-error">*</span>
           </label>
           <div className="select-wrapper">
             <select
@@ -146,7 +146,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
         <div className="form-group">
           <label htmlFor="project-types">
             What kind of project would you like to take on? (Select all that
-            apply)
+            apply) <span className="text-error">*</span>
           </label>
           <div className="checkbox-group" id="project-types">
             {PROJECT_TYPE_OPTIONS.map(option => (

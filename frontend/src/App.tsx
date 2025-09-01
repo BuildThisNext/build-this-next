@@ -114,33 +114,41 @@ const App: React.FC = () => {
         return <Feedback />;
       case 'contribute':
         return (
-          <div className="content-section visible">
+          <section className="section">
             <h2 className="section-title">Contribute Your Problem Space</h2>
-            <p className="section-description">
-              Have a great problem idea that developers should tackle? Share it with our community! 
-              Our AI will analyze your submission for content safety and value, then add it to our 
-              curated problem spaces for developers to discover.
-            </p>
-            <UserSubmissionForm />
-          </div>
+            <div className="container">
+              <p className="section-description">
+                Have a great problem idea that developers should tackle? Share it with our community! 
+                Our AI will analyze your submission for content safety and value, then add it to our 
+                curated problem spaces for developers to discover.
+              </p>
+              <UserSubmissionForm />
+            </div>
+          </section>
         );
       case 'about':
         return (
-          <div className="content-section visible">
-            <About />
-          </div>
+          <section className="section">
+            <div className="container">
+              <About />
+            </div>
+          </section>
         );
       case 'privacy':
         return (
-          <div className="content-section visible">
-            <Privacy />
-          </div>
+          <section className="section">
+            <div className="container">
+              <Privacy />
+            </div>
+          </section>
         );
       case 'contact':
         return (
-          <div className="content-section visible">
-            <Contact />
-          </div>
+          <section className="section">
+            <div className="container">
+              <Contact />
+            </div>
+          </section>
         );
       case 'home':
       default:

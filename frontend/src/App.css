@@ -4,41 +4,10 @@
   padding: 0;
 }
 
-:root {
-  --primary-color: #3cb4e5;
-  --primary-hover: #2a9ecf;
-  --accent-color: #d6ff00;
-  --accent-hover: #c2e800;
-  --purple-color: #cd7bf6;
-  --purple-hover: #c030f0;
-  --text-color: #333;
-  --light-gray: #f5f5f5;
-  --medium-gray: #e0e0e0;
-  --border-color: #ccc;
-  --border-radius: 8px;
-  --font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  --gradient-primary: linear-gradient(135deg, #3cb4e5 0%, #2a9ecf 100%);
-  --gradient-green: linear-gradient(135deg, #d6ff00 0%, #c2e800 100%);
-  --gradient-purple: linear-gradient(135deg, #cd7bf6 0%, #c030f0 100%);
-  --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --transition-speed: 0.3s;
-  
-  /* Additional variables for forms and components */
-  --surface-color: #ffffff;
-  --surface-hover: #f8f9fa;
-  --text-primary: #333;
-  --text-secondary: #666;
-  --input-bg: #ffffff;
-  --error-color: #e74c3c;
-  --success-color: #28a745;
-  --success-hover: #218838;
-  --disabled-color: #ccc;
-  --code-bg: #f1f3f4;
-  --border-hover: #cbd3d9;
-}
+/* Note: CSS variables are now defined in index.css for consistency */
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(1.25rem); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -49,9 +18,9 @@
 }
 
 @keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-  100% { transform: translateY(0px); }
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-0.625rem); }
+  100% { transform: translateY(0); }
 }
 
 body {
@@ -100,7 +69,7 @@ body {
 }
 
 .hero-content {
-  max-width: 800px;
+  max-width: 50rem;
   z-index: 1;
   padding: 1rem;
   animation: fadeIn 1s ease-out;
@@ -127,63 +96,58 @@ body {
   line-height: 1.7;
 }
 
+/* Legacy button classes - now using .btn classes from index.css */
 .primary-button {
   background: var(--gradient-primary);
   color: white;
   border: none;
-  border-radius: 999px;
-  padding: 0.9rem 2.2rem;
-  font-size: 1.1rem;
-  font-weight: 600;
+  border-radius: var(--border-radius-full);
+  padding: var(--spacing-sm) var(--spacing-xl);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   transition: all var(--transition-speed) ease;
   box-shadow: var(--box-shadow);
   position: relative;
   overflow: hidden;
   z-index: 1;
-}
-
-.primary-button::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: rgba(255, 255, 255, 0.2);
-  transition: all 0.4s ease;
-  z-index: -1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  min-width: 7.5rem;
 }
 
 .primary-button:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-}
-
-.primary-button:hover::before {
-  left: 100%;
+  transform: translateY(-0.125rem);
+  box-shadow: var(--box-shadow-lg);
 }
 
 .secondary-button {
   background: transparent;
   color: var(--primary-color);
-  border: 2px solid var(--primary-color);
-  border-radius: 999px;
-  padding: 0.9rem 2.2rem;
-  font-size: 1.1rem;
-  font-weight: 600;
+  border: 0.125rem solid var(--primary-color);
+  border-radius: var(--border-radius-full);
+  padding: var(--spacing-sm) var(--spacing-xl);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   transition: all var(--transition-speed) ease;
   position: relative;
   overflow: hidden;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  min-width: 7.5rem;
 }
 
 .secondary-button:hover {
   background: var(--primary-color);
   color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(60, 180, 229, 0.3);
+  transform: translateY(-0.125rem);
+  box-shadow: 0 0.25rem 0.5rem rgba(60, 180, 229, 0.3);
 }
 
 .results-section {
@@ -199,7 +163,7 @@ body {
 
 .arrow-down {
   display: inline-block;
-  margin-left: 8px;
+  margin-left: 0.5rem;
   animation: float 2s ease-in-out infinite;
 }
 
@@ -223,20 +187,20 @@ body {
 }
 
 .scroll-arrow {
-  width: 30px;
-  height: 30px;
+  width: 1.875rem;
+  height: 1.875rem;
   border: solid var(--purple-color);
-  border-width: 0 3px 3px 0;
+  border-width: 0 0.1875rem 0.1875rem 0;
   transform: rotate(45deg);
   animation: bounce 2s infinite;
 }
 
 .content-section {
-  max-width: 1200px;
+  max-width: var(--container-max-width);
   margin: 0 auto;
-  padding: 4rem 1rem;
+  padding: var(--spacing-3xl) var(--spacing-md);
   opacity: 0;
-  transform: translateY(30px);
+  transform: translateY(1.875rem);
   transition: opacity 0.8s ease, transform 0.8s ease;
 }
 
@@ -245,37 +209,7 @@ body {
   transform: translateY(0);
 }
 
-.section-title {
-  text-align: center;
-  font-size: 2rem;
-  margin-bottom: 2rem;
-  color: var(--text-color);
-  position: relative;
-}
-
-.section-title::after {
-  content: "";
-  position: absolute;
-  width: 60px;
-  height: 4px;
-  background: var(--gradient-purple);
-  bottom: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  border-radius: 2px;
-}
-
-.section-description {
-  text-align: center;
-  font-size: 1.1rem;
-  margin-bottom: 3rem;
-  color: var(--text-color);
-  max-width: 800px;
-  margin-left: auto;
-  margin-right: auto;
-  line-height: 1.6;
-  opacity: 0.8;
-}
+/* Note: .section-title and .section-description are now defined in index.css */
 
 /* Create subtle grid background effect */
 .bg-grid {
@@ -284,7 +218,7 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  background-size: 40px 40px;
+  background-size: 2.5rem 2.5rem;
   background-image: 
     linear-gradient(to right, rgba(0, 0, 0, 0.02) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
@@ -295,30 +229,30 @@ body {
 .hero-decoration {
   position: absolute;
   border-radius: 50%;
-  filter: blur(60px);
+  filter: blur(3.75rem);
   z-index: -1;
   opacity: 0.4;
 }
 
 .decoration-1 {
-  width: 300px;
-  height: 300px;
+  width: 18.75rem;
+  height: 18.75rem;
   background-color: rgba(60, 180, 229, 0.2);
-  top: -100px;
-  right: -100px;
+  top: -6.25rem;
+  right: -6.25rem;
 }
 
 .decoration-2 {
-  width: 250px;
-  height: 250px;
+  width: 15.625rem;
+  height: 15.625rem;
   background-color: rgba(214, 255, 0, 0.15);
-  bottom: -50px;
-  left: -100px;
+  bottom: -3.125rem;
+  left: -6.25rem;
 }
 
 .decoration-3 {
-  width: 200px;
-  height: 200px;
+  width: 12.5rem;
+  height: 12.5rem;
   background-color: rgba(205, 123, 246, 0.2);
   top: 40%;
   left: 10%;
@@ -333,6 +267,6 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 400px;
+  min-height: 25rem;
   padding: 2rem;
 }

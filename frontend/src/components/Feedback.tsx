@@ -49,90 +49,101 @@ const Feedback: React.FC = () => {
   };
 
   return (
-    <div className="feedback-container">
-      <h1>Share Your Feedback</h1>
-      <p className="feedback-intro">
-        We value your input! Help us improve BuildThisNext by sharing your
-        thoughts, suggestions, or reporting issues.
-      </p>
+    <section className="section">
+      <h2 className="section-title">Share Your Feedback</h2>
+      <div className="container">
+        <p className="section-description">
+          We value your input! Help us improve BuildThisNext by sharing your
+          thoughts, suggestions, or reporting issues.
+        </p>
 
-      {isSubmitted && (
-        <div className="feedback-success">
-          Thank you for your feedback! We appreciate your contribution.
+        {isSubmitted && (
+          <div className="card p-lg mb-lg bg-success text-white text-center">
+            <p className="font-semibold">Thank you for your feedback! We appreciate your contribution.</p>
+          </div>
+        )}
+
+        {error && (
+          <div className="card p-lg mb-lg bg-error text-white text-center">
+            <p className="font-semibold">Error: {error}</p>
+          </div>
+        )}
+
+        <div className="card p-xl max-w-2xl mx-auto">
+          <form onSubmit={handleSubmit} className="feedback-form">
+            <div className="form-group">
+              <label htmlFor="name" className="form-label">Name <span className="text-error">*</span></label>
+              <input
+                type="text"
+                id="name"
+                className="form-input"
+                value={feedback.name}
+                onChange={(e) => setFeedback({ ...feedback, name: e.target.value })}
+                placeholder="Your name"
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="email" className="form-label">Email <span className="text-error">*</span></label>
+              <input
+                type="email"
+                id="email"
+                className="form-input"
+                value={feedback.email}
+                onChange={(e) =>
+                  setFeedback({ ...feedback, email: e.target.value })
+                }
+                placeholder="your.email@example.com"
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="feedbackType" className="form-label">Feedback Type <span className="text-error">*</span></label>
+              <select
+                id="feedbackType"
+                className="form-input"
+                value={feedback.feedbackType}
+                onChange={(e) =>
+                  setFeedback({ ...feedback, feedbackType: e.target.value })
+                }
+              >
+                <option value="suggestion">Suggestion</option>
+                <option value="bug">Bug Report</option>
+                <option value="feature">Feature Request</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="message" className="form-label">Your Message <span className="text-error">*</span></label>
+              <textarea
+                id="message"
+                className="form-input"
+                style={{ minHeight: '120px', resize: 'vertical' }}
+                value={feedback.message}
+                onChange={(e) =>
+                  setFeedback({ ...feedback, message: e.target.value })
+                }
+                placeholder="Please share your thoughts..."
+                required
+              />
+            </div>
+
+            <div className="text-center mt-xl">
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Submitting..." : "Submit Feedback"}
+              </button>
+            </div>
+          </form>
         </div>
-      )}
-
-      {error && (
-        <div className="feedback-error">
-          Error: {error}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="feedback-form">
-        <div className="form-group">
-          <label htmlFor="name">Name</label>
-          <input
-            type="text"
-            id="name"
-            value={feedback.name}
-            onChange={(e) => setFeedback({ ...feedback, name: e.target.value })}
-            placeholder="Your name"
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="email">Email</label>
-          <input
-            type="email"
-            id="email"
-            value={feedback.email}
-            onChange={(e) =>
-              setFeedback({ ...feedback, email: e.target.value })
-            }
-            placeholder="your.email@example.com"
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="feedbackType">Feedback Type</label>
-          <select
-            id="feedbackType"
-            value={feedback.feedbackType}
-            onChange={(e) =>
-              setFeedback({ ...feedback, feedbackType: e.target.value })
-            }
-          >
-            <option value="suggestion">Suggestion</option>
-            <option value="bug">Bug Report</option>
-            <option value="feature">Feature Request</option>
-            <option value="other">Other</option>
-          </select>
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="message">Your Message</label>
-          <textarea
-            id="message"
-            value={feedback.message}
-            onChange={(e) =>
-              setFeedback({ ...feedback, message: e.target.value })
-            }
-            placeholder="Please share your thoughts..."
-            required
-          />
-        </div>
-
-        <button
-          type="submit"
-          className="submit-button"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? "Submitting..." : "Submit Feedback"}
-        </button>
-      </form>
-    </div>
+      </div>
+    </section>
   );
 };
 

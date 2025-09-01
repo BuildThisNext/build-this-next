@@ -59,8 +59,8 @@ const UserSubmissionForm: React.FC = () => {
           size="large" 
           message="Processing your submission..." 
         />
-        <div className="processing-note">
-          <p>
+        <div className="text-center mt-lg">
+          <p className="text-secondary">
             This process typically takes up to 60 seconds as our AI analyzes your submission.
             Please don't close this page.
           </p>
@@ -72,13 +72,15 @@ const UserSubmissionForm: React.FC = () => {
   if (submissionState.success && submissionState.response) {
     return (
       <div className="form-container">
-        <div className="success-message">
-          <div className="success-icon">✓</div>
-          <h3>Submission Successful!</h3>
-          <p>{submissionState.response.message}</p>
-          <div className="form-actions">
+        <div className="text-center">
+          <div className="text-success mb-lg">
+            <div className="text-4xl mb-md">✓</div>
+            <h3 className="text-2xl font-semibold text-primary mb-lg">Submission Successful!</h3>
+            <p className="text-secondary">{submissionState.response.message}</p>
+          </div>
+          <div className="mt-xl">
             <button 
-              className="secondary-button"
+              className="btn btn-secondary"
               onClick={handleReset}
             >
               Submit Another Idea
@@ -96,118 +98,103 @@ const UserSubmissionForm: React.FC = () => {
         <ErrorDisplay 
           error={submissionState.error} 
           onDismiss={clearError}
-          className="form-error"
+          className="mb-lg"
         />
 
+        {/* Title */}
         <div className="form-group">
-          <label htmlFor="title">
-            Problem Space Title <span className="required">*</span>
+          <label htmlFor="title" className="form-label">
+            Problem Title <span className="text-error">*</span>
           </label>
           <input
             type="text"
             id="title"
+            className="form-input"
             value={formData.title}
             onChange={(e) => updateFormData({ title: e.target.value })}
-            className="text-input"
-            placeholder="e.g., Sustainable Food Delivery for Urban Areas"
+            placeholder="e.g., Streamlined Task Management for Remote Teams"
             required
-            minLength={10}
-            maxLength={3000}
           />
-          <small className="form-help">
-            Provide a clear, descriptive title (10-3000 characters)
-          </small>
+          <p className="text-sm text-secondary mt-xs">
+            A clear, concise title that describes the problem (min. 10 characters)
+          </p>
         </div>
 
+        {/* Description */}
         <div className="form-group">
-          <label htmlFor="description">
-            Detailed Problem Description <span className="required">*</span>
+          <label htmlFor="description" className="form-label">
+            Problem Description <span className="text-error">*</span>
           </label>
           <textarea
             id="description"
+            className="form-input"
             value={formData.description}
             onChange={(e) => updateFormData({ description: e.target.value })}
-            className="text-area"
-            placeholder="Describe the problem in detail, including context, scope, and why it matters..."
+            placeholder="Describe the problem in detail, including context and why it matters..."
+            rows={4}
             required
-            minLength={50}
-            maxLength={3000}
-            rows={6}
           />
-          <small className="form-help">
-            Provide a comprehensive description (50-3000 characters)
-          </small>
+          <p className="text-sm text-secondary mt-xs">
+            Detailed description of the problem and its impact (min. 50 characters)
+          </p>
         </div>
 
+        {/* Functional Requirements */}
         <div className="form-group">
-          <label htmlFor="functional-requirements">
-            Functional Requirements <span className="required">*</span>
+          <label className="form-label">
+            Functional Requirements <span className="text-error">*</span>
           </label>
           <TagInput
-            id="functional-requirements"
             value={formData.functional_requirements}
-            onChange={(requirements) => updateFormData({ functional_requirements: requirements })}
-            placeholder="e.g., user authentication, real-time tracking, payment processing"
-            maxTags={20}
-            className="text-input"
-            aria-label="Functional requirements"
-          />
-          <small className="form-help">
-            List the key features and capabilities needed (1-20 requirements)
-          </small>
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="target-users">
-            Target Users <span className="required">*</span>
-          </label>
-          <TagInput
-            id="target-users"
-            value={formData.target_users}
-            onChange={(users) => updateFormData({ target_users: users })}
-            placeholder="e.g., small business owners, students, healthcare workers"
+            onChange={(tags) => updateFormData({ functional_requirements: tags })}
+            placeholder="Add a requirement and press Enter"
             maxTags={10}
-            className="text-input"
-            aria-label="Target users"
           />
-          <small className="form-help">
-            Who will benefit from this solution? (1-10 user groups)
-          </small>
+          <p className="text-sm text-secondary mt-xs">
+            Key features or capabilities the solution should have (min. 1 required)
+          </p>
         </div>
 
+        {/* Target Users */}
         <div className="form-group">
-          <label htmlFor="pain-points">
-            Pain Points <span className="required">*</span>
+          <label className="form-label">
+            Target Users <span className="text-error">*</span>
           </label>
           <TagInput
-            id="pain-points"
-            value={formData.pain_points}
-            onChange={(points) => updateFormData({ pain_points: points })}
-            placeholder="e.g., high costs, time-consuming processes, lack of accessibility"
-            maxTags={15}
-            className="text-input"
-            aria-label="Pain points"
+            value={formData.target_users}
+            onChange={(tags) => updateFormData({ target_users: tags })}
+            placeholder="Add a user group and press Enter"
+            maxTags={8}
           />
-          <small className="form-help">
-            What specific problems do users currently face? (1-15 pain points)
-          </small>
+          <p className="text-sm text-secondary mt-xs">
+            Who would benefit from this solution? (min. 1 required)
+          </p>
         </div>
 
-        <div className="form-actions">
-          <button 
-            type="submit" 
-            className="primary-button submit-button"
+        {/* Pain Points */}
+        <div className="form-group">
+          <label className="form-label">
+            Pain Points <span className="text-error">*</span>
+          </label>
+          <TagInput
+            value={formData.pain_points}
+            onChange={(tags) => updateFormData({ pain_points: tags })}
+            placeholder="Add a pain point and press Enter"
+            maxTags={8}
+          />
+          <p className="text-sm text-secondary mt-xs">
+            Specific problems or frustrations users currently face (min. 1 required)
+          </p>
+        </div>
+
+        {/* Submit Button */}
+        <div className="text-center mt-xl">
+          <button
+            type="submit"
+            className="btn btn-primary"
             disabled={submissionState.isLoading}
           >
             {submissionState.isLoading ? "Submitting..." : "Submit Problem Space"}
-          </button>
-          <button 
-            type="button" 
-            className="secondary-button"
-            onClick={handleReset}
-            disabled={submissionState.isLoading}
-          >
-            Reset Form
           </button>
         </div>
       </form>

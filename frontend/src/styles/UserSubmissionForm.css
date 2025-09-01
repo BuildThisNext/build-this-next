@@ -1,11 +1,25 @@
-/* UserSubmissionForm.css */
+/* UserSubmissionForm.css - Updated for consistency */
 .form-container {
-  max-width: 800px;
-  margin: 0 auto;
+  background-color: #fff;
+  border-radius: var(--border-radius);
+  border: 1px solid var(--border-color);
   padding: 2rem;
-  background: var(--surface-color, #ffffff);
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  max-width: 50rem;
+  margin: 0 auto;
+  box-shadow: var(--box-shadow);
+  animation: fadeIn 0.8s ease-out;
+  position: relative;
+  overflow: hidden;
+}
+
+.form-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0.25rem;
+  background: var(--gradient-primary);
 }
 
 .form-container form {
@@ -18,46 +32,49 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  margin-bottom: 1.8rem;
 }
 
 .form-group label {
-  font-weight: 600;
-  color: var(--text-primary, #333);
+  font-weight: 500;
+  color: var(--text-color);
   font-size: 1rem;
+  margin-bottom: 0.8rem;
 }
 
 .required {
-  color: var(--error-color, #e74c3c);
+  color: var(--error-color);
   margin-left: 0.25rem;
 }
 
 .text-input,
 .text-area {
-  padding: 0.75rem;
-  border: 2px solid var(--border-color, #e1e5e9);
-  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
   font-size: 1rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  background: var(--input-bg, #ffffff);
-  color: var(--text-primary, #333);
+  transition: all var(--transition-speed) ease;
+  background: var(--input-bg);
+  color: var(--text-color);
+  width: 100%;
 }
 
 .text-input:focus,
 .text-area:focus {
   outline: none;
-  border-color: var(--primary-color, #007bff);
-  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 0.1875rem rgba(60, 180, 229, 0.1);
 }
 
 .text-area {
   resize: vertical;
-  min-height: 120px;
+  min-height: 7.5rem;
   font-family: inherit;
   line-height: 1.5;
 }
 
 .form-help {
-  color: var(--text-secondary, #666);
+  color: var(--text-secondary);
   font-size: 0.875rem;
   margin-top: 0.25rem;
 }
@@ -73,55 +90,42 @@
 .secondary-button {
   padding: 0.75rem 1.5rem;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--border-radius);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
-  min-width: 140px;
+  transition: all var(--transition-speed) ease;
+  min-width: 8.75rem;
 }
 
 .primary-button {
-  background: var(--primary-color, #007bff);
+  background: var(--gradient-primary);
   color: white;
+  box-shadow: var(--box-shadow);
 }
 
 .primary-button:hover:not(:disabled) {
-  background: var(--primary-hover, #0056b3);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+  transform: translateY(-0.125rem);
+  box-shadow: var(--box-shadow-lg);
 }
 
 .primary-button:disabled {
-  background: var(--disabled-color, #ccc);
+  background: var(--disabled-color);
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
 }
 
 .secondary-button {
-  background: var(--surface-color, #ffffff);
-  color: var(--text-primary, #333);
-  border: 2px solid var(--border-color, #e1e5e9);
+  background: transparent;
+  color: var(--primary-color);
+  border: 0.125rem solid var(--primary-color);
 }
 
-.secondary-button:hover:not(:disabled) {
-  background: var(--surface-hover, #f8f9fa);
-  border-color: var(--border-hover, #cbd3d9);
-}
-
-.secondary-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.submit-button {
-  background: var(--success-color, #28a745);
-}
-
-.submit-button:hover:not(:disabled) {
-  background: var(--success-hover, #218838);
-  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+.secondary-button:hover {
+  background: var(--primary-color);
+  color: white;
+  transform: translateY(-0.125rem);
 }
 
 /* Success Message Styles */

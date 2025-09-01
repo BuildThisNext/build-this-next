@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import "../styles/Feedback.css";
+import { apiService } from "../services/api";
+import { FeedbackRequest } from "../types/api";
 
 const Feedback: React.FC = () => {
   const [feedback, setFeedback] = useState({
@@ -10,31 +12,40 @@ const Feedback: React.FC = () => {
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError(null);
 
-    // Simulate API request with timeout
-    setTimeout(() => {
-      // TODO: Implement actual feedback submission
-      console.log("Feedback submitted:", feedback);
+    try {
+      const feedbackRequest: FeedbackRequest = {
+        name: feedback.name,
+        email: feedback.email,
+        feedback_type: feedback.feedbackType,
+        message: feedback.message,
+      };
 
-      // Reset form and show success message
+      await apiService.submitFeedback(feedbackRequest);
+
       setFeedback({
         name: "",
         email: "",
         feedbackType: "suggestion",
         message: "",
       });
-      setIsSubmitting(false);
       setIsSubmitted(true);
 
-      // Hide success message after 5 seconds
       setTimeout(() => {
         setIsSubmitted(false);
       }, 5000);
-    }, 1000);
+    } catch (error) {
+      console.error("Failed to submit feedback:", error);
+      setError(error instanceof Error ? error.message : "Failed to submit feedback");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -48,6 +59,12 @@ const Feedback: React.FC = () => {
       {isSubmitted && (
         <div className="feedback-success">
           Thank you for your feedback! We appreciate your contribution.
+        </div>
+      )}
+
+      {error && (
+        <div className="feedback-error">
+          Error: {error}
         </div>
       )}
 

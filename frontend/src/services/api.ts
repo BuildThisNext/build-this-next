@@ -9,6 +9,8 @@ import {
   Pagination,
   UserProblemSpaceSubmission,
   UserSubmissionResponse,
+  FeedbackRequest,
+  FeedbackResponse,
 } from '../types/api';
 
 interface ApiErrorResponse {
@@ -128,6 +130,22 @@ class ApiService {
         throw error;
       }
       const errorMessage = error instanceof Error ? error.message : 'Failed to submit problem space';
+      throw new ApiError(errorMessage, 0);
+    }
+  }
+
+  async submitFeedback(feedback: FeedbackRequest): Promise<FeedbackResponse> {
+    try {
+      const response = await this.client.post<FeedbackResponse>(
+        config.api.endpoints.feedback,
+        feedback
+      );
+      return response.data;
+    } catch (error) {
+      if (error instanceof ApiError) {
+        throw error;
+      }
+      const errorMessage = error instanceof Error ? error.message : 'Failed to submit feedback';
       throw new ApiError(errorMessage, 0);
     }
   }

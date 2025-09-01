@@ -157,3 +157,20 @@ export interface UserSubmissionResponse {
   problem_space_id: string;
   message: string;
 }
+
+export interface FeedbackRequest {
+  name: string;
+  email: string;
+  feedback_type: string;
+  message: string;
+}
+
+export interface FeedbackResponse {
+  id: string;
+  name: string;
+  email: string;
+  feedback_type: string;
+  message: string;
+  created_at: string;
+  status_message: string;
+}

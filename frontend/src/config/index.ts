@@ -6,6 +6,7 @@ export const config = {
       problemSpaces: '/api/projects/problem-spaces',
       claimProblemSpace: '/api/projects/problem-spaces/claim',
       userSubmission: '/api/user-submissions/submit',
+      feedback: '/api/feedback',
     },
   },
   app: {

@@ -182,3 +182,14 @@
   margin-top: 2rem;
   animation: successPulse 0.6s ease-out;
 }
+
+.feedback-error {
+  text-align: center;
+  padding: 2rem;
+  color: #dc3545;
+  background-color: rgba(220, 53, 69, 0.1);
+  border-radius: var(--border-radius);
+  margin-top: 2rem;
+  animation: successPulse 0.6s ease-out;
+  border: 1px solid rgba(220, 53, 69, 0.3);
+}

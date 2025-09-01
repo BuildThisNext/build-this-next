@@ -24,17 +24,14 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Build This Next API",
-    description="API for the Build This Next application, processing news into project ideas.",
+    title="BuildThisNext API",
+    description="API for the BuildThisNext application.",
     version="1.0.0",
     lifespan=lifespan,
 )
 
 # Configure CORS middleware
-app.add_middleware(
-    CORSMiddleware,
-    **settings.get_cors_config()
-)
+app.add_middleware(CORSMiddleware, **settings.get_cors_config())
 
 app.include_router(api_router, prefix="/api")
 

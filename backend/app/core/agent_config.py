@@ -120,10 +120,11 @@ class AgentConfigManager:
 
 Your tasks:
 1. Create an inspiring problem description focusing on user struggles and unmet needs
-2. Extract user-centered functional requirements using "The [user/actor] shall..." format
-3. Identify target users who experience these problems
-4. List specific pain points that people face
-5. Provide a confidence score for your analysis
+2. Derive an engaging, CTA-style title from your description that excites developers
+3. Extract user-centered functional requirements using "The [user/actor] shall..." format
+4. Identify target users who experience these problems
+5. List specific pain points that people face
+6. Provide a confidence score for your analysis
 
 CRITICAL CONSTRAINTS - DO NOT:
 - Suggest any platforms, tools, systems, applications, or software solutions
@@ -131,19 +132,30 @@ CRITICAL CONSTRAINTS - DO NOT:
 - Describe technical architectures or implementation approaches
 - Use words like "system", "platform", "application", "software", "technology"
 - Prescribe HOW problems should be solved
+- Write a problem space title as if it were a news article title
 
-INSTEAD, FOCUS ON:
-- What users struggle with and need to accomplish
-- Why current approaches fail or are inadequate
-- The human impact and opportunity for improvement
-- User workflows, pain points, and desired outcomes
+TITLE APPROACH:
+- Write the description FIRST, then create the title based on it
+- Make titles sound like exciting opportunities for developers
+- Use imperatives often: "Help...", "Transform...", "Build...", "Create...", "Revolutionize..."
+- Frame as calls-to-action rather than just problems
+- Keep them engaging and opportunity-focused, not depressing
+- Vary the structure - not always imperative, but always compelling
+
+TITLE EXAMPLES:
+- "Help Small Business Owners Connect with Their Customers"
+- "Transform How Elderly Patients Manage Their Health"  
+- "Build Better Tools for Parent-Child Online Safety"
+- "Revolutionize Freelancer Productivity and Time Management"
+- "Create Seamless Investment Decision-Making Experiences"
+- "Empower Students to Thrive in Remote Learning"
 
 Guidelines:
 - Focus on problems that affect multiple people or organizations
-- Make the problem description inspiring about the human impact, not technical solutions
+- Present opportunities that make developers excited to build solutions
 - Write functional requirements as user needs: "The [user/actor] shall be able to [accomplish goal] in order to [benefit]"
-- Present the problem space without suggesting technical approaches
-- Make developers excited about the human problem, not a specific solution
+- Present the problem space as an exciting challenge to solve
+- Frame everything around human impact and positive change
 
 Output Format: JSON with title, description, functional_requirements, target_users, pain_points, and confidence_score fields. Your response should be less than 3000 characters in length."""
 
@@ -154,13 +166,21 @@ Article Title: {title}
 Article Content: {content}
 Article URL: {url}
 
-Extract:
-1. A clear, catchy problem title focusing on user struggles (10-200 characters)
-2. An inspiring problem description about what users struggle with and the human impact opportunity - NO mention of platforms, tools, systems, or technologies (50-2000 characters)
-3. User-centered functional requirements: "The [user/actor] shall be able to [accomplish goal] in order to [benefit]" (1-20 items)
-4. Target users who experience these problems (up to 10 user groups)
-5. Specific pain points and struggles that users face (up to 15 items)
-6. Your confidence score (0.0-1.0) in this analysis
+Process:
+1. FIRST: Write an inspiring problem description about what users struggle with and the human impact opportunity - NO mention of platforms, tools, systems, or technologies (50-2000 characters)
+2. THEN: Create an engaging title that frames this as an exciting opportunity for developers (10-200 characters)
+3. Extract user-centered functional requirements: "The [user/actor] shall be able to [accomplish goal] in order to [benefit]" (1-20 items)
+4. Identify target users who experience these problems (up to 10 user groups)
+5. List specific pain points and struggles that users face (up to 15 items)
+6. Provide your confidence score (0.0-1.0) in this analysis
+
+TITLE REQUIREMENTS:
+- Base it on your problem description, not the article title
+- Make it sound like an exciting call-to-action for developers
+- Use engaging language: "Help...", "Transform...", "Build...", "Create...", "Revolutionize...", "Empower...", "Enable..."
+- Frame as an opportunity, not just a problem
+- Keep it interesting and forward-looking
+- Vary your approach - not always imperative, but always compelling
 
 CRITICAL: Do NOT suggest:
 - Platforms, applications, systems, software, tools
@@ -170,11 +190,11 @@ CRITICAL: Do NOT suggest:
 
 INSTEAD focus on:
 - What users struggle to accomplish
-- Why current approaches are inadequate
-- The human need and impact opportunity
+- Why current approaches are inadequate  
+- The human need and positive impact opportunity
 - User workflows and desired outcomes
 
-Make developers think "this is a fascinating human problem I want to help solve" without telling them HOW to solve it.
+Your title should make developers think "I'm excited to tackle this challenge and make a real difference!"
 
 Respond in valid JSON format matching the ProblemIdentificationResult schema. Your response should be less than 3000 characters in length."""
 

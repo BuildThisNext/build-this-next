@@ -3,6 +3,7 @@ import "../styles/ProjectForm.css";
 import { useProjectForm } from "../hooks/useProjectForm";
 import ErrorDisplay from "./ErrorDisplay";
 import LoadingSpinner from "./LoadingSpinner";
+import TagInput from "./TagInput";
 import { ProblemSpacesResponse, SkillLevel } from "../types/api";
 import { EXPERIENCE_LEVEL_OPTIONS, PROJECT_GOAL_OPTIONS, PROJECT_TYPE_OPTIONS, FORM_VALIDATION_RULES } from "../types/constants";
 
@@ -166,18 +167,17 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
           <label htmlFor="interests">
             What are your interests? (Optional - helps match you with relevant problem spaces)
           </label>
-          <textarea
+          <TagInput
             id="interests"
-            value={formData.interests.join(', ')}
-            onChange={(e) => updateFormData({ 
-              interests: e.target.value.split(',').map(s => s.trim()).filter(s => s.length > 0)
-            })}
-            className="text-input"
+            value={formData.interests}
+            onChange={(interests) => updateFormData({ interests })}
             placeholder="e.g., healthcare, education, sustainability, AI, social impact"
-            rows={2}
+            maxTags={10}
+            className="text-input"
+            aria-label="Interests"
           />
           <small className="form-help">
-            Enter keywords separated by commas. These help match you with problem spaces in your areas of interest.
+            Type keywords and press Enter or comma to add them. Click the × to remove tags.
           </small>
         </div>
 
@@ -185,18 +185,17 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ onSubmit, onStartSubmit }) =>
           <label htmlFor="industry-tags">
             Any specific industries you're interested in? (Optional)
           </label>
-          <textarea
+          <TagInput
             id="industry-tags"
-            value={formData.industryTags.join(', ')}
-            onChange={(e) => updateFormData({ 
-              industryTags: e.target.value.split(',').map(s => s.trim()).filter(s => s.length > 0)
-            })}
-            className="text-input"
+            value={formData.industryTags}
+            onChange={(industryTags) => updateFormData({ industryTags })}
             placeholder="e.g., Healthcare, Education, Finance, Technology"
-            rows={2}
+            maxTags={8}
+            className="text-input"
+            aria-label="Industry tags"
           />
           <small className="form-help">
-            Enter industry names separated by commas. This helps filter problem spaces by industry.
+            Type industry names and press Enter or comma to add them. Click the × to remove tags.
           </small>
         </div>
 

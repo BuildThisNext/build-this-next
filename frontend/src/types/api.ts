@@ -136,3 +136,24 @@ export interface ClaimProblemSpaceResponse {
   claimed_at: string;
   message: string;
 }
+
+export interface UserSubmissionValidationResponse {
+  is_valid: boolean;
+  safety_approved: boolean;
+  safety_score: number;
+  message: string;
+}
+
+export interface UserProblemSpaceSubmission {
+  title: string;
+  description: string;
+  functional_requirements: string[];
+  target_users: string[];
+  pain_points: string[];
+}
+
+export interface UserSubmissionResponse {
+  success: boolean;
+  problem_space_id: string;
+  message: string;
+}

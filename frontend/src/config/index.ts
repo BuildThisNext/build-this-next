@@ -4,6 +4,7 @@ export const config = {
     endpoints: {
       problemSpaces: '/api/projects/problem-spaces',
       claimProblemSpace: '/api/projects/problem-spaces/claim',
+      userSubmission: '/api/user-submissions/submit',
     },
   },
   app: {

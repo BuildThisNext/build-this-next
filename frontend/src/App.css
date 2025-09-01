@@ -22,6 +22,19 @@
   --gradient-purple: linear-gradient(135deg, #cd7bf6 0%, #c030f0 100%);
   --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   --transition-speed: 0.3s;
+  
+  /* Additional variables for forms and components */
+  --surface-color: #ffffff;
+  --surface-hover: #f8f9fa;
+  --text-primary: #333;
+  --text-secondary: #666;
+  --input-bg: #ffffff;
+  --error-color: #e74c3c;
+  --success-color: #28a745;
+  --success-hover: #218838;
+  --disabled-color: #ccc;
+  --code-bg: #f1f3f4;
+  --border-hover: #cbd3d9;
 }
 
 @keyframes fadeIn {
@@ -250,6 +263,18 @@ body {
   left: 50%;
   transform: translateX(-50%);
   border-radius: 2px;
+}
+
+.section-description {
+  text-align: center;
+  font-size: 1.1rem;
+  margin-bottom: 3rem;
+  color: var(--text-color);
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.6;
+  opacity: 0.8;
 }
 
 /* Create subtle grid background effect */

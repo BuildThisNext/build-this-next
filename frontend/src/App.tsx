@@ -6,6 +6,7 @@ import ProjectForm from './components/ProjectForm';
 import ProblemSpaces from './components/ProblemSpaces';
 import Feedback from './components/Feedback';
 import LoadingSpinner from './components/LoadingSpinner';
+import UserSubmissionForm from './components/UserSubmissionForm';
 import { ProblemSpacesResponse } from './types/api';
 
 const App: React.FC = () => {
@@ -108,6 +109,18 @@ const App: React.FC = () => {
     switch (currentPage) {
       case 'feedback':
         return <Feedback />;
+      case 'contribute':
+        return (
+          <div className="content-section visible">
+            <h2 className="section-title">Contribute Your Problem Space</h2>
+            <p className="section-description">
+              Have a great problem idea that developers should tackle? Share it with our community! 
+              Our AI will analyze your submission for content safety and value, then add it to our 
+              curated problem spaces for developers to discover.
+            </p>
+            <UserSubmissionForm />
+          </div>
+        );
       case 'home':
       default:
         return (

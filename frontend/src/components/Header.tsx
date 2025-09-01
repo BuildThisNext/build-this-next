@@ -54,7 +54,11 @@ const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
         </ul>
       </nav>
       <div className="contribute-button-container">
-        <button className="contribute-button">
+        <button 
+          className="contribute-button"
+          onClick={() => handleNavigation("contribute")}
+          aria-label="Navigate to contribute page"
+        >
           <span className="contribute-text">Contribute your idea</span>
           <span className="contribute-icon">+</span>
         </button>

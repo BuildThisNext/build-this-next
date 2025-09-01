@@ -7,6 +7,8 @@ import {
   DeveloperProfile,
   SearchFilters,
   Pagination,
+  UserProblemSpaceSubmission,
+  UserSubmissionResponse,
 } from '../types/api';
 
 interface ApiErrorResponse {
@@ -110,6 +112,22 @@ class ApiService {
         throw error;
       }
       const errorMessage = error instanceof Error ? error.message : 'Failed to claim problem space';
+      throw new ApiError(errorMessage, 0);
+    }
+  }
+
+  async submitUserProblemSpace(submission: UserProblemSpaceSubmission): Promise<UserSubmissionResponse> {
+    try {
+      const response = await this.client.post<UserSubmissionResponse>(
+        config.api.endpoints.userSubmission,
+        submission
+      );
+      return response.data;
+    } catch (error) {
+      if (error instanceof ApiError) {
+        throw error;
+      }
+      const errorMessage = error instanceof Error ? error.message : 'Failed to submit problem space';
       throw new ApiError(errorMessage, 0);
     }
   }

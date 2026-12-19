@@ -8,7 +8,9 @@ The news scheduler starts with the FastAPI lifespan (`app/api/server.py`), so a 
 
 ## Test
 
-`poetry run pytest`. Tests go in `backend/tests/`, mirroring `app/`. Test through a module's interface: domain and application logic with in-memory fakes at the repository and embedding seams, never live Firestore or LLM calls.
+From `backend/`: `poetry run pytest` and `poetry run ruff check <changed files>`. Ruff applies only to new and changed files; the legacy code isn't clean yet, so it isn't mass-fixed.
+
+Tests go in `backend/tests/`, mirroring `app/`. Build entities with `tests/builders.py`. Async tests use `@pytest.mark.anyio`. Test through a module's interface: domain and application logic with in-memory fakes at the repository and embedding seams, never live Firestore or LLM calls.
 
 ## Layout
 

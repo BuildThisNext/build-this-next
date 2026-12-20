@@ -124,7 +124,6 @@ class Container:
         return ProjectService(
             project_repository=project_repository,
             news_repository=news_repository,
-            embedding_service=self.embedding_service,
         )
 
     def get_match_problem_spaces_use_case(self) -> MatchProblemSpacesUseCase:

@@ -56,6 +56,10 @@ class INewsRepository(ABC):
         pass
 
     @abstractmethod
+    async def get_matchable_problem_spaces(self) -> List[ProblemSpace]:
+        """Every safety-approved, unclaimed Problem Space."""
+
+    @abstractmethod
     async def claim_problem_space(self, problem_space_id: str) -> ProblemSpace:
         """Claim a problem space by moving it from problem-spaces to claimed collection."""
         pass

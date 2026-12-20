@@ -516,6 +516,11 @@ class FirestoreNewsRepository(INewsRepository):
         logger.info("No unprocessed articles found.")
         return None
 
+    async def get_matchable_problem_spaces(self) -> List[ProblemSpace]:
+        docs = await self._get_all_docs(self._build_problem_spaces_query())
+        parsed = (self._parse_problem_space_doc(doc) for doc in docs)
+        return [problem_space for problem_space in parsed if problem_space is not None]
+
     async def claim_problem_space(self, problem_space_id: str) -> ProblemSpace:
         """Claim a problem space by moving it from problem-spaces to claimed collection."""
         logger.info(f"Claiming problem space {problem_space_id}")

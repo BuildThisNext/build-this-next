@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     
     # Work hours limit settings
     MAX_WORK_HOURS_LIMIT: int = 8736  # 24*7*52 = 8736 hours (1 year of continuous work)
+    MATCH_RELEVANCE_THRESHOLD: float = 0.3
     
     # LangChain Provider Settings (Will be loaded from environment)
     OPENAI_API_KEY: str

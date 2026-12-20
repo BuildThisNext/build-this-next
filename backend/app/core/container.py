@@ -1,18 +1,32 @@
-from app.application.services.news_service import NewsService
-from app.application.services.project_service import ProjectService
 from app.application.services.feedback_service import FeedbackService
-from app.application.use_cases.news.pull_news_articles_use_case import (
-    PullNewsArticlesUseCase,
-)
-from app.application.use_cases.news.process_news_into_problems_use_case import (
-    ProcessNewsIntoProblemsUseCase,
-)
-from app.application.use_cases.news.get_articles_use_case import GetArticlesUseCase
+from app.application.services.project_service import ProjectService
 from app.application.use_cases.firestore.fetch_firestore_data_use_case import (
     FetchFirestoreDataUseCase,
 )
+from app.application.use_cases.news.get_articles_use_case import GetArticlesUseCase
+from app.application.use_cases.news.process_news_into_problems_use_case import (
+    ProcessNewsIntoProblemsUseCase,
+)
+from app.application.use_cases.news.pull_news_articles_use_case import (
+    PullNewsArticlesUseCase,
+)
+from app.application.use_cases.projects.match_problem_spaces_use_case import (
+    MatchProblemSpacesUseCase,
+)
 from app.application.use_cases.user_submissions.process_user_submission_use_case import (
     ProcessUserSubmissionUseCase,
+)
+from app.core.agent_config import AgentConfigManager
+from app.core.config import settings
+from app.domain.services.problem_space_matching import MatchSettings
+from app.infrastructure.agents.agent_pipeline import AgentPipeline
+from app.infrastructure.agents.user_submission_pipeline import UserSubmissionPipeline
+from app.infrastructure.database.firestore_client import get_firestore_client
+from app.infrastructure.database.repositories.firestore_data_repository import (
+    FirestoreDataRepository,
+)
+from app.infrastructure.database.repositories.firestore_feedback_repository import (
+    FirestoreFeedbackRepository,
 )
 from app.infrastructure.database.repositories.firestore_news_repository import (
     FirestoreNewsRepository,
@@ -20,20 +34,9 @@ from app.infrastructure.database.repositories.firestore_news_repository import (
 from app.infrastructure.database.repositories.firestore_project_repository import (
     FirestoreProjectRepository,
 )
-from app.infrastructure.database.repositories.firestore_data_repository import (
-    FirestoreDataRepository,
-)
-from app.infrastructure.database.repositories.firestore_feedback_repository import (
-    FirestoreFeedbackRepository,
-)
+from app.infrastructure.embedding.embedding_service import EmbeddingService
 from app.infrastructure.gateways.event_registry_api import EventRegistryGateway
 from app.infrastructure.llm.llm_factory import ConcreteLLMProviderFactory
-from app.infrastructure.agents.agent_pipeline import AgentPipeline
-from app.infrastructure.agents.user_submission_pipeline import UserSubmissionPipeline
-from app.infrastructure.embedding.embedding_service import EmbeddingService
-from app.core.agent_config import AgentConfigManager
-from app.core.config import settings
-from app.infrastructure.database.firestore_client import get_firestore_client
 
 
 class Container:
@@ -82,7 +85,7 @@ class Container:
                 embedding_model=settings.get_embedding_model(),
                 embedding_provider=settings.get_embedding_provider(),
                 max_retries=3,
-                retry_delay=1.0
+                retry_delay=1.0,
             )
         return self._embedding_service
 
@@ -107,20 +110,22 @@ class Container:
             )
         return self._user_submission_pipeline
 
-    def get_news_service(self) -> NewsService:
-        news_repository = FirestoreNewsRepository(self.db)
-        return NewsService(
-            news_repository=news_repository,
-            event_registry_gateway=self.event_registry_gateway,
-        )
-
     def get_project_service(self) -> ProjectService:
         project_repository = FirestoreProjectRepository(self.db)
         news_repository = FirestoreNewsRepository(self.db)
         return ProjectService(
             project_repository=project_repository,
             news_repository=news_repository,
-            embedding_service=self.embedding_service,
+        )
+
+    def get_match_problem_spaces_use_case(self) -> MatchProblemSpacesUseCase:
+        return MatchProblemSpacesUseCase(
+            store=FirestoreNewsRepository(self.db),
+            embedder=self.embedding_service,
+            settings=MatchSettings(
+                relevance_threshold=settings.MATCH_RELEVANCE_THRESHOLD,
+                max_work_hours=settings.MAX_WORK_HOURS_LIMIT,
+            ),
         )
 
     def get_feedback_service(self) -> FeedbackService:
@@ -143,9 +148,7 @@ class Container:
 
     def get_fetch_firestore_data_use_case(self) -> FetchFirestoreDataUseCase:
         firestore_data_repository = FirestoreDataRepository(self.db)
-        return FetchFirestoreDataUseCase(
-            firestore_data_repository=firestore_data_repository
-        )
+        return FetchFirestoreDataUseCase(firestore_data_repository=firestore_data_repository)
 
     def get_articles_use_case(self) -> GetArticlesUseCase:
         news_repository = FirestoreNewsRepository(self.db)

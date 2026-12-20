@@ -36,22 +36,6 @@ class INewsRepository(ABC):
         pass
 
     @abstractmethod
-    async def get_problem_spaces(
-        self,
-        skill_level: str,
-        available_hours: int,
-        project_duration_weeks: int,
-        project_types: list[str],
-        goals: list[str],
-        interests: list[str],
-        industry_tags: list[str] | None = None,
-        page: int = 1,
-        limit: int = 10,
-    ) -> tuple[list[ProblemSpace], int]:
-        """Retrieve problem spaces with filtering and pagination."""
-        pass
-
-    @abstractmethod
     async def get_matchable_problem_spaces(self) -> list[ProblemSpace]:
         """Every safety-approved, unclaimed Problem Space."""
 

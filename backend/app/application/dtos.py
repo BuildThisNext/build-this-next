@@ -2,9 +2,6 @@ from pydantic import BaseModel
 from datetime import datetime
 from typing import List
 
-class NewsDTO(BaseModel):
-    keyword: str
-
 class ProjectDTO(BaseModel):
     id: str
     user_id: str

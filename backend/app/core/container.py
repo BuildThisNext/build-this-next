@@ -1,5 +1,4 @@
 from app.application.services.feedback_service import FeedbackService
-from app.application.services.news_service import NewsService
 from app.application.services.project_service import ProjectService
 from app.application.use_cases.firestore.fetch_firestore_data_use_case import (
     FetchFirestoreDataUseCase,
@@ -110,13 +109,6 @@ class Container:
                 embedding_service=self.embedding_service,
             )
         return self._user_submission_pipeline
-
-    def get_news_service(self) -> NewsService:
-        news_repository = FirestoreNewsRepository(self.db)
-        return NewsService(
-            news_repository=news_repository,
-            event_registry_gateway=self.event_registry_gateway,
-        )
 
     def get_project_service(self) -> ProjectService:
         project_repository = FirestoreProjectRepository(self.db)

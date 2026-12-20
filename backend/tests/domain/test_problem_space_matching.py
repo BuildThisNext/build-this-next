@@ -1,3 +1,4 @@
+from app.domain.entities.developer_profile import Goal
 from app.domain.services.problem_space_matching import MatchSettings, match_problem_spaces
 from tests.builders import make_problem_space, make_profile
 
@@ -42,3 +43,35 @@ def test_estimates_above_the_work_hours_limit_are_never_matched():
     outcome = match_problem_spaces([huge], profile, SETTINGS)
 
     assert outcome.matches == []
+
+
+def test_goal_fit_includes_both_ends_of_a_band():
+    profile = make_profile(goals=[Goal.SOLVE_PROBLEM])
+    at_minimum = make_problem_space(title="At minimum", social_impact=6, value=6)
+    at_maximum = make_problem_space(title="At maximum", social_impact=10, value=10)
+    below = make_problem_space(title="Below the band", social_impact=5, value=10)
+
+    outcome = match_problem_spaces([at_minimum, at_maximum, below], profile, SETTINGS)
+
+    assert sorted(titles(outcome)) == ["At maximum", "At minimum"]
+
+
+def test_goal_fit_applies_complexity_bands():
+    profile = make_profile(goals=[Goal.COMPETITION])
+    too_complex = make_problem_space(originality=9, value=9, complexity=9)
+
+    outcome = match_problem_spaces([too_complex], profile, SETTINGS)
+
+    assert outcome.matches == []
+
+
+def test_goal_fit_requires_every_selected_goal():
+    profile = make_profile(goals=[Goal.PORTFOLIO_PROJECT, Goal.SIDE_HUSTLE])
+    portfolio_only = make_problem_space(
+        title="Portfolio only", originality=8, value=8, market_potential=3
+    )
+    both = make_problem_space(title="Fits both goals", originality=8, value=8, market_potential=8)
+
+    outcome = match_problem_spaces([portfolio_only, both], profile, SETTINGS)
+
+    assert titles(outcome) == ["Fits both goals"]

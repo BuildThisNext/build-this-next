@@ -1,14 +1,15 @@
 from fastapi import HTTPException
-from app.application.dtos import ProjectDTO
-from app.domain.entities.projects import Project, ProjectIdea
-from app.domain.repositories.project_repository import IProjectRepository
-from app.domain.repositories.news_repository import INewsRepository
-from app.application.use_cases.projects.claim_problem_space_use_case import (
-    ClaimProblemSpaceUseCase,
-)
+
 from app.api.v1.schemas.projects import (
     ClaimProblemSpaceResponseSchema,
 )
+from app.application.dtos import ProjectDTO
+from app.application.use_cases.projects.claim_problem_space_use_case import (
+    ClaimProblemSpaceUseCase,
+)
+from app.domain.entities.projects import Project, ProjectIdea
+from app.domain.repositories.news_repository import INewsRepository
+from app.domain.repositories.project_repository import IProjectRepository
 
 
 class ProjectService:
@@ -34,9 +35,7 @@ class ProjectService:
         )
         return self.project_repository.save(project)
 
-    async def claim_problem_space(
-        self, problem_space_id: str
-    ) -> ClaimProblemSpaceResponseSchema:
+    async def claim_problem_space(self, problem_space_id: str) -> ClaimProblemSpaceResponseSchema:
         """
         Claim a problem space by moving it from problem-spaces to claimed collection.
 
@@ -61,10 +60,8 @@ class ProjectService:
             )
 
         except ValueError as e:
-            raise HTTPException(
-                status_code=404, detail=f"Problem space not found: {str(e)}"
-            )
+            raise HTTPException(status_code=404, detail=f"Problem space not found: {e!s}") from e
         except Exception as e:
             raise HTTPException(
-                status_code=500, detail=f"Failed to claim problem space: {str(e)}"
-            )
+                status_code=500, detail=f"Failed to claim problem space: {e!s}"
+            ) from e

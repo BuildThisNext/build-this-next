@@ -11,7 +11,7 @@ from app.application.services.project_service import ProjectService
 router = APIRouter()
 
 
-@router.post("/problem-spaces", response_model=ProblemSpacesResponseSchema)
+@router.post("/problem-spaces", responses={500: {"description": "Matching failed"}})
 async def get_problem_spaces(
     request: ProblemSpacesRequestSchema,
     project_service: ProjectService = Depends(get_project_service),
@@ -29,7 +29,13 @@ async def get_problem_spaces(
         ) from e
 
 
-@router.post("/problem-spaces/claim", response_model=ClaimProblemSpaceResponseSchema)
+@router.post(
+    "/problem-spaces/claim",
+    responses={
+        404: {"description": "Problem Space not found"},
+        500: {"description": "Claim failed"},
+    },
+)
 async def claim_problem_space(
     problem_space_id: str = Query(..., description="The ID of the problem space to claim"),
     project_service: ProjectService = Depends(get_project_service),

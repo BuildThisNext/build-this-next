@@ -6,13 +6,15 @@ from app.domain.entities.developer_profile import DeveloperProfile, Goal, Projec
 
 
 def test_developer_profile_schema_maps_to_the_domain_entity():
-    schema = DeveloperProfileSchema(
-        skill_level="novice",
-        available_hours_per_week=10,
-        project_duration_weeks=8,
-        project_types=["web_app", "ai_model"],
-        goals=["portfolio_project"],
-        interests=["climate"],
+    schema = DeveloperProfileSchema.model_validate(
+        {
+            "skill_level": "novice",
+            "available_hours_per_week": 10,
+            "project_duration_weeks": 8,
+            "project_types": ["web_app", "ai_model"],
+            "goals": ["portfolio_project"],
+            "interests": ["climate"],
+        }
     )
 
     assert schema.to_domain() == DeveloperProfile(
@@ -28,4 +30,4 @@ def test_developer_profile_schema_maps_to_the_domain_entity():
 @pytest.mark.parametrize("pagination", [{"page": 0}, {"limit": 0}, {"limit": 101}])
 def test_pagination_rejects_out_of_range_values(pagination):
     with pytest.raises(ValidationError):
-        PaginationSchema(**pagination)
+        PaginationSchema.model_validate(pagination)

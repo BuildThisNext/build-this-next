@@ -1,5 +1,9 @@
 from app.application.services.news_service import NewsService
 from app.application.services.project_service import ProjectService
+from app.application.use_cases.projects.match_problem_spaces_use_case import (
+    MatchProblemSpacesUseCase,
+)
+from app.domain.services.problem_space_matching import MatchSettings
 from app.application.services.feedback_service import FeedbackService
 from app.application.use_cases.news.pull_news_articles_use_case import (
     PullNewsArticlesUseCase,
@@ -121,6 +125,16 @@ class Container:
             project_repository=project_repository,
             news_repository=news_repository,
             embedding_service=self.embedding_service,
+        )
+
+    def get_match_problem_spaces_use_case(self) -> MatchProblemSpacesUseCase:
+        return MatchProblemSpacesUseCase(
+            store=FirestoreNewsRepository(self.db),
+            embedder=self.embedding_service,
+            settings=MatchSettings(
+                relevance_threshold=settings.MATCH_RELEVANCE_THRESHOLD,
+                max_work_hours=settings.MAX_WORK_HOURS_LIMIT,
+            ),
         )
 
     def get_feedback_service(self) -> FeedbackService:

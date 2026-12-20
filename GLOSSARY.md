@@ -43,7 +43,7 @@ The ratings of a Problem Space for overall value, originality, social impact, ma
 _Avoid_: quality, rating
 
 **Solution type**:
-A kind of thing that could solve the problem, such as a web app, mobile app or hardware device.
+A kind of thing that could solve the problem, such as a web app, mobile app or hardware device. It is a suggestion, never a constraint: a problem can be solved in any form.
 _Avoid_: platform, project type (when describing a Problem Space)
 
 **Duration estimate**:
@@ -72,6 +72,18 @@ _Avoid_: purpose, intent
 Choosing and ranking the Problem Spaces that fit a Developer Profile.
 _Avoid_: filtering, search, recommendation
 
+**Goal fit**:
+Whether a Problem Space's Value scores and complexity sit inside the bands that every selected Goal requires.
+_Avoid_: goal filter, goal score
+
+**Relevance**:
+How closely a Problem Space's Problem field relates to the developer's interests and industry tags.
+_Avoid_: similarity (outside embeddings), search match
+
+**Relaxed match**:
+A match result where no Problem Space passed every check, so only Safety approval and time are required.
+_Avoid_: fallback, loose match
+
 **Match score**:
-How well one Problem Space fits one Developer Profile.
-_Avoid_: relevance, rank
+How well one Problem Space fits one Developer Profile, used to order a match result. A Solution type the developer likes raises it, but never decides whether a Problem Space is offered.
+_Avoid_: rank, rating

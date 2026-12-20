@@ -100,10 +100,8 @@ class FirestoreNewsRepository(INewsRepository):
         try:
             await doc_ref.update({"is_processed": True})
             logger.info(f"Successfully marked article {article_id} as processed.")
-        except Exception as e:
-            logger.error(
-                f"Error marking article {article_id} as processed: {e}", exc_info=True
-            )
+        except Exception:
+            logger.exception(f"Error marking article {article_id} as processed")
             raise
 
     async def get_problem_spaces(
@@ -562,6 +560,6 @@ class FirestoreNewsRepository(INewsRepository):
             
             return problem_space
             
-        except Exception as e:
-            logger.error(f"Error claiming problem space {problem_space_id}: {e}", exc_info=True)
+        except Exception:
+            logger.exception(f"Error claiming problem space {problem_space_id}")
             raise

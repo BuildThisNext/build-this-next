@@ -1,24 +1,20 @@
 from abc import ABC, abstractmethod
-from typing import List, Tuple, Optional
-from app.domain.entities.news import NewsArticle, ProblemSpace
+
 from app.domain.entities.agents import PipelineResult
+from app.domain.entities.news import NewsArticle, ProblemSpace
 
 
 class INewsRepository(ABC):
     @abstractmethod
-    async def save_raw_articles(self, articles: List[NewsArticle]):
+    async def save_raw_articles(self, articles: list[NewsArticle]):
         pass
 
     @abstractmethod
-    async def save_problem_space(
-        self, problem_space: ProblemSpace, source_article: NewsArticle
-    ):
+    async def save_problem_space(self, problem_space: ProblemSpace, source_article: NewsArticle):
         pass
 
     @abstractmethod
-    async def save_pipeline_results(
-        self, pipeline_result: PipelineResult, article_id: str
-    ):
+    async def save_pipeline_results(self, pipeline_result: PipelineResult, article_id: str):
         """Save intermediate or final pipeline results for a single article."""
         pass
 
@@ -30,12 +26,12 @@ class INewsRepository(ABC):
     @abstractmethod
     async def get_articles_by_processed_status(
         self, is_processed: bool, page: int, page_size: int
-    ) -> Tuple[List[NewsArticle], int]:
+    ) -> tuple[list[NewsArticle], int]:
         """Retrieve articles based on their processed status with pagination."""
         pass
 
     @abstractmethod
-    async def get_next_unprocessed_article(self) -> Optional[NewsArticle]:
+    async def get_next_unprocessed_article(self) -> NewsArticle | None:
         """Retrieve the next unprocessed article in LIFO order."""
         pass
 
@@ -45,18 +41,18 @@ class INewsRepository(ABC):
         skill_level: str,
         available_hours: int,
         project_duration_weeks: int,
-        project_types: List[str],
-        goals: List[str],
-        interests: List[str],
-        industry_tags: Optional[List[str]] = None,
+        project_types: list[str],
+        goals: list[str],
+        interests: list[str],
+        industry_tags: list[str] | None = None,
         page: int = 1,
-        limit: int = 10
-    ) -> Tuple[List[ProblemSpace], int]:
+        limit: int = 10,
+    ) -> tuple[list[ProblemSpace], int]:
         """Retrieve problem spaces with filtering and pagination."""
         pass
 
     @abstractmethod
-    async def get_matchable_problem_spaces(self) -> List[ProblemSpace]:
+    async def get_matchable_problem_spaces(self) -> list[ProblemSpace]:
         """Every safety-approved, unclaimed Problem Space."""
 
     @abstractmethod

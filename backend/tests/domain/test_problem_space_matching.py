@@ -1,4 +1,6 @@
-from app.domain.entities.developer_profile import Goal
+import pytest
+
+from app.domain.entities.developer_profile import Goal, ProjectType
 from app.domain.services.problem_space_matching import (
     MatchSettings,
     RelevanceQuery,
@@ -147,3 +149,75 @@ def test_relaxes_to_safety_and_time_when_nothing_passes_every_check():
 
     assert outcome.relaxed
     assert titles(outcome) == ["Off goal, in time"]
+
+
+def scores(outcome) -> list[float]:
+    return [match.match_score for match in outcome.matches]
+
+
+def test_without_interests_the_goal_weighted_score_orders_matches():
+    profile = make_profile(goals=[Goal.PORTFOLIO_PROJECT])
+    plain = make_problem_space(title="Less original", originality=6, solution_types=["other"])
+    original = make_problem_space(title="More original", originality=9, solution_types=["other"])
+
+    outcome = match_problem_spaces([plain, original], profile, SETTINGS)
+
+    assert titles(outcome) == ["More original", "Less original"]
+    assert scores(outcome) == pytest.approx([7.4, 6.2])
+
+
+def test_goal_weighted_scores_are_averaged_across_goals():
+    profile = make_profile(goals=[Goal.PORTFOLIO_PROJECT, Goal.SOLVE_PROBLEM])
+    problem_space = make_problem_space(originality=9, social_impact=8, solution_types=["other"])
+
+    outcome = match_problem_spaces([problem_space], profile, SETTINGS)
+
+    assert scores(outcome) == pytest.approx([(7.5 + 7.7) / 2])
+
+
+def test_without_goals_the_value_score_is_the_base():
+    problem_space = make_problem_space(value=6, solution_types=["other"])
+
+    outcome = match_problem_spaces([problem_space], make_profile(), SETTINGS)
+
+    assert scores(outcome) == pytest.approx([6.0])
+
+
+def test_with_interests_similarity_is_the_base():
+    query = RelevanceQuery(terms=["climate"], embedding=[1.0, 0.0])
+    problem_space = make_problem_space(embeddings=[0.6, 0.8], solution_types=["other"])
+
+    outcome = match_problem_spaces([problem_space], make_profile(), SETTINGS, query)
+
+    assert scores(outcome) == pytest.approx([6.0])
+
+
+def test_a_liked_solution_type_adds_a_bonus_without_excluding_others():
+    profile = make_profile(project_types=[ProjectType.MOBILE_APP])
+    liked = make_problem_space(title="Suggested as mobile", value=6, solution_types=["mobile_app"])
+    other = make_problem_space(
+        title="Suggested as hardware", value=6, solution_types=["hardware_device"]
+    )
+
+    outcome = match_problem_spaces([other, liked], profile, SETTINGS)
+
+    assert titles(outcome) == ["Suggested as mobile", "Suggested as hardware"]
+    assert scores(outcome) == pytest.approx([7.0, 6.0])
+
+
+def test_the_match_score_is_capped_at_ten():
+    profile = make_profile(project_types=[ProjectType.WEB_APP])
+    problem_space = make_problem_space(value=10, solution_types=["web_app"])
+
+    outcome = match_problem_spaces([problem_space], profile, SETTINGS)
+
+    assert scores(outcome) == [10.0]
+
+
+def test_ties_put_the_newest_problem_space_first():
+    older = make_problem_space(title="Older problem", created_at="2026-01-01T00:00:00")
+    newer = make_problem_space(title="Newer problem", created_at="2026-03-01T00:00:00")
+
+    outcome = match_problem_spaces([older, newer], make_profile(), SETTINGS)
+
+    assert titles(outcome) == ["Newer problem", "Older problem"]

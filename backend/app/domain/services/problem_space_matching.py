@@ -5,6 +5,8 @@ from app.domain.entities.developer_profile import DeveloperProfile, Goal
 from app.domain.entities.news import ProblemSpace
 
 TIME_MARGIN = 1.2
+MAX_SCORE = 10.0
+SOLUTION_TYPE_BONUS = 1.0
 
 GOAL_BANDS: dict[Goal, dict[str, tuple[int, int]]] = {
     Goal.PORTFOLIO_PROJECT: {"originality": (5, 10), "complexity": (3, 8), "value": (5, 10)},
@@ -12,6 +14,19 @@ GOAL_BANDS: dict[Goal, dict[str, tuple[int, int]]] = {
     Goal.COMPETITION: {"originality": (5, 10), "complexity": (3, 8), "value": (5, 10)},
     Goal.SOLVE_PROBLEM: {"social_impact": (6, 10), "value": (6, 10)},
     Goal.SIDE_HUSTLE: {"market_potential": (6, 10), "business_viability": (5, 10)},
+}
+
+GOAL_WEIGHTS: dict[Goal, dict[str, float]] = {
+    Goal.PORTFOLIO_PROJECT: {
+        "originality": 0.4,
+        "value": 0.3,
+        "complexity": 0.2,
+        "social_impact": 0.1,
+    },
+    Goal.LEARN_SKILLS: {"complexity": 0.4, "value": 0.3, "originality": 0.2, "social_impact": 0.1},
+    Goal.COMPETITION: {"originality": 0.5, "complexity": 0.3, "value": 0.2},
+    Goal.SOLVE_PROBLEM: {"social_impact": 0.5, "value": 0.4, "originality": 0.1},
+    Goal.SIDE_HUSTLE: {"market_potential": 0.4, "business_viability": 0.4, "value": 0.2},
 }
 
 
@@ -58,10 +73,37 @@ def match_problem_spaces(
     ]
     relaxed = not full_matches
     eligible = offerable if relaxed else full_matches
-    return MatchOutcome(
-        matches=[MatchedProblemSpace(ps, match_score=0.0) for ps in eligible],
-        relaxed=relaxed,
-    )
+    matches = [
+        MatchedProblemSpace(candidate, match_score=_match_score(candidate, profile, query))
+        for candidate in eligible
+    ]
+    matches.sort(key=lambda m: (m.match_score, m.problem_space.created_at), reverse=True)
+    return MatchOutcome(matches=matches, relaxed=relaxed)
+
+
+def _match_score(
+    problem_space: ProblemSpace, profile: DeveloperProfile, query: RelevanceQuery | None
+) -> float:
+    similarity = _similarity(problem_space, query) if query and query.terms else None
+    base = similarity * MAX_SCORE if similarity is not None else _goal_score(problem_space, profile)
+    bonus = SOLUTION_TYPE_BONUS if _suggests_liked_type(problem_space, profile) else 0.0
+    return min(base + bonus, MAX_SCORE)
+
+
+def _goal_score(problem_space: ProblemSpace, profile: DeveloperProfile) -> float:
+    scores = _scores(problem_space)
+    if not profile.goals:
+        return float(scores["value"])
+    per_goal = [
+        sum(weight * scores[name] for name, weight in GOAL_WEIGHTS[goal].items())
+        for goal in profile.goals
+    ]
+    return sum(per_goal) / len(per_goal)
+
+
+def _suggests_liked_type(problem_space: ProblemSpace, profile: DeveloperProfile) -> bool:
+    suggested = set(problem_space.solution_type.potential_solution_types)
+    return any(project_type.value in suggested for project_type in profile.project_types)
 
 
 def _fits_time(

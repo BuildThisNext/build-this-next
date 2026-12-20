@@ -221,3 +221,38 @@ def test_ties_put_the_newest_problem_space_first():
     outcome = match_problem_spaces([older, newer], make_profile(), SETTINGS)
 
     assert titles(outcome) == ["Newer problem", "Older problem"]
+
+
+def test_reasons_explain_goal_fit_time_and_a_liked_solution_type():
+    profile = make_profile(
+        goals=[Goal.SOLVE_PROBLEM], project_types=[ProjectType.MOBILE_APP], hours_per_week=10
+    )
+    problem_space = make_problem_space(
+        social_impact=9, value=8, solution_types=["mobile_app"], developer_hours={"novice": 60}
+    )
+
+    [match] = match_problem_spaces([problem_space], profile, SETTINGS).matches
+
+    assert match.reasons == [
+        "Fits your goal to solve a problem: social impact 9/10, value 8/10",
+        "About 60 hours, within the 80 you have",
+        "Suggested solution: mobile app, which you like building",
+    ]
+
+
+def test_reasons_show_similarity_when_embeddings_decide_relevance():
+    query = RelevanceQuery(terms=["climate"], embedding=[1.0, 0.0])
+    problem_space = make_problem_space(embeddings=[0.6, 0.8], solution_types=["other"])
+
+    [match] = match_problem_spaces([problem_space], make_profile(), SETTINGS, query).matches
+
+    assert "Related to your interests (similarity 0.60)" in match.reasons
+
+
+def test_reasons_name_the_matching_terms_when_keywords_decide_relevance():
+    query = RelevanceQuery(terms=["Climate", "energy"])
+    problem_space = make_problem_space(industry_tags=["energy"], solution_types=["other"])
+
+    [match] = match_problem_spaces([problem_space], make_profile(), SETTINGS, query).matches
+
+    assert "Mentions Climate, energy" in match.reasons

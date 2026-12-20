@@ -16,6 +16,20 @@ GOAL_BANDS: dict[Goal, dict[str, tuple[int, int]]] = {
     Goal.SIDE_HUSTLE: {"market_potential": (6, 10), "business_viability": (5, 10)},
 }
 
+GOAL_LABELS = {
+    Goal.PORTFOLIO_PROJECT: "build a portfolio project",
+    Goal.LEARN_SKILLS: "learn new skills",
+    Goal.COMPETITION: "enter a competition",
+    Goal.SOLVE_PROBLEM: "solve a problem",
+    Goal.SIDE_HUSTLE: "start a side hustle",
+}
+
+SOLUTION_LABELS = {
+    "ai_model": "AI model",
+    "api_service": "API service",
+    "iot_project": "IoT project",
+}
+
 GOAL_WEIGHTS: dict[Goal, dict[str, float]] = {
     Goal.PORTFOLIO_PROJECT: {
         "originality": 0.4,
@@ -73,21 +87,27 @@ def match_problem_spaces(
     ]
     relaxed = not full_matches
     eligible = offerable if relaxed else full_matches
-    matches = [
-        MatchedProblemSpace(candidate, match_score=_match_score(candidate, profile, query))
-        for candidate in eligible
-    ]
+    matches = [_to_match(candidate, profile, query) for candidate in eligible]
     matches.sort(key=lambda m: (m.match_score, m.problem_space.created_at), reverse=True)
     return MatchOutcome(matches=matches, relaxed=relaxed)
 
 
-def _match_score(
+def _to_match(
     problem_space: ProblemSpace, profile: DeveloperProfile, query: RelevanceQuery | None
-) -> float:
-    similarity = _similarity(problem_space, query) if query and query.terms else None
+) -> MatchedProblemSpace:
+    terms = query.terms if query else []
+    similarity = _similarity(problem_space, query) if query and terms else None
+    liked_type = _liked_solution_type(problem_space, profile)
+
     base = similarity * MAX_SCORE if similarity is not None else _goal_score(problem_space, profile)
-    bonus = SOLUTION_TYPE_BONUS if _suggests_liked_type(problem_space, profile) else 0.0
-    return min(base + bonus, MAX_SCORE)
+    bonus = SOLUTION_TYPE_BONUS if liked_type else 0.0
+    reasons = [
+        *_goal_reasons(problem_space, profile.goals),
+        *_relevance_reasons(problem_space, terms, similarity),
+        *_time_reasons(problem_space, profile),
+        *_solution_type_reasons(liked_type),
+    ]
+    return MatchedProblemSpace(problem_space, min(base + bonus, MAX_SCORE), reasons)
 
 
 def _goal_score(problem_space: ProblemSpace, profile: DeveloperProfile) -> float:
@@ -101,17 +121,57 @@ def _goal_score(problem_space: ProblemSpace, profile: DeveloperProfile) -> float
     return sum(per_goal) / len(per_goal)
 
 
-def _suggests_liked_type(problem_space: ProblemSpace, profile: DeveloperProfile) -> bool:
-    suggested = set(problem_space.solution_type.potential_solution_types)
-    return any(project_type.value in suggested for project_type in profile.project_types)
+def _liked_solution_type(problem_space: ProblemSpace, profile: DeveloperProfile) -> str | None:
+    liked = {project_type.value for project_type in profile.project_types}
+    suggested = problem_space.solution_type.potential_solution_types
+    return next((solution for solution in suggested if solution in liked), None)
+
+
+def _goal_reasons(problem_space: ProblemSpace, goals: list[Goal]) -> list[str]:
+    scores = _scores(problem_space)
+    return [
+        f"Fits your goal to {GOAL_LABELS[goal]}: "
+        + ", ".join(f"{name.replace('_', ' ')} {scores[name]}/10" for name in GOAL_BANDS[goal])
+        for goal in goals
+        if _fits_goals(problem_space, [goal])
+    ]
+
+
+def _relevance_reasons(
+    problem_space: ProblemSpace, terms: list[str], similarity: float | None
+) -> list[str]:
+    if similarity is not None:
+        return [f"Related to your interests (similarity {similarity:.2f})"]
+    mentioned = [term for term in terms if _mentions_any(problem_space, [term])]
+    return [f"Mentions {', '.join(mentioned)}"] if mentioned else []
+
+
+def _time_reasons(problem_space: ProblemSpace, profile: DeveloperProfile) -> list[str]:
+    needed = _hours_needed(problem_space, profile)
+    available = _hours_available(profile)
+    if not needed:
+        return []
+    fit = "within" if needed <= available else "a little over"
+    return [f"About {needed} hours, {fit} the {available} you have"]
+
+
+def _solution_type_reasons(liked_type: str | None) -> list[str]:
+    if liked_type is None:
+        return []
+    label = SOLUTION_LABELS.get(liked_type, liked_type.replace("_", " "))
+    return [f"Suggested solution: {label}, which you like building"]
 
 
 def _fits_time(
     problem_space: ProblemSpace, profile: DeveloperProfile, settings: MatchSettings
 ) -> bool:
     needed = _hours_needed(problem_space, profile)
-    available = profile.available_hours_per_week * profile.project_duration_weeks
+    available = _hours_available(profile)
     return needed <= settings.max_work_hours and needed <= available * TIME_MARGIN
+
+
+def _hours_available(profile: DeveloperProfile) -> int:
+    return profile.available_hours_per_week * profile.project_duration_weeks
 
 
 def _hours_needed(problem_space: ProblemSpace, profile: DeveloperProfile) -> int:

@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.domain.entities.developer_profile import (
     DeveloperProfile,
@@ -25,8 +25,8 @@ class SearchFiltersSchema(BaseModel):
 
 
 class PaginationSchema(BaseModel):
-    page: int = 1
-    limit: int = 10
+    page: int = Field(default=1, ge=1)
+    limit: int = Field(default=10, ge=1, le=100)
 
 
 class ProblemSpacesRequestSchema(BaseModel):

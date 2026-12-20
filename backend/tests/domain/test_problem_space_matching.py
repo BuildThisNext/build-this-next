@@ -1,5 +1,9 @@
 from app.domain.entities.developer_profile import Goal
-from app.domain.services.problem_space_matching import MatchSettings, match_problem_spaces
+from app.domain.services.problem_space_matching import (
+    MatchSettings,
+    RelevanceQuery,
+    match_problem_spaces,
+)
 from tests.builders import make_problem_space, make_profile
 
 SETTINGS = MatchSettings(relevance_threshold=0.3, max_work_hours=1000)
@@ -75,3 +79,51 @@ def test_goal_fit_requires_every_selected_goal():
     outcome = match_problem_spaces([portfolio_only, both], profile, SETTINGS)
 
     assert titles(outcome) == ["Fits both goals"]
+
+
+def test_relevance_is_not_checked_without_interests_or_tags():
+    unrelated = make_problem_space(primary_field="logistics", embeddings=[0.0, 1.0])
+
+    outcome = match_problem_spaces(
+        [unrelated], make_profile(), SETTINGS, RelevanceQuery(terms=[], embedding=[1.0, 0.0])
+    )
+
+    assert len(outcome.matches) == 1
+
+
+def test_relevance_requires_similarity_at_or_above_the_threshold():
+    query = RelevanceQuery(terms=["climate"], embedding=[1.0, 0.0])
+    close = make_problem_space(title="Close to climate", embeddings=[0.9, 0.1])
+    far = make_problem_space(title="Far from climate", embeddings=[0.1, 0.9])
+
+    outcome = match_problem_spaces([close, far], make_profile(), SETTINGS, query)
+
+    assert titles(outcome) == ["Close to climate"]
+
+
+def test_relevance_falls_back_to_keywords_when_a_problem_space_has_no_embedding():
+    query = RelevanceQuery(terms=["Energy"], embedding=[1.0, 0.0])
+    tagged = make_problem_space(title="Tagged with energy", industry_tags=["energy"])
+    untagged = make_problem_space(title="Not about energy", primary_field="health")
+
+    outcome = match_problem_spaces([tagged, untagged], make_profile(), SETTINGS, query)
+
+    assert titles(outcome) == ["Tagged with energy"]
+
+
+def test_relevance_falls_back_to_keywords_when_the_query_has_no_embedding():
+    query = RelevanceQuery(terms=["climate"])
+    in_field = make_problem_space(title="Climate in field", embeddings=[0.0, 1.0])
+
+    outcome = match_problem_spaces([in_field], make_profile(), SETTINGS, query)
+
+    assert titles(outcome) == ["Climate in field"]
+
+
+def test_relevance_falls_back_to_keywords_when_embedding_sizes_differ():
+    query = RelevanceQuery(terms=["climate"], embedding=[1.0, 0.0, 0.0])
+    older_model = make_problem_space(title="Older embedding", embeddings=[0.0, 1.0])
+
+    outcome = match_problem_spaces([older_model], make_profile(), SETTINGS, query)
+
+    assert titles(outcome) == ["Older embedding"]

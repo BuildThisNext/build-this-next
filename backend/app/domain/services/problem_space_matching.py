@@ -1,3 +1,4 @@
+import math
 from dataclasses import dataclass, field
 
 from app.domain.entities.developer_profile import DeveloperProfile, Goal
@@ -21,6 +22,12 @@ class MatchSettings:
 
 
 @dataclass(frozen=True)
+class RelevanceQuery:
+    terms: list[str]
+    embedding: list[float] | None = None
+
+
+@dataclass(frozen=True)
 class MatchedProblemSpace:
     problem_space: ProblemSpace
     match_score: float
@@ -37,6 +44,7 @@ def match_problem_spaces(
     candidates: list[ProblemSpace],
     profile: DeveloperProfile,
     settings: MatchSettings,
+    query: RelevanceQuery | None = None,
 ) -> MatchOutcome:
     eligible = [
         candidate
@@ -44,6 +52,7 @@ def match_problem_spaces(
         if candidate.content_safety.safety_approved
         and _fits_time(candidate, profile, settings)
         and _fits_goals(candidate, profile.goals)
+        and _is_relevant(candidate, query, settings)
     ]
     return MatchOutcome(matches=[MatchedProblemSpace(ps, match_score=0.0) for ps in eligible])
 
@@ -81,3 +90,34 @@ def _scores(problem_space: ProblemSpace) -> dict[str, int]:
         "business_viability": values.business_viability_score,
         "complexity": problem_space.project_duration_estimator.complexity_score,
     }
+
+
+def _is_relevant(
+    problem_space: ProblemSpace, query: RelevanceQuery | None, settings: MatchSettings
+) -> bool:
+    if query is None or not query.terms:
+        return True
+    similarity = _similarity(problem_space, query)
+    if similarity is None:
+        return _mentions_any(problem_space, query.terms)
+    return similarity >= settings.relevance_threshold
+
+
+def _similarity(problem_space: ProblemSpace, query: RelevanceQuery) -> float | None:
+    embedding = problem_space.problem_field.embeddings
+    if not embedding or not query.embedding or len(embedding) != len(query.embedding):
+        return None
+    return _cosine(embedding, query.embedding)
+
+
+def _cosine(a: list[float], b: list[float]) -> float:
+    norms = math.hypot(*a) * math.hypot(*b)
+    return math.fsum(x * y for x, y in zip(a, b, strict=True)) / norms if norms else 0.0
+
+
+def _mentions_any(problem_space: ProblemSpace, terms: list[str]) -> bool:
+    problem_field = problem_space.problem_field
+    text = " ".join(
+        [problem_field.primary_field, *problem_field.secondary_fields, *problem_field.industry_tags]
+    )
+    return any(term.lower() in text.lower() for term in terms)

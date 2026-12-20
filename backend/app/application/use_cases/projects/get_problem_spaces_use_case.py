@@ -5,10 +5,8 @@ from app.domain.entities.news import ProblemSpace
 from app.domain.repositories.news_repository import INewsRepository
 from app.infrastructure.embedding.embedding_service import EmbeddingService
 from app.core.config import settings
+from app.domain.entities.developer_profile import DeveloperProfile, Goal, SkillLevel
 from app.api.v1.schemas.projects import (
-    SkillLevel,
-    Goal,
-    DeveloperProfileSchema,
     SearchFiltersSchema,
     PaginationSchema,
 )
@@ -90,7 +88,7 @@ class GetProblemSpacesUseCase:
 
     async def execute(
         self,
-        developer_profile: DeveloperProfileSchema,
+        developer_profile: DeveloperProfile,
         search_filters: Optional[SearchFiltersSchema] = None,
         pagination: Optional[PaginationSchema] = None,
     ) -> Tuple[List[ProblemSpace], int]:
@@ -169,7 +167,7 @@ class GetProblemSpacesUseCase:
     def _apply_goal_based_sorting(
         self,
         problem_spaces: List[ProblemSpace],
-        developer_profile: DeveloperProfileSchema,
+        developer_profile: DeveloperProfile,
     ) -> List[ProblemSpace]:
         """
         Apply goal-based sorting to prioritize problem spaces based on user's goals.
@@ -206,7 +204,7 @@ class GetProblemSpacesUseCase:
         return sorted_spaces
 
     def _calculate_goal_based_sorting_score(
-        self, problem_space: ProblemSpace, developer_profile: DeveloperProfileSchema
+        self, problem_space: ProblemSpace, developer_profile: DeveloperProfile
     ) -> float:
         """
         Calculate a goal-based sorting score that prioritizes the most relevant scores
@@ -257,7 +255,7 @@ class GetProblemSpacesUseCase:
         return score
 
     def _generate_goal_based_reasoning(
-        self, problem_space: ProblemSpace, developer_profile: DeveloperProfileSchema
+        self, problem_space: ProblemSpace, developer_profile: DeveloperProfile
     ) -> str:
         """
         Generate reasoning for why a problem space is well-suited for the user's goals.
@@ -340,7 +338,7 @@ class GetProblemSpacesUseCase:
     def _apply_combined_filtering(
         self,
         problem_spaces: List[ProblemSpace],
-        developer_profile: DeveloperProfileSchema,
+        developer_profile: DeveloperProfile,
     ) -> List[ProblemSpace]:
         """
         Apply combined filtering using AND logic:
@@ -393,7 +391,7 @@ class GetProblemSpacesUseCase:
     def _apply_relaxed_filtering(
         self,
         problem_spaces: List[ProblemSpace],
-        developer_profile: DeveloperProfileSchema,
+        developer_profile: DeveloperProfile,
     ) -> List[ProblemSpace]:
         """
         Apply relaxed filtering when strict filtering returns no results.
@@ -421,7 +419,7 @@ class GetProblemSpacesUseCase:
         return filtered_spaces
 
     def _passes_goal_based_filtering(
-        self, problem_space: ProblemSpace, developer_profile: DeveloperProfileSchema
+        self, problem_space: ProblemSpace, developer_profile: DeveloperProfile
     ) -> bool:
         """Check if problem space meets score requirements for all goals."""
         for goal in developer_profile.goals:
@@ -467,7 +465,7 @@ class GetProblemSpacesUseCase:
         return True
 
     def _passes_project_type_filtering(
-        self, problem_space: ProblemSpace, developer_profile: DeveloperProfileSchema
+        self, problem_space: ProblemSpace, developer_profile: DeveloperProfile
     ) -> bool:
         """Check if problem space supports at least one of the developer's preferred project types."""
         solution_types = problem_space.solution_type.potential_solution_types
@@ -491,7 +489,7 @@ class GetProblemSpacesUseCase:
     async def _apply_semantic_search(
         self,
         problem_spaces: List[ProblemSpace],
-        developer_profile: DeveloperProfileSchema,
+        developer_profile: DeveloperProfile,
         search_filters: SearchFiltersSchema,
     ) -> List[ProblemSpace]:
         """
@@ -641,7 +639,7 @@ class GetProblemSpacesUseCase:
     def _score_and_filter_problem_spaces(
         self,
         problem_spaces: List[ProblemSpace],
-        developer_profile: DeveloperProfileSchema,
+        developer_profile: DeveloperProfile,
     ) -> List[ProblemSpace]:
         """
         Score and filter problem spaces based on developer preferences.
@@ -670,7 +668,7 @@ class GetProblemSpacesUseCase:
         return scored_spaces
 
     def _calculate_match_score(
-        self, problem_space: ProblemSpace, developer_profile: DeveloperProfileSchema
+        self, problem_space: ProblemSpace, developer_profile: DeveloperProfile
     ) -> float:
         """Calculate a match score between problem space and developer profile."""
         score = 0.0
@@ -701,7 +699,7 @@ class GetProblemSpacesUseCase:
         )
 
     def _calculate_goal_based_score(
-        self, problem_space: ProblemSpace, developer_profile: DeveloperProfileSchema
+        self, problem_space: ProblemSpace, developer_profile: DeveloperProfile
     ) -> float:
         """Calculate goal-based scoring."""
         score = 0.0
@@ -768,7 +766,7 @@ class GetProblemSpacesUseCase:
         return value_id.market_potential_score * 0.3 + value_id.business_viability_score * 0.2
 
     def _calculate_project_type_score(
-        self, problem_space: ProblemSpace, developer_profile: DeveloperProfileSchema
+        self, problem_space: ProblemSpace, developer_profile: DeveloperProfile
     ) -> float:
         """Calculate project type compatibility score."""
         score = 0.0
@@ -779,7 +777,7 @@ class GetProblemSpacesUseCase:
         return score
 
     def _calculate_interest_score(
-        self, problem_space: ProblemSpace, developer_profile: DeveloperProfileSchema
+        self, problem_space: ProblemSpace, developer_profile: DeveloperProfile
     ) -> float:
         """Calculate interest matching score."""
         score = 0.0
@@ -791,7 +789,7 @@ class GetProblemSpacesUseCase:
         return score
 
     def _is_compatible_with_developer(
-        self, problem_space: ProblemSpace, developer_profile: DeveloperProfileSchema
+        self, problem_space: ProblemSpace, developer_profile: DeveloperProfile
     ) -> bool:
         """Check if problem space is compatible with developer's constraints."""
         # Check project duration compatibility

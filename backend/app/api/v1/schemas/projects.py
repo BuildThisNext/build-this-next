@@ -1,50 +1,39 @@
 from pydantic import BaseModel
-from typing import List, Optional
-from enum import Enum
 
-# New schemas for problem spaces endpoint
-class SkillLevel(str, Enum):
-    AMATEUR = "amateur"
-    NOVICE = "novice"
-    ADVANCED = "advanced"
+from app.domain.entities.developer_profile import (
+    DeveloperProfile,
+    Goal,
+    ProjectType,
+    SkillLevel,
+)
 
-class Goal(str, Enum):
-    PORTFOLIO_PROJECT = "portfolio_project"
-    LEARN_SKILLS = "learn_skills"
-    COMPETITION = "competition"
-    SOLVE_PROBLEM = "solve_problem"
-    SIDE_HUSTLE = "side_hustle"
-
-class ProjectType(str, Enum):
-    WEB_APP = "web_app"
-    MOBILE_APP = "mobile_app"
-    DESKTOP_APP = "desktop_app"
-    IOT_PROJECT = "iot_project"
-    ROBOTICS_PROJECT = "robotics_project"
-    API_SERVICE = "api_service"
-    AI_MODEL = "ai_model"
-    HARDWARE_DEVICE = "hardware_device"
-    OTHER = "other"
 
 class DeveloperProfileSchema(BaseModel):
     skill_level: SkillLevel
     available_hours_per_week: int
     project_duration_weeks: int
-    project_types: List[ProjectType]
-    goals: List[Goal]
-    interests: List[str]
+    project_types: list[ProjectType]
+    goals: list[Goal]
+    interests: list[str]
+
+    def to_domain(self) -> DeveloperProfile:
+        return DeveloperProfile(**self.model_dump())
+
 
 class SearchFiltersSchema(BaseModel):
-    industry_tags: Optional[List[str]] = None
+    industry_tags: list[str] | None = None
+
 
 class PaginationSchema(BaseModel):
     page: int = 1
     limit: int = 10
 
+
 class ProblemSpacesRequestSchema(BaseModel):
     developer_profile: DeveloperProfileSchema
-    search_filters: Optional[SearchFiltersSchema] = None
+    search_filters: SearchFiltersSchema | None = None
     pagination: PaginationSchema = PaginationSchema()
+
 
 class ProblemSpaceResponseSchema(BaseModel):
     problem_space_id: str
@@ -59,14 +48,16 @@ class ProblemSpaceResponseSchema(BaseModel):
     match_score: float
     reasoning: str
 
+
 class ProblemSpacesResponseSchema(BaseModel):
-    problem_spaces: List[ProblemSpaceResponseSchema]
+    problem_spaces: list[ProblemSpaceResponseSchema]
     total_count: int
     page: int
     limit: int
+
 
 class ClaimProblemSpaceResponseSchema(BaseModel):
     problem_space_id: str
     title: str
     claimed_at: str
-    message: str 
+    message: str

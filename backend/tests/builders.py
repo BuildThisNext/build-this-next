@@ -1,3 +1,9 @@
+from app.domain.entities.developer_profile import (
+    DeveloperProfile,
+    Goal,
+    ProjectType,
+    SkillLevel,
+)
 from app.domain.entities.news import (
     ContentSafety,
     ProblemField,
@@ -65,4 +71,23 @@ def make_problem_space(
             complexity_score=complexity,
             developer_hours=developer_hours or DEFAULT_HOURS,
         ),
+    )
+
+
+def make_profile(
+    *,
+    skill_level: SkillLevel = SkillLevel.NOVICE,
+    hours_per_week: int = 10,
+    weeks: int = 8,
+    project_types: list[ProjectType] | None = None,
+    goals: list[Goal] | None = None,
+    interests: list[str] | None = None,
+) -> DeveloperProfile:
+    return DeveloperProfile(
+        skill_level=skill_level,
+        available_hours_per_week=hours_per_week,
+        project_duration_weeks=weeks,
+        project_types=project_types or [ProjectType.WEB_APP],
+        goals=goals or [],
+        interests=interests or [],
     )

@@ -22,6 +22,6 @@ Clean architecture, with dependencies pointing inward:
 - `app/infrastructure`: adapters for Firestore, the LLM providers, embeddings, the news feed gateway, the agents and the Agent pipeline, and the scheduler.
 - `app/core/container.py`: builds and wires every adapter. `agent_config.py` holds per-Stage prompts and model settings.
 
-Known drift from that shape, on the list to fix: some use cases import API schemas and concrete infrastructure classes. The Problem Space matching rules are split between `firestore_news_repository.py`, `get_problem_spaces_use_case.py` and `project_service.py`.
+Problem Space matching lives in `domain/services/problem_space_matching.py` (pure rules) behind `MatchProblemSpacesUseCase`. Known drift from the layering, on the list to fix: some use cases and `ProjectService` still import API schemas or concrete infrastructure classes.
 
 Firestore collections: `raw-news` (Articles), `pipeline-runs`, `problem-spaces`, `claimed`, `feedback`.

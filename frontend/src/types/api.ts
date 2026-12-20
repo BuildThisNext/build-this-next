@@ -128,6 +128,7 @@ export interface ProblemSpacesResponse {
   total_count: number;
   page: number;
   limit: number;
+  relaxed?: boolean;
 }
 
 export interface ClaimProblemSpaceResponse {

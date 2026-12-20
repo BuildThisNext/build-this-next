@@ -12,14 +12,13 @@ from app.application.use_cases.projects.get_problem_spaces_use_case import (
 from app.application.use_cases.projects.claim_problem_space_use_case import (
     ClaimProblemSpaceUseCase,
 )
+from app.domain.entities.developer_profile import DeveloperProfile, Goal
 from app.api.v1.schemas.projects import (
-    DeveloperProfileSchema,
     SearchFiltersSchema,
     PaginationSchema,
     ProblemSpaceResponseSchema,
     ProblemSpacesResponseSchema,
     ClaimProblemSpaceResponseSchema,
-    Goal,
 )
 
 
@@ -53,7 +52,7 @@ class ProjectService:
 
     async def get_problem_spaces(
         self,
-        developer_profile: DeveloperProfileSchema,
+        developer_profile: DeveloperProfile,
         search_filters: Optional[SearchFiltersSchema] = None,
         pagination: Optional[PaginationSchema] = None,
     ) -> ProblemSpacesResponseSchema:
@@ -129,7 +128,7 @@ class ProjectService:
     def _convert_to_response_schema(
         self,
         problem_spaces: List[ProblemSpace],
-        developer_profile: DeveloperProfileSchema,
+        developer_profile: DeveloperProfile,
     ) -> List[ProblemSpaceResponseSchema]:
         """Convert problem spaces to response schema format."""
         response_problem_spaces = []
@@ -165,7 +164,7 @@ class ProjectService:
     def _generate_match_reasoning(
         self,
         problem_space: ProblemSpace,
-        developer_profile: DeveloperProfileSchema,
+        developer_profile: DeveloperProfile,
         match_score: float,
     ) -> str:
         """Generate reasoning for why this problem space matches the developer profile."""
@@ -196,7 +195,7 @@ class ProjectService:
         return ". ".join(reasoning_parts) + f" (Match score: {match_score:.1f}/10)"
 
     def _get_goal_based_reasoning(
-        self, problem_space: ProblemSpace, developer_profile: DeveloperProfileSchema
+        self, problem_space: ProblemSpace, developer_profile: DeveloperProfile
     ) -> List[str]:
         """Get reasoning based on developer goals."""
         reasoning_parts = []
@@ -252,7 +251,7 @@ class ProjectService:
         return None
 
     def _get_project_type_reasoning(
-        self, problem_space: ProblemSpace, developer_profile: DeveloperProfileSchema
+        self, problem_space: ProblemSpace, developer_profile: DeveloperProfile
     ) -> Optional[str]:
         """Get reasoning based on project type compatibility."""
         solution_types = problem_space.solution_type.potential_solution_types
@@ -268,7 +267,7 @@ class ProjectService:
         return None
 
     def _get_interest_reasoning(
-        self, problem_space: ProblemSpace, developer_profile: DeveloperProfileSchema
+        self, problem_space: ProblemSpace, developer_profile: DeveloperProfile
     ) -> Optional[str]:
         """Get reasoning based on interest matching."""
         interests = developer_profile.interests

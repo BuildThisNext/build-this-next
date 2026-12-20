@@ -23,7 +23,7 @@ async def get_problem_spaces(
     """
     try:
         return await project_service.get_problem_spaces(
-            developer_profile=request.developer_profile,
+            developer_profile=request.developer_profile.to_domain(),
             search_filters=request.search_filters,
             pagination=request.pagination,
         )

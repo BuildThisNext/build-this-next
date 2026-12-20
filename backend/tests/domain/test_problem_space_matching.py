@@ -62,11 +62,12 @@ def test_goal_fit_includes_both_ends_of_a_band():
 
 def test_goal_fit_applies_complexity_bands():
     profile = make_profile(goals=[Goal.COMPETITION])
-    too_complex = make_problem_space(originality=9, value=9, complexity=9)
+    too_complex = make_problem_space(title="Too complex", originality=9, value=9, complexity=9)
+    in_band = make_problem_space(title="Complexity in band", originality=9, value=9, complexity=8)
 
-    outcome = match_problem_spaces([too_complex], profile, SETTINGS)
+    outcome = match_problem_spaces([too_complex, in_band], profile, SETTINGS)
 
-    assert outcome.matches == []
+    assert titles(outcome) == ["Complexity in band"]
 
 
 def test_goal_fit_requires_every_selected_goal():
@@ -127,3 +128,22 @@ def test_relevance_falls_back_to_keywords_when_embedding_sizes_differ():
     outcome = match_problem_spaces([older_model], make_profile(), SETTINGS, query)
 
     assert titles(outcome) == ["Older embedding"]
+
+
+def test_a_full_match_is_not_relaxed():
+    outcome = match_problem_spaces([make_problem_space()], make_profile(), SETTINGS)
+
+    assert not outcome.relaxed
+
+
+def test_relaxes_to_safety_and_time_when_nothing_passes_every_check():
+    profile = make_profile(goals=[Goal.SIDE_HUSTLE], interests=["robotics"])
+    off_goal = make_problem_space(title="Off goal, in time", market_potential=2)
+    over_time = make_problem_space(title="Off goal, over time", developer_hours={"novice": 500})
+    unsafe = make_problem_space(title="Off goal and unsafe", safety_approved=False)
+    query = RelevanceQuery(terms=profile.interests)
+
+    outcome = match_problem_spaces([off_goal, over_time, unsafe], profile, SETTINGS, query)
+
+    assert outcome.relaxed
+    assert titles(outcome) == ["Off goal, in time"]

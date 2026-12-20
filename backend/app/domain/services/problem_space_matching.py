@@ -46,15 +46,22 @@ def match_problem_spaces(
     settings: MatchSettings,
     query: RelevanceQuery | None = None,
 ) -> MatchOutcome:
-    eligible = [
+    offerable = [
         candidate
         for candidate in candidates
-        if candidate.content_safety.safety_approved
-        and _fits_time(candidate, profile, settings)
-        and _fits_goals(candidate, profile.goals)
-        and _is_relevant(candidate, query, settings)
+        if candidate.content_safety.safety_approved and _fits_time(candidate, profile, settings)
     ]
-    return MatchOutcome(matches=[MatchedProblemSpace(ps, match_score=0.0) for ps in eligible])
+    full_matches = [
+        candidate
+        for candidate in offerable
+        if _fits_goals(candidate, profile.goals) and _is_relevant(candidate, query, settings)
+    ]
+    relaxed = not full_matches
+    eligible = offerable if relaxed else full_matches
+    return MatchOutcome(
+        matches=[MatchedProblemSpace(ps, match_score=0.0) for ps in eligible],
+        relaxed=relaxed,
+    )
 
 
 def _fits_time(

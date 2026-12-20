@@ -52,8 +52,8 @@ class NewsService:
             
             return articles
             
-        except Exception as e:
-            logger.error("Error during news pull operation: %s", str(e), exc_info=True)
+        except Exception:
+            logger.exception("News pull operation failed")
             raise
     
     async def process_news(self, articles: List[NewsArticle]) -> List[ProblemSpace]:
@@ -91,6 +91,6 @@ class NewsService:
             
             return problem_spaces
             
-        except Exception as e:
-            logger.error("Error during news processing operation: %s", str(e), exc_info=True)
+        except Exception:
+            logger.exception("News processing operation failed")
             raise

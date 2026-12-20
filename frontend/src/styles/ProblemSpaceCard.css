@@ -1,0 +1,608 @@
+.problem-space-card {
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background: white;
+  transition: all var(--transition-speed) ease;
+  overflow: hidden;
+  box-shadow: var(--box-shadow);
+  animation: cardEntry 0.5s ease-out;
+  position: relative;
+}
+
+.problem-space-card:hover {
+  border-color: var(--primary-color);
+  box-shadow: 0 6px 12px rgba(60, 180, 229, 0.2);
+  transform: translateY(-2px);
+}
+
+.card-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--medium-gray);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(245,245,245,0.5) 100%);
+}
+
+.match-score-badge {
+  background: var(--gradient-primary);
+  color: white;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(60, 180, 229, 0.3);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.header-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-color);
+  margin: 0 0 8px 0;
+  line-height: 1.3;
+  font-family: var(--font-family);
+}
+
+.quick-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.field-tag {
+  background: var(--light-gray);
+  color: var(--text-color);
+  padding: 4px 8px;
+  border-radius: var(--border-radius);
+  font-size: 11px;
+  font-weight: 500;
+  font-family: var(--font-family);
+}
+
+.duration-tag {
+  background: var(--gradient-green);
+  color: var(--text-color);
+  padding: 4px 8px;
+  border-radius: var(--border-radius);
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(214, 255, 0, 0.3);
+}
+
+.complexity-tag {
+  background: var(--gradient-purple);
+  color: white;
+  padding: 4px 8px;
+  border-radius: var(--border-radius);
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(205, 123, 246, 0.3);
+}
+
+.card-body {
+  padding: 16px;
+  position: relative;
+}
+
+.card-body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 90% 10%, rgba(205, 123, 246, 0.02) 0%, rgba(60, 180, 229, 0.02) 90%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.problem-description {
+  color: var(--text-color);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 16px 0;
+  font-family: var(--font-family);
+}
+
+.expand-toggle {
+  background: none;
+  border: none;
+  color: var(--primary-color);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 4px;
+  font-family: var(--font-family);
+  font-weight: 500;
+  transition: color var(--transition-speed) ease;
+}
+
+.expand-toggle:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+.value-metrics {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: var(--light-gray);
+  border-radius: var(--border-radius);
+  border: 1px solid var(--medium-gray);
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+}
+
+.metric-label {
+  font-size: 11px;
+  color: rgba(51, 51, 51, 0.7);
+  font-weight: 500;
+  font-family: var(--font-family);
+}
+
+.metric-value {
+  font-size: 14px;
+  color: var(--text-color);
+  font-weight: 600;
+  font-family: var(--font-family);
+}
+
+.solution-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.solution-type-tag {
+  background: linear-gradient(135deg, rgba(205, 123, 246, 0.1) 0%, rgba(192, 48, 240, 0.1) 100%);
+  color: var(--purple-color);
+  padding: 4px 8px;
+  border-radius: var(--border-radius);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: capitalize;
+  font-family: var(--font-family);
+  border: 1px solid rgba(205, 123, 246, 0.2);
+  transition: all var(--transition-speed) ease;
+}
+
+.solution-type-tag:hover {
+  background: var(--gradient-purple);
+  color: white;
+  transform: translateY(-1px);
+}
+
+
+.reasoning {
+  margin-top: 12px;
+  padding: 12px;
+  background: linear-gradient(135deg, rgba(60, 180, 229, 0.03) 0%, rgba(214, 255, 0, 0.03) 100%);
+  border-radius: var(--border-radius);
+  border-left: 3px solid var(--primary-color);
+}
+
+.reasoning h4 {
+  font-size: 12px;
+  color: var(--primary-color);
+  margin: 0 0 6px 0;
+  font-weight: 600;
+  font-family: var(--font-family);
+}
+
+.reasoning p {
+  font-size: 13px;
+  color: var(--text-color);
+  margin: 0;
+  line-height: 1.5;
+  font-family: var(--font-family);
+}
+
+.card-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--medium-gray);
+  background: var(--light-gray);
+}
+
+.select-button {
+  width: 100%;
+  background: var(--gradient-primary);
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all var(--transition-speed) ease;
+  font-family: var(--font-family);
+  box-shadow: var(--box-shadow);
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.select-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.2);
+  transition: all 0.4s ease;
+  z-index: -1;
+}
+
+.select-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(60, 180, 229, 0.3);
+}
+
+.select-button:hover::before {
+  left: 100%;
+}
+
+.select-button:hover .arrow {
+  transform: translateX(2px);/* Update the card number styling */
+.card-number {
+  background: var(--gradient-primary);
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(60, 180, 229, 0.3);
+}
+
+/* Add tab styles */
+.card-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--medium-gray);
+  background: var(--light-gray);
+}
+
+.tab {
+  flex: 1;
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(51, 51, 51, 0.7);
+  cursor: pointer;
+  transition: all var(--transition-speed) ease;
+  font-family: var(--font-family);
+  border-bottom: 2px solid transparent;
+}
+
+.tab:hover {
+  color: var(--primary-color);
+  background: rgba(60, 180, 229, 0.05);
+}
+
+.tab.active {
+  color: var(--primary-color);
+  border-bottom-color: var(--primary-color);
+  background: white;
+}
+
+/* Tab content styles */
+.tab-content {
+  padding: 16px;
+}
+
+.section-title {
+  font-size: 13px;
+  color: var(--text-color);
+  margin: 0 0 8px 0;
+  font-weight: 600;
+  font-family: var(--font-family);
+}
+
+/* Functional requirements styles */
+.requirements-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.requirement-item {
+  padding: 8px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  color: var(--text-color);
+}
+
+.requirement-item:last-child {
+  border-bottom: none;
+}
+
+.requirement-item::before {
+  content: "→";
+  color: var(--primary-color);
+  margin-right: 8px;
+  font-weight: bold;
+}
+
+/* Target users styles */
+.user-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.user-tag {
+  background: var(--gradient-green);
+  color: var(--text-color);
+  padding: 4px 8px;
+  border-radius: var(--border-radius);
+  font-size: 11px;
+  font-weight: 500;
+  font-family: var(--font-family);
+}
+
+/* Pain points styles */
+.pain-points {
+  margin-bottom: 16px;
+}
+
+.pain-points-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pain-point-item {
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-color);
+}
+
+.pain-point-item::before {
+  content: "•";
+  color: var(--purple-color);
+  margin-right: 8px;
+  font-weight: bold;
+}
+
+/* Update solution types layout */
+.solution-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+}
+
+/* Add some responsive behavior */
+@media (max-width: 768px) {
+  .card-header {
+    padding: 12px;
+  }
+  
+  .card-body {
+    padding: 12px;
+  }
+  
+  .value-metrics {
+    gap: 12px;
+  }
+  
+  .quick-stats {
+    margin-top: 6px;
+  }
+}
+
+/* Add subtle animation on card entry */
+@keyframes cardEntry {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+
+/* Stagger animation for multiple cards */
+.problem-space-card:nth-child(1) { animation-delay: 0s; }
+.problem-space-card:nth-child(2) { animation-delay: 0.1s; }
+.problem-space-card:nth-child(3) { animation-delay: 0.2s; }
+.problem-space-card:nth-child(4) { animation-delay: 0.3s; }
+.problem-space-card:nth-child(5) { animation-delay: 0.4s; }
+.problem-space-card:nth-child(6) { animation-delay: 0.5s; }
+
+.more-indicator {
+  color: rgba(51, 51, 51, 0.6);
+  font-size: 11px;
+  padding: 4px 0;
+  font-family: var(--font-family);
+}
+
+.more-indicator.clickable {
+  color: var(--primary-color);
+  cursor: pointer;
+  font-weight: 500;
+  transition: all var(--transition-speed) ease;
+  padding: 4px 8px;
+  border-radius: var(--border-radius);
+  background: none;
+  border: none;
+  font-family: var(--font-family);
+}
+
+.more-indicator.clickable:hover {
+  color: var(--primary-hover);
+  background: rgba(60, 180, 229, 0.1);
+  transform: translateY(-1px);
+}
+
+.more-indicator.clickable:active {
+  transform: translateY(0);
+}
+
+/* Update the card number styling */
+.card-number {
+  background: var(--gradient-primary);
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(60, 180, 229, 0.3);
+}
+
+/* Add tab styles */
+.card-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--medium-gray);
+  background: var(--light-gray);
+}
+
+.tab {
+  flex: 1;
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(51, 51, 51, 0.7);
+  cursor: pointer;
+  transition: all var(--transition-speed) ease;
+  font-family: var(--font-family);
+  border-bottom: 2px solid transparent;
+}
+
+.tab:hover {
+  color: var(--primary-color);
+  background: rgba(60, 180, 229, 0.05);
+}
+
+.tab.active {
+  color: var(--primary-color);
+  border-bottom-color: var(--primary-color);
+  background: white;
+}
+
+/* Tab content styles */
+.tab-content {
+  padding: 16px;
+}
+
+.card-subtitle {
+  font-size: 13px;
+  color: var(--text-color);
+  margin: 0 0 8px 0;
+  font-weight: 600;
+  font-family: var(--font-family);
+}
+
+/* Functional requirements styles */
+.requirements-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.requirement-item {
+  padding: 8px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  color: var(--text-color);
+}
+
+.requirement-item:last-child {
+  border-bottom: none;
+}
+
+.requirement-item::before {
+  content: "→";
+  color: var(--primary-color);
+  margin-right: 8px;
+  font-weight: bold;
+}
+
+/* Target users styles */
+.user-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.user-tag {
+  background: var(--gradient-green);
+  color: var(--text-color);
+  padding: 4px 8px;
+  border-radius: var(--border-radius);
+  font-size: 11px;
+  font-weight: 500;
+  font-family: var(--font-family);
+}
+
+/* Pain points styles */
+.pain-points {
+  margin-bottom: 16px;
+}
+
+.pain-points-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pain-point-item {
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-color);
+}
+
+.pain-point-item::before {
+  content: "•";
+  color: var(--purple-color);
+  margin-right: 8px;
+  font-weight: bold;
+}
+
+/* Update solution types layout */
+.solution-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

@@ -1,0 +1,219 @@
+.header {
+  background-color: #fff;
+  padding: 1.2rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: var(--text-color);
+  cursor: pointer;
+  transition: transform var(--transition-speed) ease;
+  position: relative;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+}
+
+.logo:hover {
+  transform: scale(1.05);
+}
+
+.logo span {
+  color: var(--primary-color);
+  position: relative;
+}
+
+.logo span::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: var(--gradient-primary);
+  bottom: -2px;
+  left: 0;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--transition-speed) ease;
+}
+
+.logo:hover span::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.nav {
+  display: flex;
+}
+
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: 2.5rem;
+}
+
+.nav-button {
+  background: none;
+  border: none;
+  text-decoration: none;
+  color: var(--text-color);
+  font-weight: 500;
+  transition: all var(--transition-speed) ease;
+  position: relative;
+  padding: 0.3rem 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.nav-button::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: var(--gradient-primary);
+  transition: width var(--transition-speed) ease;
+}
+
+.nav-button:hover {
+  color: var(--purple-color);
+}
+
+.nav-button.active {
+  color: var(--primary-color);
+}
+
+.nav-button:hover::after {
+  background: var(--gradient-purple);
+    width: 100%;
+
+}
+
+.nav-button.active::after {
+  width: 100%;
+}
+
+/* Legacy styles for backward compatibility */
+.nav-links a {
+  text-decoration: none;
+  color: var(--text-color);
+  font-weight: 500;
+  transition: all var(--transition-speed) ease;
+  position: relative;
+  padding: 0.3rem 0;
+}
+
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: var(--gradient-primary);
+  transition: width var(--transition-speed) ease;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--primary-color);
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+  width: 100%;
+}
+
+/* Make the third nav link use purple color for variety */
+.nav-links li:nth-child(3) a::after {
+  background: var(--gradient-purple);
+}
+
+.nav-links li:nth-child(3) a:hover,
+.nav-links li:nth-child(3) a.active {
+  color: var(--purple-color);
+}
+
+.contribute-button-container {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.contribute-button {
+  background: var(--gradient-green);
+  color: black;
+  border: none;
+  border-radius: 999px;
+  padding: 0.6rem 1.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-speed) ease;
+  box-shadow: var(--box-shadow);
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.contribute-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.3);
+  transition: all 0.4s ease;
+  z-index: -1;
+}
+
+.contribute-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+}
+
+.contribute-button:hover::before {
+  left: 100%;
+}
+
+.contribute-icon {
+  font-size: 1.2rem;
+  transition: transform var(--transition-speed) ease;
+}
+
+.contribute-button:hover .contribute-icon {
+  transform: rotate(90deg);
+}
+
+/* Responsive navigation */
+@media (max-width: 768px) {
+  .header {
+    flex-wrap: wrap;
+    padding: 1rem;
+  }
+  
+  .nav {
+    order: 3;
+    width: 100%;
+    margin-top: 1rem;
+  }
+  
+  .nav-links {
+    justify-content: space-around;
+    width: 100%;
+    gap: 1rem;
+  }
+}

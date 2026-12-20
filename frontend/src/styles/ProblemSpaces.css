@@ -1,0 +1,58 @@
+.problem-spaces-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 800px;
+  margin: 0 auto;
+  animation: fadeIn 0.8s ease-out;
+  padding: 1rem;
+  position: relative;
+}
+
+.problem-spaces-title {
+  text-align: center;
+  margin-bottom: 2rem;
+  font-size: 1.8rem;
+  color: var(--text-color);
+  position: relative;
+}
+
+.problem-spaces-title::after {
+  content: "";
+  position: absolute;
+  width: 60px;
+  height: 4px;
+  background: var(--gradient-purple);
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 2px;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.problem-spaces-container > div {
+  animation: slideIn 0.5s ease-out forwards;
+  opacity: 0;
+}
+
+.problem-spaces-container > div:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.problem-spaces-container > div:nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+.problem-spaces-container > div:nth-child(3) {
+  animation-delay: 0.5s;
+}

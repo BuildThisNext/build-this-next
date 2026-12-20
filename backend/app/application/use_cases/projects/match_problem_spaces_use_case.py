@@ -1,9 +1,9 @@
 import logging
 from dataclasses import dataclass
+from typing import Protocol
 
 from app.domain.entities.developer_profile import DeveloperProfile
-from app.domain.repositories.embedding_repository import EmbeddingServiceRepository
-from app.domain.repositories.news_repository import INewsRepository
+from app.domain.entities.news import ProblemSpace
 from app.domain.services.problem_space_matching import (
     MatchedProblemSpace,
     MatchSettings,
@@ -12,6 +12,14 @@ from app.domain.services.problem_space_matching import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+class MatchableProblemSpaces(Protocol):
+    async def get_matchable_problem_spaces(self) -> list[ProblemSpace]: ...
+
+
+class TextEmbedder(Protocol):
+    async def generate_embeddings_for_text(self, text: str) -> list[float]: ...
 
 
 @dataclass(frozen=True)
@@ -26,8 +34,8 @@ class MatchResult:
 class MatchProblemSpacesUseCase:
     def __init__(
         self,
-        store: INewsRepository,
-        embedder: EmbeddingServiceRepository,
+        store: MatchableProblemSpaces,
+        embedder: TextEmbedder,
         settings: MatchSettings,
     ):
         self._store = store

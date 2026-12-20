@@ -3,6 +3,7 @@ import pytest
 from app.application.use_cases.projects.match_problem_spaces_use_case import (
     MatchProblemSpacesUseCase,
 )
+from app.domain.entities.news import ProblemSpace
 from app.domain.services.problem_space_matching import MatchSettings
 from tests.builders import make_problem_space, make_profile
 
@@ -12,27 +13,29 @@ SETTINGS = MatchSettings(relevance_threshold=0.3, max_work_hours=1000)
 
 
 class InMemoryProblemSpaceStore:
-    def __init__(self, problem_spaces):
+    def __init__(self, problem_spaces: list[ProblemSpace]):
         self.problem_spaces = problem_spaces
 
-    async def get_matchable_problem_spaces(self):
+    async def get_matchable_problem_spaces(self) -> list[ProblemSpace]:
         return list(self.problem_spaces)
 
 
 class FakeEmbedder:
-    def __init__(self, embedding=None, error=None):
-        self.embedding = embedding
+    def __init__(self, embedding: list[float] | None = None, error: Exception | None = None):
+        self.embedding = embedding or []
         self.error = error
-        self.texts = []
+        self.texts: list[str] = []
 
-    async def generate_embeddings_for_text(self, text):
+    async def generate_embeddings_for_text(self, text: str) -> list[float]:
         self.texts.append(text)
         if self.error:
             raise self.error
         return self.embedding
 
 
-def use_case(problem_spaces, embedder=None):
+def use_case(
+    problem_spaces: list[ProblemSpace], embedder: FakeEmbedder | None = None
+) -> MatchProblemSpacesUseCase:
     return MatchProblemSpacesUseCase(
         InMemoryProblemSpaceStore(problem_spaces), embedder or FakeEmbedder(), SETTINGS
     )
